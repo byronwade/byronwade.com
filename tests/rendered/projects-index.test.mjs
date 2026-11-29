@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import matter from "gray-matter";
+import { withProductionServer } from "../../scripts/production-session.mjs";
+import { withBrowser } from "../fixtures/browser.mjs";
 
 const TAG = /<[^>]+>/g;
 const ENTITY = /&(?:amp|#x27|#39|quot|lt|gt);/g;
@@ -48,4 +50,35 @@ test("built projects list shows each short name followed by its tagline", async 
 		);
 	}
 	context.diagnostic(`Checked ${files.length} project rows`);
+});
+
+test("a flagship mark stays on its title's last line at 320px", { timeout: 120_000 }, async (t) => {
+	await withProductionServer((url) =>
+		withBrowser(t, {}, async (browser) => {
+			const page = await browser.newPage();
+			await page.setViewport({ width: 320, height: 700, isMobile: true, hasTouch: true });
+			await page.goto(`${url}/projects`, { waitUntil: "networkidle0" });
+			const marks = await page.$$eval('svg[aria-label="Flagship"]', (svgs) =>
+				svgs.map((svg) => {
+					const word = [...svg.parentElement.getClientRects()];
+					const mark = svg.getBoundingClientRect();
+					const last = word.at(-1);
+					return {
+						lines: word.length,
+						markTop: mark.top,
+						lastTop: last.top,
+						lastBottom: last.bottom,
+					};
+				})
+			);
+			assert.ok(marks.length > 0, "the list should have a flagship row");
+			for (const mark of marks) {
+				assert.equal(mark.lines, 1, JSON.stringify(mark));
+				assert.ok(
+					mark.markTop >= mark.lastTop && mark.markTop < mark.lastBottom,
+					JSON.stringify(mark)
+				);
+			}
+		})
+	);
 });
