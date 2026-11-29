@@ -80,6 +80,30 @@ function RowMarker({ project }: { project: Project }) {
 	return <span />;
 }
 
+/**
+ * A title whose flagship mark is joined to its last word, so a narrow row never
+ * wraps the mark onto a line of its own. (A no-break space alone does not hold:
+ * Chrome still breaks before an inline SVG.)
+ */
+function FlagshipTitle({ title, flagship }: { title: string; flagship: boolean }) {
+	if (!flagship) {
+		return title;
+	}
+	const split = title.lastIndexOf(" ") + 1;
+	return (
+		<>
+			{title.slice(0, split)}
+			<span className="whitespace-nowrap">
+				{title.slice(split)}
+				<Sparkle
+					aria-label="Flagship"
+					className="ml-2 inline size-3 fill-brand align-baseline text-brand"
+				/>
+			</span>
+		</>
+	);
+}
+
 export function ProjectsIndex({ projects }: { projects: Project[] }) {
 	return (
 		<IndexList as="ol">
@@ -100,14 +124,11 @@ export function ProjectsIndex({ projects }: { projects: Project[] }) {
 									<span
 										className={`min-w-0 font-medium text-copy-16 text-foreground ${indexRowAccentClass}`}
 									>
-										{project.title.split(":")[0]}
-									</span>
-									{project.flagship && (
-										<Sparkle
-											aria-label="Flagship"
-											className="size-3 shrink-0 translate-y-px fill-brand text-brand"
+										<FlagshipTitle
+											flagship={Boolean(project.flagship)}
+											title={project.title.split(":")[0] ?? project.title}
 										/>
-									)}
+									</span>
 									{/* On a phone a row without a proof line would be a bare
 									    name, so its tagline drops to a line of its own there.
 									    Rows with a proof line keep the phone row to the proof. */}
