@@ -37,6 +37,14 @@ const retiredPortfolioPages = [
 	"/portfolio/thorbis-mobile",
 ];
 
+// Folders that hold pages but are not pages themselves. Someone trimming a
+// topic or design-file URL back one level lands on the list it belongs to,
+// not a 404. Temporary, so a real index page can take the path later.
+const parentPaths = [
+	["/blog/topic", "/blog"],
+	["/portfolio/figma", "/portfolio"],
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	cacheComponents: false,
@@ -65,11 +73,14 @@ const nextConfig = {
 	// The 2024 Thorbis pitch pages were retired; their links land on the current case study.
 	// Exact sources only: a /portfolio pattern would shadow /portfolio/figma/[key].
 	async redirects() {
-		return retiredPortfolioPages.map((source) => ({
-			destination: "/projects/thorbis",
-			permanent: true,
-			source,
-		}));
+		return [
+			...retiredPortfolioPages.map((source) => ({
+				destination: "/projects/thorbis",
+				permanent: true,
+				source,
+			})),
+			...parentPaths.map(([source, destination]) => ({ destination, permanent: false, source })),
+		];
 	},
 
 	// React Compiler (stable in Next.js 16): automatically memoizes components
