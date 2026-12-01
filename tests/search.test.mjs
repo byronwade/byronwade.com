@@ -63,7 +63,7 @@ test("every word must match, and an empty query keeps the full palette", () => {
 });
 
 test("a result quotes the passage around its first query word, words kept whole", () => {
-	const text = `${"Lead in words that set the scene. ".repeat(4)}Dispatch keeps the job context attached from call to invoice. ${"Trailing detail after the match. ".repeat(6)}`;
+	const text = `${"lead in words that set the scene and ".repeat(4)}Dispatch keeps the job context attached from call to invoice. ${"Trailing detail after the match. ".repeat(6)}`;
 	const parts = searchExcerpt(text, "invoice  DISPATCH");
 	assert.ok(parts);
 	const passage = parts.map((part) => part.text).join("");
@@ -86,6 +86,24 @@ test("a result quotes the passage around its first query word, words kept whole"
 		"a title-only match has no passage"
 	);
 	assert.equal(searchExcerpt(undefined, "dispatch"), null);
+	const sentence = searchExcerpt(
+		`${"Filler before the point. ".repeat(6)}That is the standard I use when thinking about dispatch. More after.`,
+		"dispatch"
+	)
+		?.map((part) => part.text)
+		.join("");
+	assert.ok(
+		sentence?.startsWith("That is the standard"),
+		"a passage opens on the hit's sentence, not the tail of the one before"
+	);
+	const comma = searchExcerpt(`Dispatch ${"words, ".repeat(40)}`, "dispatch")
+		?.map((part) => part.text)
+		.join("");
+	assert.ok(comma?.endsWith("words…"), "a cut end drops its dangling comma");
+	// The window's own first word may follow a sentence end exactly.
+	const middle = "That is the standard ".padEnd(54, "z");
+	const edge = `${"x".repeat(40)} people. ${middle}dispatch.`;
+	assert.equal(searchExcerpt(edge, "dispatch")?.[0]?.text, middle);
 	const phrase = searchExcerpt(
 		`An average day. ${"Filler words between the two. ".repeat(12)}Average ticket is not a harmless metric.`,
 		"average ticket"

@@ -89,6 +89,9 @@ export function groupSearchResults(entries: SearchEntry[], query: string): Searc
 /** Characters of context kept before the first hit, and the passage's whole length. */
 const EXCERPT_LEAD = 60;
 const EXCERPT_LENGTH = 180;
+const TRAILING_PUNCTUATION = /[,;:\s]+$/;
+/** A sentence end followed by space: the passage can start just after one. */
+const SENTENCE_END = /[.!?…]["'”’)\]]*\s+/g;
 
 export interface SearchExcerptPart {
 	hit: boolean;
@@ -127,12 +130,28 @@ export function searchExcerpt(text: string | undefined, query: string): SearchEx
 		const space = text.indexOf(" ", start);
 		start = space >= 0 && space < first ? space + 1 : start;
 	}
+	// Start on the latest sentence before the hit, so the passage doesn't open
+	// on the tail of one ("…people. That is the standard…").
+	let sentenceStart = start === 0;
+	// Look back a few characters so a sentence ending just before the window counts.
+	const from = Math.max(0, start - 3);
+	const lead = text.slice(from, first);
+	const boundary = [...lead.matchAll(SENTENCE_END)].at(-1);
+	if (boundary && start > 0) {
+		start = from + boundary.index + boundary[0].length;
+		sentenceStart = true;
+	}
 	let end = Math.min(text.length, start + EXCERPT_LENGTH);
 	if (end < text.length) {
 		const space = text.lastIndexOf(" ", end);
 		end = space > first ? space : end;
 	}
-	const passage = `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
+	// A cut end drops its dangling comma or colon so the ellipsis reads cleanly.
+	const body =
+		end < text.length
+			? `${text.slice(start, end).replace(TRAILING_PUNCTUATION, "")}…`
+			: text.slice(start, end);
+	const passage = `${sentenceStart ? "" : "…"}${body}`;
 
 	const pattern = new RegExp(
 		`(${[...tokens]
