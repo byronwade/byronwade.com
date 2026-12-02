@@ -85,14 +85,17 @@ export default async function SearchPage({
 									{group.items.map((entry) => (
 										<li key={entry.href}>
 											<Link className={indexRowLinkClass} href={entry.href} prefetch={false}>
-												<span className="flex items-baseline justify-between gap-4">
+												{/* Phones stack the status or reading time above the title, as post rows
+												do, so a long title keeps the full width instead of wrapping to three lines. */}
+												<span className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
 													<span
-														className={`font-medium text-copy-16 text-foreground ${indexRowAccentClass}`}
+														className={`text-pretty font-medium text-copy-16 text-foreground ${indexRowAccentClass}`}
+														data-search-title
 													>
 														{entry.label}
 													</span>
 													{entry.meta ? (
-														<span className="shrink-0 text-copy-12 text-muted-foreground">
+														<span className="order-first shrink-0 text-copy-12 text-muted-foreground sm:order-none">
 															{entry.meta}
 														</span>
 													) : null}
