@@ -201,3 +201,44 @@ test("production search reuses its corpus and immediately follows authored conte
 		)
 	);
 });
+
+test("phone search results give long titles the full row width", {
+	timeout: 120_000,
+}, async (context) => {
+	await withProductionServer(async (origin) => {
+		await withBrowser(context, { timeout: 15_000, protocolTimeout: 15_000 }, async (browser) => {
+			const page = await browser.newPage();
+			const check = async (width, stacked) => {
+				await page.setViewport({ width, height: 900 });
+				await page.goto(`${origin}/search?q=thorbis`);
+				const rows = await page.$$eval("main [data-search-title]", (titles) =>
+					titles.map((title) => {
+						const row = title.parentElement?.getBoundingClientRect();
+						const box = title.getBoundingClientRect();
+						const meta = title.nextElementSibling?.getBoundingClientRect();
+						return {
+							row: row?.width ?? 0,
+							title: box.width,
+							top: box.top,
+							metaBottom: meta?.bottom,
+						};
+					})
+				);
+				assert.ok(rows.length > 0, "the query has results");
+				for (const row of rows.filter((item) => item.metaBottom !== undefined)) {
+					if (stacked) {
+						assert.ok(row.title >= row.row - 1, `title spans the row: ${JSON.stringify(row)}`);
+						assert.ok(
+							row.metaBottom <= row.top + 1,
+							`meta sits above the title: ${JSON.stringify(row)}`
+						);
+					} else {
+						assert.ok(row.title < row.row, `meta shares the line: ${JSON.stringify(row)}`);
+					}
+				}
+			};
+			await check(390, true);
+			await check(1280, false);
+		});
+	});
+});
