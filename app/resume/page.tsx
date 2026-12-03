@@ -347,12 +347,13 @@ export default function ResumePage() {
 					</h2>
 					{/* Not pills. These are read, not pressed. §5.4 makes a pill a
 						    semantic shape, and giving forty static strings the shape of a
-						    control made the section look like a filter bar. */}
-					<ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-body text-copy-14">
+						    control made the section look like a filter bar. Dots between
+						    items keep two-word skills from running together when they wrap. */}
+					<MetaLine as="ul" className="text-body text-copy-14">
 						{skills.map((skill) => (
-							<li key={skill}>{skill}</li>
+							<span key={skill}>{skill}</span>
 						))}
-					</ul>
+					</MetaLine>
 				</section>
 
 				{/* Certifications */}
