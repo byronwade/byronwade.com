@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { StatusPill } from "@/components/ui/status-pill";
 import { getContactForStructuredData } from "@/lib/contact";
-import { ArrowRight, Check, Download, ExternalLink, Mail, MapPin } from "@/lib/icons";
+import { ArrowRight, ArrowUpRight, Check, Download, Mail, MapPin } from "@/lib/icons";
 import { generateMetadata as generateSEOMetadata } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -306,7 +306,7 @@ export default function ResumePage() {
 												className="link-underline inline-flex min-h-11 items-center gap-1 font-medium print:min-h-0"
 											>
 												{job.company}
-												<ExternalLink className="size-3 print:hidden" aria-hidden="true" />
+												<ArrowUpRight className="size-3 print:hidden" aria-hidden="true" />
 												<span className="sr-only"> (opens in a new tab)</span>
 												{/* Paper has no links, so print where it goes. */}
 												<span className="hidden font-normal print:inline">

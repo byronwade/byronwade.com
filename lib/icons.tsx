@@ -12,7 +12,6 @@ export { Check } from "./icons/check";
 export { CircleCheckIcon } from "./icons/circle-check-icon";
 export { Copy } from "./icons/copy";
 export { Download } from "./icons/download";
-export { ExternalLink } from "./icons/external-link";
 export { FileText } from "./icons/file-text";
 export { GitFork } from "./icons/git-fork";
 export { Github } from "./icons/github";

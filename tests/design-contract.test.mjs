@@ -5,6 +5,7 @@ import ts from "typescript";
 import { cn } from "../lib/utils.ts";
 
 const ROOT = new URL("../", import.meta.url);
+const BOXED_EXTERNAL_ICON = /\bExternalLink\b/;
 
 async function sourceFiles(directories) {
 	const listed = await Promise.all(
@@ -112,6 +113,15 @@ test("Thorbis tokens remain the only color values in the migrated surface", asyn
 test("no route or component imports the retired Card primitive", async () => {
 	const consumers = (await sourceFiles(["app", "components"]))
 		.filter(({ text }) => text.includes('from "@/components/ui/card"'))
+		.map(({ path }) => path);
+	assert.deepEqual(consumers, []);
+});
+
+test("an outbound link ends in ArrowUpRight, the one external mark", async () => {
+	// Internal links use ArrowRight and external ones ArrowUpRight (DESIGN.md);
+	// the boxed ExternalLink glyph was a second dialect for the same meaning.
+	const consumers = (await sourceFiles(["app", "components"]))
+		.filter(({ text }) => BOXED_EXTERNAL_ICON.test(text))
 		.map(({ path }) => path);
 	assert.deepEqual(consumers, []);
 });
