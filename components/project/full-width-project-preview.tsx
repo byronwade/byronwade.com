@@ -1,5 +1,5 @@
 import {
-	ExternalLink,
+	ArrowUpRight,
 	Globe,
 	Grip,
 	Laptop,
@@ -38,7 +38,7 @@ export function FullWidthProjectPreview(props: {
 				enterFullscreen: <Maximize2 className="size-3.5" aria-hidden="true" />,
 				exitFullscreen: <Minimize2 className="size-3.5" aria-hidden="true" />,
 				grip: <Grip className="size-3" aria-hidden="true" />,
-				open: <ExternalLink className="size-3" aria-hidden="true" />,
+				open: <ArrowUpRight className="size-3" aria-hidden="true" />,
 				presets: {
 					desktop: <Monitor className="size-3.5" aria-hidden="true" />,
 					laptop: <Laptop className="size-3.5" aria-hidden="true" />,

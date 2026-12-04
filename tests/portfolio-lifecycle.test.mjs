@@ -11,7 +11,7 @@ const FAILED = /Couldn(?:'|&#x27;|’)t load repositories/;
 // Recovery controls are real links: no role may override the anchor's own.
 const RETRY = /<a(?![^>]*\srole=)[^>]*href="\/portfolio"[^>]*>Try again<\/a>/;
 const PROFILE =
-	/<a(?![^>]*\srole=)[^>]*href="https:\/\/github.com\/byronwade"[^>]*>Open GitHub<\/a>/;
+	/<a(?![^>]*\srole=)[^>]*href="https:\/\/github.com\/byronwade"[^>]*>Open GitHub<span class="sr-only"> \(opens in a new tab\)<\/span><\/a>/;
 const REFRESH = />Refresh<\/a>/;
 const EMPTY_OR_LOADING = /No repositories yet|Loading repositories|Refreshing/;
 const EMPTY = /No repositories yet/;
@@ -90,7 +90,7 @@ function renderPage(load) {
 		indexRowAccentClass: "",
 		indexRowLinkClass: "",
 	};
-	for (const icon of ["RefreshCw", "ExternalLink", "Github", "Star", "GitFork"]) {
+	for (const icon of ["RefreshCw", "ArrowUpRight", "Github", "Star", "GitFork"]) {
 		context[icon] = () => null;
 	}
 	script.runInNewContext(context);

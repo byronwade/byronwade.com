@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/layout/page";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/status-pill";
-import { ExternalLink, GitFork, Github, RefreshCw, Star } from "@/lib/icons";
+import { ArrowUpRight, GitFork, Github, RefreshCw, Star } from "@/lib/icons";
 import { getGitHubRepositories } from "@/lib/portfolio-data";
 import { generateOGImageUrl, generateMetadata as generateSEOMetadata } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
@@ -107,7 +107,8 @@ function PortfolioUnavailable({ failed }: { failed: boolean }) {
 						render={
 							<a href="https://github.com/byronwade" rel="noopener noreferrer" target="_blank">
 								Open GitHub
-								<ExternalLink aria-hidden="true" className="size-3.5" />
+								<ArrowUpRight aria-hidden="true" className="size-3.5" />
+								<span className="sr-only"> (opens in a new tab)</span>
 							</a>
 						}
 						size="lg"
@@ -165,7 +166,7 @@ function RepoRow({ repo }: { repo: GitHubRepo }) {
 								{titleize(repo.name)}
 							</span>
 							{repo.archived && <StatusPill className="shrink-0">Archived</StatusPill>}
-							<ExternalLink
+							<ArrowUpRight
 								aria-hidden="true"
 								className="ml-auto size-3.5 shrink-0 text-muted-foreground transition-colors duration-(--motion-fast) ease-(--ease-out) group-hover/row:text-foreground group-focus-visible/row:text-foreground motion-reduce:transition-none"
 							/>
