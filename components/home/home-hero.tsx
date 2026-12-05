@@ -98,22 +98,28 @@ export async function HomeHero() {
 			{/* The planet locks to the title, not the paragraph. A column beside the
 			    whole opening left a hole next to the lede; the claim still uses the measure. */}
 			<div className="flex flex-col items-start gap-5">
-				<p className="text-copy-13 text-muted-foreground">
-					Byron Wade <span aria-hidden="true">·</span> Product engineer and founder
-				</p>
-				{/* The planet sits inside the title so the lede stays the next sibling
-				    and still uses the full measure. */}
+				{/* On phones the planet rides the eyebrow line, so the claim gets the
+				    whole width (three lines, not four beside a planet column). Its
+				    negative margins keep the eyebrow row as tall as its text. */}
+				<div className="flex w-full items-center justify-between gap-4">
+					<p className="text-copy-13 text-muted-foreground">
+						Byron Wade <span aria-hidden="true">·</span> Product engineer and founder
+					</p>
+					<Orbit className="-my-3.5 size-12 shrink-0 sm:hidden" />
+				</div>
+				{/* From sm up the planet sits inside the title so the lede stays the
+				    next sibling and still uses the full measure. */}
 				<h1
 					className={cn(
 						pageTitleClass,
-						"grid w-full grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_8.5rem]"
+						"w-full sm:grid sm:grid-cols-[minmax(0,1fr)_8.5rem] sm:items-center sm:gap-4"
 					)}
 					id="home-title"
 				>
 					<span className="wrap-anywhere min-w-0">
 						I ran the service business. Now I build the software it needed.
 					</span>
-					<Orbit className="size-16 justify-self-end sm:size-32" />
+					<Orbit className="hidden size-32 justify-self-end sm:block" />
 				</h1>
 				{/* The story behind the claim is a link inside the lede, not a third
 				    stranded action under the buttons: the opening ends on its CTAs. */}
