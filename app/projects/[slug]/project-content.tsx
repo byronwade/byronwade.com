@@ -257,15 +257,19 @@ export function ProjectContent({ next, project }: ProjectContentProps) {
 								</span>
 							</Link>
 						)}
+						{/* The contact action reads the same everywhere: "Start a conversation"
+						    with a 16px ArrowRight (DESIGN.md, Contact action). */}
 						<Link className={cn(indexRowLinkClass, "sm:items-end sm:text-right")} href="/contact">
 							<span className="text-copy-13 text-muted-foreground">Want something like this?</span>
 							<span
 								className={cn(
-									"text-pretty font-medium text-foreground text-heading-16",
+									"inline-flex items-center gap-1.5 font-medium text-foreground text-heading-16",
 									indexRowAccentClass
 								)}
+								data-contact-action
 							>
 								Start a conversation
+								<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
 							</span>
 						</Link>
 					</div>
