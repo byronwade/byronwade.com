@@ -70,44 +70,51 @@ export default async function SearchPage({
 
 			{query ? (
 				<div className="flex flex-col gap-8">
-					<p className="wrap-anywhere text-copy-14 text-muted-foreground">
-						{count === 1 ? "1 result" : `${count} results`} for “{query}”.
-					</p>
+					{/* An empty search says so once, in the summary line, and offers a
+					    way out there ("0 results" followed by "No matches" said it twice). */}
 					{count === 0 ? (
-						<NoMatches />
+						<NoMatches query={query} />
 					) : (
-						groups.map((group) => (
-							<section aria-labelledby={`search-${group.kind}`} key={group.kind}>
-								<h2 className="mb-1 text-copy-12 text-muted-foreground" id={`search-${group.kind}`}>
-									{group.label}
-								</h2>
-								<IndexList>
-									{group.items.map((entry) => (
-										<li key={entry.href}>
-											<Link className={indexRowLinkClass} href={entry.href} prefetch={false}>
-												{/* Phones stack the status or reading time above the title, as post rows
-												do, so a long title keeps the full width instead of wrapping to three lines. */}
-												<span className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-													<span
-														className={`text-pretty font-medium text-copy-16 text-foreground ${indexRowAccentClass}`}
-														data-search-title
-													>
-														{entry.label}
-													</span>
-													{entry.meta ? (
-														<span className="order-first shrink-0 text-copy-12 text-muted-foreground sm:order-none">
-															{entry.meta}
-														</span>
-													) : null}
-												</span>
-												<Excerpt query={query} text={entry.text} />
-											</Link>
-										</li>
-									))}
-								</IndexList>
-							</section>
-						))
+						<p className="wrap-anywhere text-copy-14 text-muted-foreground" data-search-summary>
+							{count === 1 ? "1 result" : `${count} results`} for “{query}”.
+						</p>
 					)}
+					{count === 0
+						? null
+						: groups.map((group) => (
+								<section aria-labelledby={`search-${group.kind}`} key={group.kind}>
+									<h2
+										className="mb-1 text-copy-12 text-muted-foreground"
+										id={`search-${group.kind}`}
+									>
+										{group.label}
+									</h2>
+									<IndexList>
+										{group.items.map((entry) => (
+											<li key={entry.href}>
+												<Link className={indexRowLinkClass} href={entry.href} prefetch={false}>
+													{/* Phones stack the status or reading time above the title, as post rows
+												do, so a long title keeps the full width instead of wrapping to three lines. */}
+													<span className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+														<span
+															className={`text-pretty font-medium text-copy-16 text-foreground ${indexRowAccentClass}`}
+															data-search-title
+														>
+															{entry.label}
+														</span>
+														{entry.meta ? (
+															<span className="order-first shrink-0 text-copy-12 text-muted-foreground sm:order-none">
+																{entry.meta}
+															</span>
+														) : null}
+													</span>
+													<Excerpt query={query} text={entry.text} />
+												</Link>
+											</li>
+										))}
+									</IndexList>
+								</section>
+							))}
 				</div>
 			) : (
 				<p className="text-copy-14 text-muted-foreground">
@@ -148,10 +155,10 @@ function Excerpt({ query, text }: { query: string; text: string | undefined }) {
 	);
 }
 
-function NoMatches() {
+function NoMatches({ query }: { query: string }) {
 	return (
-		<p className="text-copy-14 text-muted-foreground">
-			No matches. Try a shorter name, or{" "}
+		<p className="wrap-anywhere text-copy-14 text-muted-foreground" data-search-summary>
+			No matches for “{query}”. Try a shorter name, or{" "}
 			<Link className="link-underline" href="/projects" prefetch={false}>
 				browse projects
 			</Link>

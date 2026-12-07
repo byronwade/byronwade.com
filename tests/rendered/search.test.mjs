@@ -9,6 +9,8 @@ import { withBrowser } from "../fixtures/browser.mjs";
 import { expectCachedCorpora, withSearchCache } from "../fixtures/search-cache.mjs";
 
 const NO_MATCHES = /No matches/;
+// An empty search says so once: one summary line, never "0 results" as well.
+const ZERO_RESULTS = /0 results/;
 
 test("search query summaries reflow at 200% text without losing results or native input", {
 	timeout: 120_000,
@@ -117,7 +119,10 @@ test("production search finds readable inline identifiers and keeps native GET s
 						await page.keyboard.type("zz-no-readable-result");
 						await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
 						assert.equal(new URL(page.url()).searchParams.get("q"), "zz-no-readable-result");
-						assert.match(await page.$eval("main", (main) => main.textContent), NO_MATCHES);
+						const main = await page.$eval("main", (element) => element.textContent);
+						assert.match(main, NO_MATCHES);
+						assert.doesNotMatch(main, ZERO_RESULTS);
+						assert.equal((await page.$$("main [data-search-summary]")).length, 1);
 					} finally {
 						await page.removeScriptToEvaluateOnNewDocument(themeScript.identifier);
 					}
