@@ -48,6 +48,10 @@ const { extractToc } = await import("../lib/markdown.ts");
 const HEADING_ID = /<h[1-4]\b[^>]*\bid="([^"]+)"/g;
 const CODE_CHIP = /thorbis-code-bg/;
 const NODE_ATTRIBUTE = /\snode="/;
+const CODE_INNER = /<code\b[^>]*>(.*?)<\/code>/;
+const KEPT_FLAG = /<span class="whitespace-nowrap">--supabase<\/span>/;
+const ANY_TAG = /<[^>]+>/g;
+const KEPT_PLAIN_WORD = /<span[^>]*>fakebase<\/span>/;
 
 const cases = [
 	{
@@ -267,6 +271,17 @@ test("fenced code without a language is a block, not an inline chip inside the w
 	assert.ok(html.includes("<pre"), "the fence renders a code well");
 	assert.doesNotMatch(block ?? "", CODE_CHIP, "the fenced code carries no chip");
 	assert.match(inline ?? "", CODE_CHIP, "a code span keeps its chip");
+});
+
+test("a code span never breaks a short flag at its hyphen", () => {
+	const html = renderToStaticMarkup(
+		createElement(Markdown, { content: "Run `fakebase migrate export --supabase` first." })
+	);
+	const chip = html.match(CODE_INNER)?.[1] ?? "";
+	assert.match(chip, KEPT_FLAG);
+	// Plain words stay breakable at their spaces, and the text is unchanged.
+	assert.equal(chip.replace(ANY_TAG, ""), "fakebase migrate export --supabase");
+	assert.doesNotMatch(chip, KEPT_PLAIN_WORD);
 });
 
 test("rendered elements never carry react-markdown's node prop as an attribute", () => {

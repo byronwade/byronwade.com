@@ -162,3 +162,25 @@ export function safeFormatDate(value: unknown, pattern = "MMMM d, yyyy"): string
 export function safeISODate(value: unknown): string | undefined {
 	return safeFormatDate(value, "yyyy-MM-dd") || undefined;
 }
+
+const CODE_WHITESPACE = /(\s+)/;
+/** Longest hyphenated token kept on one line; longer ones may still wrap. */
+const KEEP_TOGETHER_MAX = 24;
+
+/**
+ * Split a code span's text so short hyphenated tokens (`--supabase`,
+ * `migrate-export`) never break at their hyphen: browsers treat a hyphen as a
+ * line-break opportunity, which left a flag's `--` at one line's end and its
+ * name on the next. Breaks stay at the spaces between tokens. The text is not
+ * changed, so copying the command still gives real hyphens.
+ */
+export function codeSpanSegments(text: string): { text: string; keep: boolean }[] {
+	return text
+		.split(CODE_WHITESPACE)
+		.filter((segment) => segment.length > 0)
+		.map((segment) => ({
+			text: segment,
+			keep:
+				segment.includes("-") && segment.trim().length > 0 && segment.length <= KEEP_TOGETHER_MAX,
+		}));
+}

@@ -4,7 +4,7 @@ import ReactMarkdown, { type Components, type ExtraProps, type Options } from "r
 import rehypeHighlight from "rehype-highlight";
 import { sectionHeadingClass } from "@/components/layout/page";
 import { markdownOptions } from "@/lib/markdown";
-import { childrenToText, createSlugger } from "@/lib/markdown-utils";
+import { childrenToText, codeSpanSegments, createSlugger } from "@/lib/markdown-utils";
 import { cn } from "@/lib/utils";
 
 /**
@@ -109,7 +109,18 @@ export function Markdown({ content, className }: MarkdownProps) {
 									className="wrap-anywhere rounded-sm bg-(--thorbis-code-bg) box-decoration-clone px-1 py-0.5 font-mono text-(--thorbis-code-fg) text-copy-14"
 									{...props}
 								>
-									{children}
+									{typeof children === "string"
+										? codeSpanSegments(children).map((segment, index) =>
+												segment.keep ? (
+													// biome-ignore lint/suspicious/noArrayIndexKey: segments of one fixed string
+													<span className="whitespace-nowrap" key={index}>
+														{segment.text}
+													</span>
+												) : (
+													segment.text
+												)
+											)
+										: children}
 								</code>
 							);
 						}
