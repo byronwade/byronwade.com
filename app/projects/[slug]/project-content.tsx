@@ -24,6 +24,8 @@ import {
 import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+const URL_SCHEME = /^https?:\/\//;
+
 // Hoisted so each is compiled once rather than on every call.
 const WWW_PREFIX = /^www\./;
 const GITHUB_URL = /https?:\/\/github\.com\/[^\s)<>"']+/i;
@@ -100,6 +102,30 @@ function ProjectProof({ project }: { project: Project }) {
 		</>
 	);
 }
+/** Paper has no buttons, so a printed case study says where they go (as the résumé does). */
+function PrintedLinks({
+	domain,
+	site,
+	source,
+}: {
+	domain: string;
+	site?: string;
+	source?: string | null;
+}) {
+	const parts = [
+		site ? `Site: ${domain || site}` : null,
+		source ? `Source: ${source.replace(URL_SCHEME, "")}` : null,
+	].filter(Boolean);
+	if (parts.length === 0) {
+		return null;
+	}
+	return (
+		<p className="hidden text-copy-13 text-muted-foreground print:block" data-print-links>
+			{parts.join(" · ")}
+		</p>
+	);
+}
+
 export function ProjectContent({ next, project }: ProjectContentProps) {
 	const domain = extractDomain(project.url);
 	const projectType = project.type;
@@ -161,7 +187,7 @@ export function ProjectContent({ next, project }: ProjectContentProps) {
 					<ProjectProof project={project} />
 
 					{(project.url || sourceUrl) && (
-						<div className="flex flex-wrap items-center gap-3 pt-2">
+						<div className="flex flex-wrap items-center gap-3 pt-2 print:hidden">
 							{project.url && (
 								<Button
 									render={
@@ -187,6 +213,7 @@ export function ProjectContent({ next, project }: ProjectContentProps) {
 							)}
 						</div>
 					)}
+					<PrintedLinks domain={domain} site={project.url} source={sourceUrl} />
 				</header>
 
 				{/* The live artifact, beside the story (§7.1). */}
