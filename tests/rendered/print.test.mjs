@@ -3,9 +3,16 @@ import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
 
+const PRINTED_LINKS = /^Site: \S+ · Source: github\.com\/\S+$/;
+
 const PAGES = [
 	{ path: "/blog/building-thorbis", controls: ["Share this post", "Back to writing"] },
-	{ path: "/projects/fakebase", controls: ["Continue"] },
+	// The case study's buttons give way to where they go: paper has no buttons.
+	{
+		path: "/projects/fakebase",
+		controls: ["Continue", "Visit site", "Source"],
+		printedLinks: PRINTED_LINKS,
+	},
 ];
 
 test("posts and case studies print in the light theme, without their screen controls", {
@@ -13,7 +20,7 @@ test("posts and case studies print in the light theme, without their screen cont
 }, async (context) => {
 	const results = await withProductionServer((origin) =>
 		withBrowser(context, { timeout: 15_000, protocolTimeout: 15_000 }, (browser) => {
-			const printOne = async ({ path, controls }) => {
+			const printOne = async ({ path, controls, printedLinks }) => {
 				const page = await browser.newPage();
 				page.setDefaultTimeout(10_000);
 				await page.setViewport({ width: 816, height: 1056 });
@@ -30,9 +37,11 @@ test("posts and case studies print in the light theme, without their screen cont
 								el.textContent.trim() === label &&
 								el.getClientRects().length > 0
 						);
+					const links = document.querySelector("main [data-print-links]");
 					return {
 						dark: document.documentElement.classList.contains("dark"),
 						shown: labels.filter(visible),
+						links: links && links.getClientRects().length > 0 ? links.textContent : null,
 					};
 				}, controls);
 				await page.emulateMediaType(null);
@@ -41,13 +50,16 @@ test("posts and case studies print in the light theme, without their screen cont
 					document.documentElement.classList.contains("dark")
 				);
 				await page.close();
-				return { path, ...printed, restored };
+				return { path, printedLinks, ...printed, restored };
 			};
 			return Promise.all(PAGES.map(printOne));
 		})
 	);
 
-	for (const { path, dark, shown, restored } of results) {
+	for (const { path, dark, shown, restored, links, printedLinks } of results) {
+		if (printedLinks) {
+			assert.match(links ?? "", printedLinks, `${path} should print where its buttons go`);
+		}
 		assert.equal(dark, false, `${path} should print with the light tokens`);
 		assert.deepEqual(shown, [], `${path} should leave its screen controls off paper`);
 		assert.equal(restored, true, `${path} should return to the dark theme after printing`);
