@@ -5,7 +5,11 @@ import { withBrowser } from "../fixtures/browser.mjs";
 
 const PRINTED_LINKS = /^Site: \S+ · Source: github\.com\/\S+$/;
 
+// A printed company link reads "Thorbis (thorbis.com)", never "Thorbis(thorbis.com)".
+const PRINTED_COMPANY = /^\S.* \([a-z0-9.-]+\.[a-z]+\)$/;
+
 const PAGES = [
+	{ path: "/resume", controls: ["Download PDF"], companies: PRINTED_COMPANY },
 	{ path: "/blog/building-thorbis", controls: ["Share this post", "Back to writing"] },
 	// The case study's buttons give way to where they go: paper has no buttons.
 	{
@@ -20,7 +24,7 @@ test("posts and case studies print in the light theme, without their screen cont
 }, async (context) => {
 	const results = await withProductionServer((origin) =>
 		withBrowser(context, { timeout: 15_000, protocolTimeout: 15_000 }, (browser) => {
-			const printOne = async ({ path, controls, printedLinks }) => {
+			const printOne = async ({ path, controls, printedLinks, companies }) => {
 				const page = await browser.newPage();
 				page.setDefaultTimeout(10_000);
 				await page.setViewport({ width: 816, height: 1056 });
@@ -38,10 +42,15 @@ test("posts and case studies print in the light theme, without their screen cont
 								el.getClientRects().length > 0
 						);
 					const links = document.querySelector("main [data-print-links]");
+					// The link's own words, minus the screen-reader note, as paper reads them.
+					const hosts = [...document.querySelectorAll("main [data-print-host]")].map((host) =>
+						host.closest("a").textContent.replace(" (opens in a new tab)", "")
+					);
 					return {
 						dark: document.documentElement.classList.contains("dark"),
 						shown: labels.filter(visible),
 						links: links && links.getClientRects().length > 0 ? links.textContent : null,
+						hosts,
 					};
 				}, controls);
 				await page.emulateMediaType(null);
@@ -50,13 +59,19 @@ test("posts and case studies print in the light theme, without their screen cont
 					document.documentElement.classList.contains("dark")
 				);
 				await page.close();
-				return { path, printedLinks, ...printed, restored };
+				return { path, printedLinks, companies, ...printed, restored };
 			};
 			return Promise.all(PAGES.map(printOne));
 		})
 	);
 
-	for (const { path, dark, shown, restored, links, printedLinks } of results) {
+	for (const { path, dark, shown, restored, links, printedLinks, hosts, companies } of results) {
+		if (companies) {
+			assert.ok(hosts.length > 0, `${path} should print its company hosts`);
+			for (const host of hosts) {
+				assert.match(host, companies, `${path}: ${JSON.stringify(host)}`);
+			}
+		}
 		if (printedLinks) {
 			assert.match(links ?? "", printedLinks, `${path} should print where its buttons go`);
 		}

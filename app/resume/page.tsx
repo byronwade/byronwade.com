@@ -308,9 +308,10 @@ export default function ResumePage() {
 												{job.company}
 												<ArrowUpRight className="size-3 print:hidden" aria-hidden="true" />
 												<span className="sr-only"> (opens in a new tab)</span>
-												{/* Paper has no links, so print where it goes. */}
-												<span className="hidden font-normal print:inline">
-													({new URL(job.companyUrl).host})
+												{/* Paper has no links, so print where it goes. Print styles make the
+												    link inline, so its flex gap is gone; the space is in the text. */}
+												<span className="hidden font-normal print:inline" data-print-host>
+													{` (${new URL(job.companyUrl).host})`}
 												</span>
 											</a>
 										) : (
