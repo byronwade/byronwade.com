@@ -28,8 +28,17 @@ export function PostRow({
 		<IndexRow>
 			<Link className={indexRowLinkClass} href={`/blog/${post.slug}`} prefetch={false}>
 				<div className="flex flex-col gap-x-6 gap-y-1 sm:flex-row">
-					<p className="flex gap-3 text-copy-12 text-muted-foreground tabular-nums sm:w-28 sm:shrink-0 sm:flex-col sm:gap-0.5 sm:pt-1">
-						{post.date && <time dateTime={post.date}>{safeFormatDate(post.date, dateFormat)}</time>}
+					{/* Phones set the facts on one line, split by the same dot as a post's own
+					    meta line; from sm they stack in the column and need no separator. */}
+					<p className="flex gap-2 text-copy-12 text-muted-foreground tabular-nums sm:w-28 sm:shrink-0 sm:flex-col sm:gap-0.5 sm:pt-1">
+						{post.date && (
+							<>
+								<time dateTime={post.date}>{safeFormatDate(post.date, dateFormat)}</time>
+								<span aria-hidden="true" className="sm:hidden" data-post-meta-dot>
+									·
+								</span>
+							</>
+						)}
 						<span>{post.readingTime} min read</span>
 					</p>
 					<div className="flex min-w-0 flex-col gap-1">
