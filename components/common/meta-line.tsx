@@ -20,7 +20,11 @@ export function MetaLine({
 	children: ReactNode;
 	className?: string;
 }) {
-	const facts = Children.toArray(children);
+	// `{date && <time />}` yields "" when there is no date, and React keeps empty
+	// strings as children; a fact with no text would print a lone dot.
+	const facts = Children.toArray(children).filter(
+		(fact) => !(typeof fact === "string" && fact.trim() === "")
+	);
 	const list = as === "ul";
 	const Row = list ? "ul" : "span";
 	const Fact = list ? "li" : "span";
