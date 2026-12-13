@@ -6,6 +6,7 @@ import {
 	indexRowMarkerClass,
 } from "@/components/common";
 import { Section } from "@/components/layout/page";
+import { FlagshipTitle } from "@/components/project/flagship-title";
 import { StatusPill } from "@/components/ui/status-pill";
 import { ArrowRight } from "@/lib/icons";
 import type { Project } from "@/lib/projects";
@@ -25,7 +26,8 @@ function FeaturedProject({ project }: { project: Project }) {
 					<span
 						className={`min-w-0 font-medium text-copy-16 text-foreground ${indexRowAccentClass}`}
 					>
-						{title}
+						{/* The same mark as on /projects, so the flagship reads as one on both lists. */}
+						<FlagshipTitle flagship={Boolean(project.flagship)} title={title ?? project.title} />
 					</span>
 					{tone && project.status ? (
 						<span className={indexRowMarkerClass}>
