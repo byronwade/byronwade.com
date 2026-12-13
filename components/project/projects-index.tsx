@@ -6,10 +6,11 @@ import {
 } from "@/components/common";
 import { Link } from "@/components/ui/link";
 import { StatusPill } from "@/components/ui/status-pill";
-import { ArrowRight, Sparkle } from "@/lib/icons";
+import { ArrowRight } from "@/lib/icons";
 import { safeFormatDate } from "@/lib/markdown-utils";
 import type { Project } from "@/lib/projects";
 import { statusTone } from "@/lib/status-tone";
+import { FlagshipTitle } from "./flagship-title";
 
 /**
  * The `/projects` index: a ranked list where each row carries its own evidence
@@ -78,30 +79,6 @@ function RowMarker({ project }: { project: Project }) {
 		);
 	}
 	return <span />;
-}
-
-/**
- * A title whose flagship mark is joined to its last word, so a narrow row never
- * wraps the mark onto a line of its own. (A no-break space alone does not hold:
- * Chrome still breaks before an inline SVG.)
- */
-function FlagshipTitle({ title, flagship }: { title: string; flagship: boolean }) {
-	if (!flagship) {
-		return title;
-	}
-	const split = title.lastIndexOf(" ") + 1;
-	return (
-		<>
-			{title.slice(0, split)}
-			<span className="whitespace-nowrap">
-				{title.slice(split)}
-				<Sparkle
-					aria-label="Flagship"
-					className="ml-2 inline size-3 fill-brand align-baseline text-brand"
-				/>
-			</span>
-		</>
-	);
 }
 
 export function ProjectsIndex({ projects }: { projects: Project[] }) {
