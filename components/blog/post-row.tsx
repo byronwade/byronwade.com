@@ -2,7 +2,7 @@ import Link from "next/link";
 import { IndexRow, indexRowAccentClass, indexRowLinkClass } from "@/components/common/index-list";
 import { TagList } from "@/components/common/tag-list";
 import type { BlogPost } from "@/lib/blog";
-import { safeFormatDate } from "@/lib/markdown-utils";
+import { bindQuantities, safeFormatDate } from "@/lib/markdown-utils";
 
 /**
  * One post in any writing index: home, /blog, topics, and related posts.
@@ -47,7 +47,9 @@ export function PostRow({
 						>
 							{post.title}
 						</Heading>
-						{post.excerpt && <p className="text-pretty text-body text-copy-14">{post.excerpt}</p>}
+						{post.excerpt && (
+							<p className="text-pretty text-body text-copy-14">{bindQuantities(post.excerpt)}</p>
+						)}
 						{tagLimit > 0 && post.tags && post.tags.length > 0 && (
 							<TagList className="pt-1" limit={tagLimit} tags={post.tags} />
 						)}

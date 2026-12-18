@@ -328,3 +328,26 @@ for (const directory of ["blog", "projects"]) {
 		});
 	}
 }
+
+const BOUND_MINUTES = /30\u00a0minutes\./;
+const PLAIN_CODE_MINUTES = /<code[^>]*>sleep 30 minutes<\/code>/;
+
+test("a number and its unit never split across lines", async () => {
+	const { bindQuantities } = await import("../lib/markdown-utils.ts");
+	assert.equal(
+		bindQuantities("grew to $2.4 million in 2.5 seconds"),
+		"grew to $2.4\u00a0million in 2.5\u00a0seconds"
+	);
+	assert.equal(
+		bindQuantities("a 10 MB file, 200 milliseconds and 200 hours"),
+		"a 10\u00a0MB file, 200\u00a0milliseconds and 200\u00a0hours"
+	);
+	// Other words after a number stay breakable, and so does a year before a word.
+	assert.equal(bindQuantities("13 employees in 2024 alone"), "13 employees in 2024 alone");
+	const html = renderToStaticMarkup(
+		createElement(Markdown, { content: "It took 30 minutes.\n\n`sleep 30 minutes`" })
+	);
+	assert.match(html, BOUND_MINUTES);
+	// Code keeps a plain space, so a copied command has no no-break space.
+	assert.match(html, PLAIN_CODE_MINUTES);
+});

@@ -4,7 +4,12 @@ import ReactMarkdown, { type Components, type ExtraProps, type Options } from "r
 import rehypeHighlight from "rehype-highlight";
 import { sectionHeadingClass } from "@/components/layout/page";
 import { markdownOptions } from "@/lib/markdown";
-import { childrenToText, codeSpanSegments, createSlugger } from "@/lib/markdown-utils";
+import {
+	childrenToText,
+	codeSpanSegments,
+	createSlugger,
+	rehypeBindQuantities,
+} from "@/lib/markdown-utils";
 import { cn } from "@/lib/utils";
 
 /**
@@ -55,7 +60,7 @@ export function Markdown({ content, className }: MarkdownProps) {
 		>
 			<MarkdownWithoutNode
 				{...markdownOptions}
-				rehypePlugins={[rehypeHighlight]}
+				rehypePlugins={[rehypeHighlight, rehypeBindQuantities]}
 				components={{
 					p: ({ children, ...props }) => (
 						<p className="leading-relaxed" {...props}>

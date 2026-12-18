@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { ArrowRight, ArrowUpRight, Github } from "@/lib/icons";
 import { extractToc } from "@/lib/markdown";
-import { safeFormatDate, safeISODate, stripLeadingH1 } from "@/lib/markdown-utils";
+import { bindQuantities, safeFormatDate, safeISODate, stripLeadingH1 } from "@/lib/markdown-utils";
 import type { Project, ProjectType } from "@/lib/projects";
 import {
 	generateBreadcrumbStructuredData,
@@ -182,7 +182,7 @@ export function ProjectContent({ next, project }: ProjectContentProps) {
 
 					<h1 className={pageTitleClass}>{project.title}</h1>
 
-					{project.excerpt && <p className={ledeClass}>{project.excerpt}</p>}
+					{project.excerpt && <p className={ledeClass}>{bindQuantities(project.excerpt)}</p>}
 
 					<ProjectProof project={project} />
 
