@@ -184,3 +184,42 @@ export function codeSpanSegments(text: string): { text: string; keep: boolean }[
 				segment.includes("-") && segment.trim().length > 0 && segment.length <= KEEP_TOGETHER_MAX,
 		}));
 }
+
+/**
+ * A number and its unit never split across lines (docs/THORBIS-DESIGN-RULES.md:
+ * "a non-breaking space so 10 MB never splits"). Only the space between a
+ * figure and a unit, magnitude or span of time changes; prose is otherwise
+ * left alone.
+ */
+const QUANTITY =
+	/(\d[\d.,]*%?) (KB|MB|GB|TB|ms|thousand|million|billion|trillion|percent|(?:(?:milli|micro)?second|minute|hour|day|week|month|year)s?)\b/g;
+
+export function bindQuantities(text: string): string {
+	return text.replace(QUANTITY, "$1\u00a0$2");
+}
+
+interface HastNode {
+	children?: HastNode[];
+	tagName?: string;
+	type: string;
+	value?: string;
+}
+
+function bindQuantitiesIn(node: HastNode): void {
+	if (node.type === "text" && node.value) {
+		node.value = bindQuantities(node.value);
+		return;
+	}
+	// Code keeps its literal spaces: a copied command must not carry a no-break space.
+	if (node.tagName === "code" || node.tagName === "pre") {
+		return;
+	}
+	for (const child of node.children ?? []) {
+		bindQuantitiesIn(child);
+	}
+}
+
+/** Rehype plugin: applies {@link bindQuantities} to a document's prose. */
+export function rehypeBindQuantities() {
+	return (tree: HastNode) => bindQuantitiesIn(tree);
+}

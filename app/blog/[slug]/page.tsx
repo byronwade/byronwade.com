@@ -16,7 +16,7 @@ import { Link } from "@/components/ui/link";
 import { getAdjacentPosts, getAllBlogSlugs, getBlogPost, getBlogTopics } from "@/lib/blog";
 import { ArrowLeft } from "@/lib/icons";
 import { extractToc } from "@/lib/markdown";
-import { safeFormatDate } from "@/lib/markdown-utils";
+import { bindQuantities, safeFormatDate } from "@/lib/markdown-utils";
 import {
 	generateArticleStructuredData,
 	generateBreadcrumbStructuredData,
@@ -135,7 +135,7 @@ async function BlogPostContent({ slug }: { slug: string }) {
 					<span>{post.readingTime} min read</span>
 				</MetaLine>
 				<h1 className={pageTitleClass}>{post.title}</h1>
-				{post.excerpt && <p className={ledeClass}>{post.excerpt}</p>}
+				{post.excerpt && <p className={ledeClass}>{bindQuantities(post.excerpt)}</p>}
 				{post.tags && post.tags.length > 0 && <TagList className="pt-1" tags={post.tags} />}
 			</header>
 
