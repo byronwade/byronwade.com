@@ -18,6 +18,7 @@ import {
  * player (route-chunk ownership).
  */
 export function YoutubePlayer({
+	className,
 	durationLabel,
 	format = "long",
 	playIcon,
@@ -25,6 +26,7 @@ export function YoutubePlayer({
 	title,
 	videoId,
 }: {
+	className?: string;
 	durationLabel?: string;
 	format?: VideoFormat;
 	playIcon: ReactNode;
@@ -46,8 +48,9 @@ export function YoutubePlayer({
 	return (
 		<div
 			className={cn(
-				"video-still relative overflow-hidden rounded-md bg-muted",
-				short ? "mx-auto aspect-[9/16] w-full max-w-56" : "aspect-video w-full"
+				"video-still relative overflow-hidden rounded-xl bg-muted",
+				short ? "aspect-[9/16] w-full" : "aspect-video w-full",
+				className
 			)}
 		>
 			{playing ? (
@@ -78,7 +81,7 @@ export function YoutubePlayer({
 						width={480}
 					/>
 					<a
-						className="group/play absolute inset-0 rounded-md"
+						className="group/play absolute inset-0 rounded-xl"
 						data-focus-inset
 						href={watchUrl}
 						onClick={(event) => {

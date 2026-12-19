@@ -193,3 +193,13 @@ test("channel Contact chrome does not override compact-header hidden", async () 
 	assert.equal(page.includes("data-page-kicker"), true);
 	assert.equal(css.includes("[data-page-intro] > p:not([data-page-kicker])"), true);
 });
+
+test("channel section labels do not restate the heading in small caps", async () => {
+	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
+	assert.equal(html.includes('<p class="eyebrow">Episodes</p>'), false);
+	assert.equal(html.includes('<p class="eyebrow">Shorts</p>'), false);
+	assert.equal(html.includes('<p class="eyebrow books-kicker">Books</p>'), false);
+	assert.equal(html.includes('<p class="eyebrow">Index</p>'), false);
+	assert.equal(html.includes("<h2>On the channel</h2>"), true);
+	assert.equal(html.includes("<h3>Recent Shorts</h3>"), true);
+});

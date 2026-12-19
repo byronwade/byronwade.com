@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/common/json-ld";
-import { PageHeader, Section } from "@/components/layout/page";
+import { pageTitleClass, Section } from "@/components/layout/page";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Link } from "@/components/ui/link";
 import { YoutubePlayer } from "@/components/videos/youtube-player";
@@ -76,19 +76,22 @@ export default async function VideoPage({ params }: VideoPageProps) {
 		<>
 			<JsonLd data={jsonLd} />
 			<JsonLd data={breadcrumbs} />
-			<SiteShell profile="showcase">
-				<PageHeader kicker={video.format === "short" ? "Short" : "Episode"} title={video.title} />
-				<p className="text-copy-13 text-muted-foreground">
-					{videoFormatLabel(video.format)}
-					{published ? (
-						<>
-							{" · "}
-							<time dateTime={video.publishedAt}>{published}</time>
-						</>
-					) : null}
-					{video.durationLabel ? ` · ${video.durationLabel}` : null}
-				</p>
+			<SiteShell className="video-detail" profile="showcase">
+				<header className="flex flex-col gap-2">
+					<h1 className={pageTitleClass}>{video.title}</h1>
+					<p className="text-copy-13 text-muted-foreground">
+						{videoFormatLabel(video.format)}
+						{published ? (
+							<>
+								{" · "}
+								<time dateTime={video.publishedAt}>{published}</time>
+							</>
+						) : null}
+						{video.durationLabel ? ` · ${video.durationLabel}` : null}
+					</p>
+				</header>
 				<YoutubePlayer
+					className={video.format === "short" ? "mx-auto max-w-56" : undefined}
 					durationLabel={video.durationLabel}
 					format={video.format}
 					playIcon={<Play aria-hidden="true" className="size-5" weight="fill" />}

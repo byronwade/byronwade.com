@@ -23,6 +23,8 @@ export { ledeClass, pageTitleClass, sectionHeadingClass } from "@/components/lay
  * Route or object identity. One per page, per §5.2.
  *
  * `lede` is the single orientation passage; anything longer belongs in the body.
+ * `meta` is a compact count or action row under the lede, not a second lede.
+ * `kicker` is only for a label that is not the heading restated in small caps.
  * `aside` is for a control that acts on the whole page, a refresh, a print
  * and sits opposite the title rather than under the lede, so it never reads as
  * the page's primary action.
@@ -30,12 +32,14 @@ export { ledeClass, pageTitleClass, sectionHeadingClass } from "@/components/lay
 export function PageHeader({
 	title,
 	lede,
+	meta,
 	aside,
 	kicker,
 	className,
 }: {
 	title: ReactNode;
 	lede?: ReactNode;
+	meta?: ReactNode;
 	aside?: ReactNode;
 	kicker?: ReactNode;
 	className?: string;
@@ -60,6 +64,11 @@ export function PageHeader({
 				// Reading measure near 60–72 characters (§5.2).
 				<p className={ledeClass}>{lede}</p>
 			)}
+			{meta ? (
+				<div className="flex flex-wrap items-center gap-x-2 text-copy-13 text-muted-foreground">
+					{meta}
+				</div>
+			) : null}
 		</header>
 	);
 }
