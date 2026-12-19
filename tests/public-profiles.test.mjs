@@ -1,11 +1,30 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { publicProfiles } from "../lib/site.ts";
+import { leaksAndLogic, publicProfiles, youtubeChannelUrl } from "../lib/site.ts";
 
 /** This path is a different Byron Wade. It must not appear in shipped source. */
 const WRONG_LINKEDIN = ["linkedin.com", "in", "byronwade"].join("/");
 const PUBLIC_PROFILES = /publicProfiles/;
+const HTTP_URL = /https?:\/\/[^\s"'`<>\\]+/g;
+
+function isFacebookHost(hostname) {
+	return hostname === "facebook.com" || hostname.endsWith(".facebook.com");
+}
+
+function hrefHasFacebookHost(href) {
+	return isFacebookHost(new URL(href).hostname);
+}
+
+function sourceHasFacebookHost(source) {
+	return [...source.matchAll(HTTP_URL)].some((match) => {
+		try {
+			return isFacebookHost(new URL(match[0]).hostname);
+		} catch {
+			return false;
+		}
+	});
+}
 const PROFILE_SOURCES = [
 	"lib/site.ts",
 	"lib/seo.ts",
@@ -13,14 +32,60 @@ const PROFILE_SOURCES = [
 	"app/layout.tsx",
 ];
 
-test("public profiles are the verified GitHub and X accounts", () => {
+test("public profiles are the verified GitHub, X, and YouTube accounts", () => {
 	assert.deepEqual(
 		publicProfiles.map((profile) => [profile.name, profile.href]),
 		[
 			["GitHub", "https://github.com/byronwade"],
 			["X", "https://x.com/byron_c_wade"],
+			["YouTube", youtubeChannelUrl],
 		]
 	);
+});
+
+test("Leaks & Logic is the YouTube channel, with no Facebook URL", () => {
+	assert.equal(leaksAndLogic.channelUrl, "https://www.youtube.com/@LeaksAndLogic");
+	assert.equal(leaksAndLogic.featuredVideo.id, "UlqhvQU4y0o");
+	assert.equal(leaksAndLogic.playlist.id, "PLKemtKJnHNoQ");
+	assert.equal(
+		[...publicProfiles.map((profile) => profile.href), leaksAndLogic.channelUrl].some(
+			hrefHasFacebookHost
+		),
+		false
+	);
+});
+
+test("Leaks & Logic source never names a Facebook URL", async () => {
+	const files = [
+		"lib/site.ts",
+		"lib/seo.ts",
+		"components/home/home-leaks-and-logic.tsx",
+		"components/home/youtube-embed.tsx",
+		"app/page.tsx",
+		"components/layout/footer.tsx",
+	];
+	const sources = await Promise.all(
+		files.map(async (path) => {
+			const source = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
+			return [path, source];
+		})
+	);
+	for (const [path, source] of sources) {
+		assert.equal(sourceHasFacebookHost(source), false, path);
+	}
+});
+
+test("homepage Leaks components do not import next/image", async () => {
+	const files = ["components/home/home-leaks-and-logic.tsx", "components/home/youtube-embed.tsx"];
+	const sources = await Promise.all(
+		files.map(async (path) => [
+			path,
+			await readFile(new URL(`../${path}`, import.meta.url), "utf8"),
+		])
+	);
+	for (const [path, source] of sources) {
+		assert.equal(source.includes('from "next/image"'), false, path);
+	}
 });
 
 test("the footer and profile cards do not link the other Byron Wade", async () => {

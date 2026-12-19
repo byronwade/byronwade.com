@@ -11,14 +11,17 @@ registerHooks({
 	},
 });
 
-const { generateMetadata } = await import("../lib/seo.ts");
+const { generateMetadata, generatePersonStructuredData, generateVideoObjectStructuredData } =
+	await import("../lib/seo.ts");
 const { metadata: root } = await import("../app/metadata.config.ts");
+const { youtubeChannelUrl } = await import("../lib/site.ts");
 
 test("root and page metadata share the site's current description and keywords", () => {
 	const page = generateMetadata({ title: "Example" });
 	assert.equal(root.description, page.description);
 	assert.deepEqual(root.keywords, page.keywords);
 	assert.ok(page.keywords.includes("Thorbis"));
+	assert.ok(page.keywords.includes("Leaks & Logic"));
 	assert.ok(page.keywords.includes("Service Business Software"));
 	for (const stale of ["California Developer", "JavaScript Expert", "SEO Optimization"]) {
 		assert.equal(page.keywords.includes(stale), false, stale);
@@ -52,4 +55,27 @@ test("a page description reaches its social metadata and generated card", () => 
 	const card = new URL(page.openGraph.images[0].url);
 	assert.equal(card.searchParams.get("title"), "Projects");
 	assert.equal(card.searchParams.get("description"), description);
+});
+
+function isFacebookHost(hostname) {
+	return hostname === "facebook.com" || hostname.endsWith(".facebook.com");
+}
+
+test("Person sameAs includes the Leaks & Logic YouTube channel and no Facebook URL", () => {
+	const person = generatePersonStructuredData();
+	assert.ok(Array.isArray(person.sameAs));
+	assert.ok(person.sameAs.includes(youtubeChannelUrl));
+	assert.equal(
+		person.sameAs.some((href) => isFacebookHost(new URL(href).hostname)),
+		false
+	);
+});
+
+test("the featured episode is a VideoObject on the privacy-enhanced embed", () => {
+	const video = generateVideoObjectStructuredData();
+	assert.equal(video["@type"], "VideoObject");
+	assert.equal(video.contentUrl, "https://www.youtube.com/watch?v=UlqhvQU4y0o");
+	assert.equal(video.embedUrl, "https://www.youtube-nocookie.com/embed/UlqhvQU4y0o");
+	assert.equal(video.uploadDate, "2026-12-13T20:38:13.000Z");
+	assert.equal(new URL(String(video.embedUrl)).hostname, "www.youtube-nocookie.com");
 });

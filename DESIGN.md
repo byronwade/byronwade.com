@@ -53,8 +53,9 @@ companyâ€™s revenue does not erase its closure. Do not copy the trades productâ€
 workflow vocabulary into unrelated personal content.
 
 The homepage is compact claim-and-proof: the experience, then the current
-product as a framed specimen, then documented work and writing, all on the
-shared 42rem measure. Content renders immediately, including with
+product as a framed specimen, then Leaks & Logic (the YouTube channel) as a
+framed episode, then documented work and writing, all on the shared 42rem
+measure. Content renders immediately, including with
 JavaScript disabled. No viewport-height spacer, bottom-aligned hero, opacity-zero
 entrance or scroll reveal may hide that content. The header follows Thorbis's fixed,
 52px single row, with space reserved before hydration. Narrow screens use a

@@ -10,7 +10,7 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { getContactForStructuredData } from "@/lib/contact";
 import { ArrowRight, ArrowUpRight, Check, Download, Mail, MapPin } from "@/lib/icons";
 import { generateMetadata as generateSEOMetadata } from "@/lib/seo";
-import { siteUrl } from "@/lib/site";
+import { publicProfiles, siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { CopyEmailButton, DownloadResumeButton } from "./resume-actions";
 
@@ -45,6 +45,7 @@ const jsonLdData: WithContext<Person> = {
 	name: "Byron Wade",
 	...getContactForStructuredData(),
 	url: siteUrl,
+	sameAs: publicProfiles.map((profile) => profile.href),
 	jobTitle: "Founder & Full Stack Developer",
 	description:
 		"Founder at Thorbis, building field management software for service professionals. About eight years running service businesses and writing the software they need.",

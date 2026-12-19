@@ -5,7 +5,12 @@ import { searchPlainText } from "@/lib/search-text";
 import type { SearchEntry } from "@/lib/search-types";
 
 const PAGES: SearchEntry[] = [
-	{ kind: "Page", label: "Home", href: "/", keywords: "start landing" },
+	{
+		kind: "Page",
+		label: "Home",
+		href: "/",
+		keywords: "start landing leaks logic youtube plumbing pex",
+	},
 	{ kind: "Page", label: "Projects", href: "/projects", keywords: "work case studies products" },
 	{
 		kind: "Page",
@@ -103,7 +108,7 @@ function fromCorpus(
 const cachedPageCorpus = unstable_cache(
 	async (projects: Project[], posts: BlogPost[], topics: BlogTopic[]) =>
 		fromCorpus(projects, posts, topics, true),
-	["page-search-corpus-v4"],
+	["page-search-corpus-v5"],
 	{ revalidate: false }
 );
 

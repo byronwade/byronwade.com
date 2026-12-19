@@ -4,6 +4,12 @@ import { test } from "node:test";
 
 // The planet shares the heading, so the claim may sit in a span inside the h1.
 const HOME_HEADING = /<h1[^>]*>\s*(?:<span[^>]*>\s*)?I ran the service business/;
+const LEAKS = /Leaks &amp; Logic/;
+const CHANNEL = /https:\/\/www\.youtube\.com\/@LeaksAndLogic/;
+const PLAYLIST = /playlist\?list=PLKemtKJnHNoQ/;
+const FEATURED = /Second Leak \(PEX\)/;
+const EMBED_IFRAME = /<iframe\b/;
+const FACEBOOK = /facebook\.com/i;
 const WORK = /Selected work/;
 const WRITING = /Writing/;
 const NAVIGATION = /<nav[^>]*aria-label="Primary"/;
@@ -14,7 +20,7 @@ const INTER_PRELOAD =
 	/<link(?=[^>]*rel="preload")(?=[^>]*as="font")(?=[^>]*href="\/fonts\/inter-latin-core\.woff2")[^>]*>/;
 const INITIAL_SCRIPT = /<script[^>]+src="\/_next\/([^"]+)"/g;
 const NON_CLIENT_GLYPHS =
-	/(?:ArrowRight|Envelope|DeviceMobile|DeviceTablet|CornersOut|CornersIn|DotsThree|DotsSixVertical|MagnifyingGlass|SquaresFour)Icon/;
+	/(?:ArrowRight|Envelope|DeviceMobile|DeviceTablet|CornersOut|CornersIn|DotsThree|DotsSixVertical|MagnifyingGlass|SquaresFour|Play)Icon/;
 // The send glyph stays in the contact form chunk, which loads only when the form opens.
 const LAZY_CLIENT_GLYPH = "PaperPlaneTiltIcon";
 const DEFERRED_DIALOG = /trap-focus/;
@@ -25,6 +31,12 @@ test("homepage content and navigation are present before hydration", async () =>
 		"utf8"
 	);
 	assert.match(html, HOME_HEADING);
+	assert.match(html, LEAKS);
+	assert.match(html, CHANNEL);
+	assert.match(html, PLAYLIST);
+	assert.match(html, FEATURED);
+	assert.doesNotMatch(html, EMBED_IFRAME);
+	assert.doesNotMatch(html, FACEBOOK);
 	assert.match(html, WORK);
 	assert.match(html, WRITING);
 	assert.match(html, NAVIGATION);
