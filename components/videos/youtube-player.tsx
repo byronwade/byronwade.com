@@ -1,7 +1,13 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { youtubePlayerSrc, youtubeThumbnailUrl, youtubeWatchUrl } from "@/lib/youtube";
+import { cn } from "@/lib/utils";
+import {
+	type VideoFormat,
+	youtubePlayerSrc,
+	youtubeThumbnailUrl,
+	youtubeWatchUrl,
+} from "@/lib/youtube";
 
 /**
  * Privacy-enhanced YouTube facade for `/videos`. The iframe loads only after a
@@ -12,16 +18,19 @@ import { youtubePlayerSrc, youtubeThumbnailUrl, youtubeWatchUrl } from "@/lib/yo
  * player (route-chunk ownership).
  */
 export function YoutubePlayer({
+	format = "long",
 	playIcon,
 	priority = false,
 	title,
 	videoId,
 }: {
+	format?: VideoFormat;
 	playIcon: ReactNode;
 	priority?: boolean;
 	title: string;
 	videoId: string;
 }) {
+	const short = format === "short";
 	const [playing, setPlaying] = useState(false);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const watchUrl = youtubeWatchUrl(videoId);
@@ -33,7 +42,12 @@ export function YoutubePlayer({
 	}, [playing]);
 
 	return (
-		<div className="relative aspect-video w-full overflow-hidden rounded-md bg-muted">
+		<div
+			className={cn(
+				"relative overflow-hidden rounded-md bg-muted",
+				short ? "mx-auto aspect-[9/16] w-full max-w-56" : "aspect-video w-full"
+			)}
+		>
 			{playing ? (
 				<iframe
 					ref={iframeRef}
@@ -50,7 +64,11 @@ export function YoutubePlayer({
 					{/* biome-ignore lint/performance/noImgElement: YouTube thumbs; next/image would steal the layout Image chunk. */}
 					<img
 						alt=""
-						className="absolute inset-0 size-full object-cover"
+						className={
+							short
+								? "absolute top-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 object-cover"
+								: "absolute inset-0 size-full object-cover"
+						}
 						decoding={priority ? "sync" : "async"}
 						height={360}
 						loading={priority ? "eager" : "lazy"}

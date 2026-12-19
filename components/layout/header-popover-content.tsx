@@ -38,11 +38,28 @@ export default function HeaderPopoverContent({
 }: HeaderPopoverProps & { onReady: () => void }) {
 	useEffect(onReady, [onReady]);
 	const navigation = kind === "navigation";
+	useEffect(() => {
+		if (navigation || !open) {
+			return;
+		}
+		const html = document.documentElement;
+		const previousOverflow = html.style.overflow;
+		html.style.overflow = "hidden";
+		return () => {
+			html.style.overflow = previousOverflow;
+		};
+	}, [navigation, open]);
 	return (
 		<Popover.Root modal open={open} onOpenChange={onOpenChange} triggerId={`${id}-trigger`}>
 			{/* Base UI owns aria-controls so it follows the popup's mounted lifecycle. */}
 			<Popover.Trigger id={`${id}-trigger`} render={trigger} />
 			<Popover.Portal>
+				{navigation ? null : (
+					<Popover.Backdrop
+						data-header-search-scrim=""
+						className="fixed inset-0 z-(--z-inspiration-dock) bg-background/95"
+					/>
+				)}
 				<Popover.Positioner
 					anchor={anchor}
 					side="bottom"

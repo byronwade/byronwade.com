@@ -35,7 +35,9 @@ export default function Footer() {
 							Built with Thorbis Design<span className="sr-only"> (opens in a new tab)</span>
 						</a>
 						<details className="site-credits text-copy-13">
-							<summary className="cursor-pointer">Artwork credits</summary>
+							<summary className="flex min-h-11 cursor-pointer items-center">
+								Artwork credits
+							</summary>
 							<div className="site-credits-sky relative isolate mt-2 overflow-hidden rounded-lg p-4">
 								<DeepField />
 								<a
@@ -79,7 +81,7 @@ export default function Footer() {
 				    so the gaps read equal; 44px is only a floor ("X" alone needs it).
 				    The group's matching negative margin puts the first and last label
 				    text on the measure's edges. */}
-				<div className="-mx-4 flex flex-wrap items-center">
+				<div className="grid w-full grid-cols-2 sm:-mx-4 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
 					{publicProfiles.map((item) => (
 						<a
 							key={item.href}

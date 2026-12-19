@@ -281,7 +281,27 @@
     padding-top: 1rem;
   }
   .channel-footer .site-credits summary {
-    padding-block: 0.6rem;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 0;
+  }
+  .book-cover {
+    background: #fff3de;
+    color: #111419;
+    border: 1px solid color-mix(in srgb, #111419 12%, transparent);
+  }
+  .book-cover:before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.55rem;
+    background: color-mix(in srgb, #111419 10%, #fff3de);
+    border-right: 1px solid color-mix(in srgb, #111419 16%, transparent);
+  }
+  .book-cover-joint {
+    fill: #fff3de;
+    stroke: #111419;
   }
   .channel-footer [data-site-footer] > div > p:first-child::after {
     content: ".";

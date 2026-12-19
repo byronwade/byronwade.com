@@ -89,6 +89,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
 					{video.durationLabel ? ` · ${video.durationLabel}` : null}
 				</p>
 				<YoutubePlayer
+					format={video.format}
 					playIcon={<Play aria-hidden="true" className="size-5" weight="fill" />}
 					priority
 					title={video.title}
@@ -115,9 +116,9 @@ export default async function VideoPage({ params }: VideoPageProps) {
 						.
 					</p>
 				) : null}
-				<p className="text-body text-copy-14">
+				<p className="flex flex-wrap gap-x-4">
 					<a
-						className="link-underline"
+						className="link-action"
 						href={youtubeWatchUrl(video.id)}
 						rel="noopener noreferrer"
 						target="_blank"
@@ -125,12 +126,10 @@ export default async function VideoPage({ params }: VideoPageProps) {
 						Watch on YouTube
 						<span className="sr-only"> (opens in a new tab)</span>
 					</a>
-					{" · "}
-					<Link className="link-underline" href="/videos">
+					<Link className="link-action" href="/videos">
 						All videos
 					</Link>
-					{" · "}
-					<Link className="link-underline" href="/books">
+					<Link className="link-action" href="/books">
 						Books
 					</Link>
 				</p>
@@ -139,7 +138,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
 						<ul className="flex flex-col gap-3">
 							{related.map((item) => (
 								<li key={item.id}>
-									<Link className="link-underline" href={`/videos/${item.id}`}>
+									<Link className="link-action" href={`/videos/${item.id}`}>
 										{item.title}
 									</Link>
 									<p className="text-copy-12 text-muted-foreground">

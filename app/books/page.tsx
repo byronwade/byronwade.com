@@ -61,7 +61,7 @@ export default function BooksPage() {
 					{upcoming.map((book) => (
 						<article className="flex flex-col gap-6" id={book.slug} key={book.slug}>
 							<div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-								<BookCover subtitle={book.subtitle} title={book.title} />
+								<BookCover slug={book.slug} title={book.title} />
 								<div className="flex min-w-0 flex-col gap-3">
 									<p className="text-copy-12 text-muted-foreground">{book.status}</p>
 									<h2 className="font-heading font-medium text-foreground text-heading-20 tracking-tight">
@@ -120,7 +120,7 @@ export default function BooksPage() {
 					<div className="flex flex-col gap-4">
 						{booksFaq.map((item) => (
 							<details className="border-border border-b pb-4" key={item.question}>
-								<summary className="cursor-pointer font-medium text-copy-16 text-foreground">
+								<summary className="flex min-h-12 cursor-pointer items-center py-3 font-medium text-copy-16 text-foreground">
 									{item.question}
 								</summary>
 								<p className="mt-2 text-body text-copy-14 leading-relaxed">{item.answer}</p>
