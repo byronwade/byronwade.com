@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getContactForStructuredData } from "@/lib/contact";
-import { publicProfiles, siteUrl, xHandle } from "@/lib/site";
+import { leaksAndLogic, publicProfiles, siteUrl, xHandle } from "@/lib/site";
 
 const siteName = "Byron Wade";
 const profileLinks = publicProfiles.map((profile) => profile.href);
@@ -9,6 +9,7 @@ export const defaultDescription =
 export const defaultKeywords = [
 	"Byron Wade",
 	"Thorbis",
+	"Leaks & Logic",
 	"Service Business Software",
 	"Field Service Software",
 	"Product Engineering",
@@ -319,6 +320,7 @@ export function generatePersonStructuredData(): Record<string, unknown> {
 			"Next.js",
 			"Node.js",
 			"TypeScript",
+			"Plumbing",
 			"Performance Optimization",
 			"SEO",
 			"Accessibility",
@@ -341,6 +343,39 @@ export function generatePersonStructuredData(): Record<string, unknown> {
 			skills:
 				"JavaScript, TypeScript, React, Next.js, Node.js, Python, Web Performance, SEO, Accessibility",
 		},
+	};
+}
+
+/**
+ * Featured Leaks & Logic episode. Lives on the homepage so other routes do not
+ * claim a video they do not show. `uploadDate` is the Atom `published` value
+ * from the How Plumbing Works playlist feed.
+ */
+export function generateVideoObjectStructuredData(): Record<string, unknown> {
+	const { featuredVideo, name, channelUrl, channelId, playlist } = leaksAndLogic;
+	return {
+		"@context": "https://schema.org",
+		"@type": "VideoObject",
+		name: featuredVideo.title,
+		alternateName: featuredVideo.label,
+		description: featuredVideo.description,
+		thumbnailUrl: `${siteUrl}${featuredVideo.thumbnailPath}`,
+		uploadDate: featuredVideo.uploadDate,
+		contentUrl: featuredVideo.watchUrl,
+		embedUrl: `https://www.youtube-nocookie.com/embed/${featuredVideo.id}`,
+		url: featuredVideo.watchUrl,
+		publisher: {
+			"@type": "Person",
+			name: defaultAuthor,
+			url: siteUrl,
+			sameAs: [channelUrl, `https://www.youtube.com/channel/${channelId}`],
+		},
+		isPartOf: {
+			"@type": "CreativeWorkSeries",
+			name: playlist.title,
+			url: playlist.url,
+		},
+		about: name,
 	};
 }
 

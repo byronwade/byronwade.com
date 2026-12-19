@@ -87,7 +87,9 @@ without hiding corruption in the cache under observation.
 
 `/` renders the editorial homepage (`app/page.tsx`) composed of:
 
-- `components/home/home-hero.tsx`. intro, bio, social links
+- `components/home/home-hero.tsx`. intro, bio, product specimen
+- `components/home/home-leaks-and-logic.tsx`. Leaks & Logic channel, pinned
+  episode, and How Plumbing Works playlist, with a click-to-play YouTube facade
 - `components/home/home-projects.tsx`. project list
 - `components/home/home-blog.tsx`. recent posts
 
@@ -492,7 +494,9 @@ components/
   `assets/og/` (see `docs/PERFORMANCE.md`). The root metadata and page helper
   share its default description and keywords. By default, page descriptions feed
   social metadata and generated cards; page keywords extend the shared set
-  without duplicates.
+  without duplicates. Person and Organization `sameAs` lists come from
+  `publicProfiles` in `lib/site.ts` (GitHub, X, and the Leaks & Logic YouTube
+  channel). The homepage adds a `VideoObject` for the pinned episode.
 - `lib/analytics.ts`. Vercel analytics events
 - `lib/analytics-redact.ts`. `withoutSearchWords`, the `beforeSend` handler that
   removes site-search words from addresses sent to Vercel analytics
