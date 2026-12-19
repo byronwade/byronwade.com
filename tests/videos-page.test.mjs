@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+const ROOT = new URL("../", import.meta.url);
+
+test("the videos catalog drops duplicate labels and uses a compact search rail", async () => {
+	const page = await readFile(new URL("app/videos/page.tsx", ROOT), "utf8");
+	const catalog = await readFile(new URL("components/videos/video-catalog.tsx", ROOT), "utf8");
+	const detail = await readFile(new URL("app/videos/[id]/page.tsx", ROOT), "utf8");
+	assert.equal(page.includes('kicker="Videos"'), false);
+	assert.equal(page.includes("catalog-page"), true);
+	assert.equal(page.includes("Subscribe on YouTube"), true);
+	assert.equal(page.includes("ArrowUpRight"), true);
+	assert.equal(page.includes("leaksAndLogic"), false);
+	assert.equal(catalog.includes('eyebrow="Episodes"'), false);
+	assert.equal(catalog.includes("uppercase"), false);
+	assert.equal(catalog.includes("sr-only"), true);
+	assert.equal(catalog.includes("Search episodes & shorts..."), true);
+	assert.equal(catalog.includes("video-filter-rail"), true);
+	assert.equal(catalog.includes("-m-1.5"), true);
+	assert.equal(catalog.includes("p-1.5"), true);
+	assert.equal(catalog.includes("inputRef.current?.focus()"), true);
+	assert.equal(catalog.includes("searchRef.current?.focus()"), true);
+	assert.equal(catalog.includes("video-card"), true);
+	assert.equal(catalog.includes("videoFormatLabel"), false);
+	assert.equal(detail.includes("kicker="), false);
+	assert.equal(detail.includes("video-detail"), true);
+});

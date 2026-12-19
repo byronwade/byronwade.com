@@ -53,21 +53,22 @@ export default function BooksPage() {
 			<JsonLd data={collection} />
 			<JsonLd data={faq} />
 			<JsonLd data={breadcrumbs} />
-			<SiteShell profile="showcase">
+			<SiteShell className="catalog-page" profile="showcase">
 				<PageHeader
-					kicker="Books"
-					lede="Two books in progress—one visual field guide to plumbing code, one playbook on honest sales in the trades. Get in touch to hear when they release."
+					lede="Two books in progress. Get in touch to hear when they release."
 					title="Books"
 				/>
-				<div className="flex flex-col gap-14">
-					{upcoming.map((book, index) => (
-						<article className="flex flex-col gap-6" id={book.slug} key={book.slug}>
+				<div className="flex flex-col gap-8">
+					{upcoming.map((book) => (
+						<article
+							className="book-card flex flex-col gap-6 rounded-2xl p-5 sm:p-6"
+							id={book.slug}
+							key={book.slug}
+						>
 							<div className="flex flex-col gap-6 sm:flex-row sm:items-start">
 								<BookCover slug={book.slug} title={book.title} />
 								<div className="flex min-w-0 flex-col gap-3">
-									<p className="font-medium text-copy-12 text-muted-foreground uppercase tracking-[0.08em]">
-										{`Book ${String(index + 1).padStart(2, "0")} · Coming soon`}
-									</p>
+									<p className="text-copy-12 text-muted-foreground">{book.status}</p>
 									<h2 className="font-heading font-medium text-foreground text-heading-20 tracking-tight">
 										{book.title}
 									</h2>
