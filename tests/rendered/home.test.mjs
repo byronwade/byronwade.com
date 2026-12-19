@@ -3,13 +3,15 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 // The planet shares the heading, so the claim may sit in a span inside the h1.
-const HOME_HEADING = /<h1[^>]*>\s*(?:<span[^>]*>\s*)?I ran the service business/;
+// Live GET / is the static channel document; this file is the prerendered story
+// page that `/work` re-exports.
+const HOME_HEADING = /<h1[^>]*>[\s\S]*?I ran a plumbing company/;
 const LEAKS = /Leaks &amp; Logic/;
 const CHANNEL = /https:\/\/www\.youtube\.com\/@LeaksAndLogic/;
 const PLAYLIST = /playlist\?list=PLKemtKJnHNoQ/;
 const FEATURED = /Second Leak \(PEX\)/;
 const EMBED_IFRAME = /<iframe\b/;
-const FACEBOOK = /facebook\.com/i;
+const HTTP_URL = /https?:\/\/[^\s"'`<>\\]+/g;
 const WORK = /Selected work/;
 const WRITING = /Writing/;
 const NAVIGATION = /<nav[^>]*aria-label="Primary"/;
@@ -17,7 +19,7 @@ const NO_JS_CONTACT = /<noscript>.*?Contact Byron/s;
 const HIDDEN_HEADING =
 	/class="[^"]*(?:scene-enter|reveal-delay|opacity-0)[^"]*"[^>]*id="home-title"/;
 const INTER_PRELOAD =
-	/<link(?=[^>]*rel="preload")(?=[^>]*as="font")(?=[^>]*href="\/fonts\/inter-latin-core\.woff2")[^>]*>/;
+	/<link(?=[^>]*rel="preload")(?=[^>]*as="font")(?=[^>]*href="\/channel\/inter\.woff2")[^>]*>/;
 const INITIAL_SCRIPT = /<script[^>]+src="\/_next\/([^"]+)"/g;
 const NON_CLIENT_GLYPHS =
 	/(?:ArrowRight|Envelope|DeviceMobile|DeviceTablet|CornersOut|CornersIn|DotsThree|DotsSixVertical|MagnifyingGlass|SquaresFour|Play)Icon/;
@@ -36,7 +38,17 @@ test("homepage content and navigation are present before hydration", async () =>
 	assert.match(html, PLAYLIST);
 	assert.match(html, FEATURED);
 	assert.doesNotMatch(html, EMBED_IFRAME);
-	assert.doesNotMatch(html, FACEBOOK);
+	assert.equal(
+		[...html.matchAll(HTTP_URL)].some((match) => {
+			try {
+				const host = new URL(match[0]).hostname;
+				return host === "facebook.com" || host.endsWith(".facebook.com");
+			} catch {
+				return false;
+			}
+		}),
+		false
+	);
 	assert.match(html, WORK);
 	assert.match(html, WRITING);
 	assert.match(html, NAVIGATION);

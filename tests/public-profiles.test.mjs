@@ -62,6 +62,9 @@ test("Leaks & Logic source never names a Facebook URL", async () => {
 		"components/home/home-leaks-and-logic.tsx",
 		"components/home/youtube-embed.tsx",
 		"app/page.tsx",
+		"app/work/page.tsx",
+		"public/channel/index.html",
+		"public/channel/site.js",
 		"components/layout/footer.tsx",
 	];
 	const sources = await Promise.all(

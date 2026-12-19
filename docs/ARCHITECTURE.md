@@ -85,7 +85,16 @@ without hiding corruption in the cache under observation.
 
 ## Homepage
 
-`/` renders the editorial homepage (`app/page.tsx`) composed of:
+`/` is the Leaks & Logic channel page: static HTML from
+`public/channel/index.html`, served by a Next.js `beforeFiles` rewrite so Vercel
+and `next start` match the Cloudflare Worker that used to intercept GET `/`.
+Assets live under `/channel/` (`site.css`, `site.js`, `inter.woff2`,
+`leaks-and-logic.webp`). The document carries Person/Organization `sameAs`
+(YouTube, not Facebook) and a VideoObject for *Second Leak (PEX)* in the
+*How Plumbing Works* playlist. `/book` and `/videos` redirect to those sections.
+
+`/work` is the editorial story page (`app/work/page.tsx`, which re-exports
+`app/page.tsx`) composed of:
 
 - `components/home/home-hero.tsx`. intro, bio, product specimen
 - `components/home/home-leaks-and-logic.tsx`. Leaks & Logic channel, pinned

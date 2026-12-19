@@ -4,11 +4,13 @@ import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
 
-// The page title, the header and the footer share one left edge (the 42rem
-// measure) at desktop widths, and no route scrolls sideways on a small phone. The
-// narrowest phone is also checked with root text at 200%, stricter than WCAG 1.4.4 or
-// 1.4.10 asks on its own. Buttons may grow to fit enlarged text, so at default text
-// every visible button rendered on load must still be exactly the 44px target.
+// Header and footer share the 71.25rem channel chrome. The page title and
+// evidence captions share the 42rem document measure inside that chrome; they are
+// not required to share the chrome's left edge. No route scrolls sideways on a
+// small phone. The narrowest phone is also checked with root text at 200%,
+// stricter than WCAG 1.4.4 or 1.4.10 asks on its own. Buttons may grow to fit
+// enlarged text, so at default text every visible button rendered on load must
+// still be exactly the 44px target. Live `/` is the static channel document.
 const ALIGNED_WIDTHS = [1440, 1280];
 const PHONE_WIDTHS = [390, 360, 320];
 const ENLARGED_TEXT = { width: 320, rootFontSize: "200%" };
@@ -27,7 +29,9 @@ async function pageRoutes() {
 	const manifest = JSON.parse(
 		await readFile(new URL("../../.next/prerender-manifest.json", import.meta.url), "utf8")
 	);
-	const prerendered = Object.keys(manifest.routes).filter((path) => PAGE_ROUTE.test(path));
+	const prerendered = Object.keys(manifest.routes).filter(
+		(path) => PAGE_ROUTE.test(path) && path !== "/"
+	);
 	assert.ok(prerendered.length > 10, "Run npm run build before checking layout");
 	return [...prerendered.sort(), ...EXTRA_ROUTES];
 }
@@ -106,11 +110,15 @@ async function misalignedEdges(page, url, route) {
 		await page.setViewport({ width, height: 900 });
 		await settled(page);
 		const { title, header, footer, captions, buttons } = await measure(page);
-		const edges = [title, header, footer, ...captions];
-		const aligned =
+		const chrome = [header, footer];
+		const reading = [title, ...captions];
+		const aligned = (edges) =>
 			edges.every((edge) => typeof edge === "number") &&
 			Math.max(...edges) - Math.min(...edges) <= TOLERANCE;
-		const misaligned = aligned ? [] : [{ route, width, title, header, footer, captions }];
+		const misaligned =
+			aligned(chrome) && aligned(reading)
+				? []
+				: [{ route, width, title, header, footer, captions }];
 		const tall = offTarget(buttons);
 		return tall.length === 0 ? misaligned : [...misaligned, { route, width, buttons: tall }];
 	});

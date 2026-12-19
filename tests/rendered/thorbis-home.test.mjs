@@ -30,7 +30,7 @@ test("Thorbis home audit measures current type roles and the offered navigation"
 				await context.test(`${width}px ${theme}`, async () => {
 					await page.setViewport({ width, height: 1000 });
 					await page.evaluateOnNewDocument((value) => localStorage.setItem("theme", value), theme);
-					await page.goto(url, { waitUntil: "networkidle2" });
+					await page.goto(`${url}/work`, { waitUntil: "networkidle2" });
 					await page.evaluate(() => document.fonts.ready);
 					const geometry = await readThorbisHome(page);
 					assertThorbisHome(geometry);

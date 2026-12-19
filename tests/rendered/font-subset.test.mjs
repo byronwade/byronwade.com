@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
 
-const CORE = "/fonts/inter-latin-core.woff2";
+const CORE = "/channel/inter.woff2";
 const FULL_LATIN = "/fonts/UcCo3FwrK3iLTcviYwY.woff2";
 const MONO_CORE = "/fonts/geist-mono-latin-core.woff2";
 const MONO_FULL = "/fonts/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2";
@@ -33,11 +33,13 @@ test("pages use the Latin core fonts and keep the full faces available for uncov
 	const manifest = JSON.parse(
 		await readFile(new URL("../../.next/prerender-manifest.json", import.meta.url), "utf8")
 	);
-	// Every prerendered page, the dynamic search results that print the query back,
-	// and the not-found page a mistyped address reaches.
+	// Every prerendered Next page, the dynamic search results that print the query
+	// back, and the not-found page a mistyped address reaches. Live `/` is the
+	// static channel document and is checked in tests/channel-home.test.mjs.
 	const routes = [
 		...Object.keys(manifest.routes).filter(
-			(path) => !(path.includes(".") || path.startsWith("/api/") || path.startsWith("/_"))
+			(path) =>
+				!(path.includes(".") || path.startsWith("/api/") || path.startsWith("/_") || path === "/")
 		),
 		"/search?q=design",
 		"/no-such-page",
@@ -130,8 +132,8 @@ test("pages use the Latin core fonts and keep the full faces available for uncov
 				for (const resolved of families) {
 					assert.deepEqual(
 						resolved.map(({ familyName, isCustomFont }) => ({ familyName, isCustomFont })),
-						[{ familyName: "Inter", isCustomFont: true }],
-						`the title and lede in ${scheme} render entirely in Inter`
+						[{ familyName: "Channel Inter", isCustomFont: true }],
+						`the title and lede in ${scheme} render entirely in Channel Inter`
 					);
 				}
 				assert.ok(

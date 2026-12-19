@@ -1,6 +1,5 @@
 ---
 title: "Drone PI"
-featured: true
 status: "Active"
 tagline: "write-up in progress"
 order: 6

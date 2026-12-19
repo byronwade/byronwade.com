@@ -60,16 +60,17 @@ from the profile and makes first-visit clarity the dominant design concern.
 | Workbench | No | - | No authenticated or repeat-use operational surface exists |
 | Guided | Yes | `/contact`, `/search`, the inline contact sheet | Single focused task, interruption- and failure-aware |
 | Evidence | Yes | `/resume`, `/projects/[slug]`, `/blog/[slug]`, `/portfolio/figma/[key]`, `/privacy`, `/terms` | Reader has a specific question; supports an executive and an audit read |
-| Showcase | Yes | `/`, `/projects`, `/portfolio`, `/blog` | The dominant profile for this site |
+| Showcase | Yes | `/work`, `/projects`, `/portfolio`, `/blog` | The dominant profile for this site |
 | Shared | Yes | 404, route error, `components/ui/`, `app/globals.css` | System pages, plus one token system and one primitive set across all profiles |
 
 Every route declares its profile through `SiteShell`'s required `profile` prop,
 which renders `data-profile` on the page container. `tests/design-system.test.mjs`
-fails when a route entry does not declare one. `SiteShell` keeps one 42rem
-measure shared with the header and footer, and the step between a page's
-regions; every route, the homepage included, sits on that measure, and
-`width="wide"` is reserved for pages with a live artifact (project preview,
-Figma file), where only the artifact spans and the text stays on `measureClass`.
+fails when a route entry does not declare one. Header and footer use the
+channel chrome (`max-w-[71.25rem]`); `SiteShell` keeps the 42rem reading
+measure and the step between a page's regions. `width="wide"` is reserved for
+pages with a live artifact (project preview, Figma file), where only the
+artifact spans and the text stays on `measureClass`. `/` is the static channel
+page, not a `SiteShell` route.
 
 ## Repository ownership
 

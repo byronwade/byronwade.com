@@ -9,7 +9,7 @@ adoption:
   agent_protocol: AGENTS.md
   research: docs/DESIGN_RESEARCH_BASIS.md
 profiles_in_use:
-  showcase: "/", /projects, /portfolio, /blog
+  showcase: /work, /projects, /portfolio, /blog
   evidence: /resume, /projects/[slug]
   guided: /contact and the inline contact sheet
   shared: components/ui, app/globals.css
@@ -52,20 +52,21 @@ touch. Use plain first-person language. Keep claims qualified: the plumbing
 company’s revenue does not erase its closure. Do not copy the trades product’s
 workflow vocabulary into unrelated personal content.
 
-The homepage is compact claim-and-proof: the experience, then the current
-product as a framed specimen, then Leaks & Logic (the YouTube channel) as a
-framed episode, then documented work and writing, all on the shared 42rem
-measure. Content renders immediately, including with
-JavaScript disabled. No viewport-height spacer, bottom-aligned hero, opacity-zero
-entrance or scroll reveal may hide that content. The header follows Thorbis's fixed,
-52px single row, with space reserved before hydration. Narrow screens use a
-triggered navigation panel; wide screens show inline links on the same surface.
+`/` is the Leaks & Logic channel page (static HTML, not SiteShell). `/work` is
+compact claim-and-proof: the experience, then the current product as a framed
+specimen, then Leaks & Logic as a framed episode, then documented work and
+writing, on the 42rem reading measure. Header and footer use the wider channel
+chrome. Content renders immediately, including with JavaScript disabled. No
+viewport-height spacer, bottom-aligned hero, opacity-zero entrance or scroll
+reveal may hide that content. The header follows Thorbis's fixed 52px single
+row, with space reserved before hydration. Narrow screens use a triggered
+navigation panel; wide screens show inline links on the same surface.
 
 ## 3. Surface profiles
 
 This site uses four. `PROJECT_PROFILE.md` maps each to its routes.
 
-### 3.1 Showcase, `/`, `/projects`, `/portfolio`, `/blog`
+### 3.1 Showcase, `/work`, `/projects`, `/portfolio`, `/blog`
 
 Public pages whose job is to make a visitor understand and decide.
 
@@ -338,17 +339,13 @@ when a real interactive surface needs one.
 These are the site's one way of doing each thing; routes compose them rather
 than restyling them.
 
-- **Measure.** `SiteShell` keeps the header's 42rem measure with the gutter
-  outside it, so title, header and footer share an edge on every route,
-  the homepage included. Thorbis keeps its chrome at 42rem everywhere and
-  sets its own homepage on that measure; it widens only for a gallery of
-  work. So the home hero is one column (claim, product specimen, facts)
-  rather than a 64rem split whose title sat 176px left of the header at
-  1440. `width="wide"` is only for pages with a live artifact (project
-  preview, Figma file). On an artifact page only the artifact spans: the
-  title, prose, details and foot sit in `measureClass`, centred on the
-  header's axis, and the case-study outline docks in the right gutter at xl
-  so it never moves the text's edge. Every route passes its `profile`.
+- **Measure.** Header and footer share the channel chrome (`max-w-[71.25rem]`).
+  `SiteShell` keeps the 42rem reading measure with the gutter outside it, so
+  titles and captions share an edge. `/` is the static channel page and does
+  not use `SiteShell`. `width="wide"` is only for pages with a live artifact
+  (project preview, Figma file). On an artifact page only the artifact spans:
+  the title, prose, details and foot sit in `measureClass`. Every Next.js
+  route passes its `profile`.
 - **Rhythm.** `SiteShell` owns the step between a page's regions (identity,
   body, foot): 40px on phones, 48px from `sm`. Its direct children are those
   regions; routes do not wrap them in their own gap. Inside a region, groups

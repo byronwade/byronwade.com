@@ -31,7 +31,7 @@ export function HomeActions({ arrow }: { arrow: ReactNode }) {
 			)}
 
 			{!contactOpen && (
-				<div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+				<div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-x-6">
 					<Button
 						ref={triggerRef}
 						className="gap-2"
@@ -43,7 +43,7 @@ export function HomeActions({ arrow }: { arrow: ReactNode }) {
 						{arrow}
 					</Button>
 					<Link prefetch={false} className="link-action" href="/projects">
-						See selected work
+						View projects
 					</Link>
 					<noscript>
 						<Link prefetch={false} className="link-action" href="/contact">
