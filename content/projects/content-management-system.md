@@ -268,10 +268,10 @@ The UI is built on shadcn/ui, which provides:
 
 The prototype has:
 
-✅ Content editing with a block editor, saved as JSON files
-✅ Visual database schema builder (fields and relationships; adding tables and export not wired up)
-✅ User interface patterns
-🚧 Media management and analytics: interface only, on sample data
+Done: Content editing with a block editor, saved as JSON files
+Done: Visual database schema builder (fields and relationships; adding tables and export not wired up)
+Done: User interface patterns
+In progress: Media management and analytics: interface only, on sample data
 
 ### Phase 2: FMS-specific features (next)
 

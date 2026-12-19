@@ -47,4 +47,6 @@ test("the books page uses illustrated covers and 48px FAQ targets", async () => 
 	assert.equal(cover.includes("book-cover relative"), true);
 	assert.equal(cover.includes("function PipeMark"), true);
 	assert.equal(cover.includes("function TrustMark"), true);
+	assert.equal(cover.includes("book-cover-sale"), true);
+	assert.equal(cover.includes("book-cover-kicker"), true);
 });

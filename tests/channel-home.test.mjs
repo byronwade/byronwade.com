@@ -26,6 +26,7 @@ const CLOUDFLARE_ONLY = [
 	"docs/CLOUDFLARE.md",
 ];
 const CHANNEL_ASSETS = ["index.html", "site.css", "site.js", "inter.woff2", "leaks-and-logic.webp"];
+const UI_EMOJI = /\p{Extended_Pictographic}|[↗↓↑×✅🚧]/u;
 
 function isFacebookHost(hostname) {
 	return hostname === "facebook.com" || hostname.endsWith(".facebook.com");
@@ -139,7 +140,8 @@ test("mobile channel links wrap as a strip, Contact lives in More, and covers si
 	const booksStart = html.indexOf('id="book"');
 	const books = html.slice(booksStart, html.indexOf("</section>", booksStart));
 	assert.equal(html.includes('class="channel-links"'), true);
-	assert.equal(more.includes('href="/contact">Contact'), true);
+	assert.equal(more.includes('href="/contact"'), true);
+	assert.equal(more.includes("Contact"), true);
 	assert.equal(css.includes("flex-wrap: wrap"), true);
 	assert.equal(css.includes("white-space: nowrap"), true);
 	assert.equal(css.includes("min-height: 44px"), true);
@@ -150,4 +152,26 @@ test("mobile channel links wrap as a strip, Contact lives in More, and covers si
 	assert.equal(script.includes("window.scrollTo(0, scrollY)"), true);
 	assert.ok(books.indexOf('class="object"') < books.indexOf('class="book-copy"'));
 	assert.ok(books.lastIndexOf('class="book-layout"') < books.indexOf("Both books on the site"));
+});
+
+test("channel chrome uses inline SVGs instead of emoji or Unicode arrows", async () => {
+	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
+	const dock = await readFile(new URL("components/layout/nav-dock.tsx", ROOT), "utf8");
+	const cms = await readFile(
+		new URL("content/projects/content-management-system.md", ROOT),
+		"utf8"
+	);
+	const reactpress = await readFile(new URL("content/projects/reactpress.md", ROOT), "utf8");
+	for (const [name, source] of [
+		["channel HTML", html],
+		["nav-dock", dock],
+		["cms project", cms],
+		["reactpress project", reactpress],
+	]) {
+		assert.equal(UI_EMOJI.test(source), false, `${name} still has an emoji or UI arrow glyph`);
+	}
+	assert.equal(html.includes('href="#icon-out"'), true);
+	assert.equal(html.includes('href="#icon-caret"'), true);
+	assert.equal(html.includes('href="#icon-x"'), true);
+	assert.equal(dock.includes("ArrowUpRight"), true);
 });

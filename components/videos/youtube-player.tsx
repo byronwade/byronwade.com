@@ -18,12 +18,14 @@ import {
  * player (route-chunk ownership).
  */
 export function YoutubePlayer({
+	durationLabel,
 	format = "long",
 	playIcon,
 	priority = false,
 	title,
 	videoId,
 }: {
+	durationLabel?: string;
 	format?: VideoFormat;
 	playIcon: ReactNode;
 	priority?: boolean;
@@ -44,7 +46,7 @@ export function YoutubePlayer({
 	return (
 		<div
 			className={cn(
-				"relative overflow-hidden rounded-md bg-muted",
+				"video-still relative overflow-hidden rounded-md bg-muted",
 				short ? "mx-auto aspect-[9/16] w-full max-w-56" : "aspect-video w-full"
 			)}
 		>
@@ -96,12 +98,13 @@ export function YoutubePlayer({
 						target="_blank"
 					>
 						<span className="flex size-full items-center justify-center bg-foreground/0 transition-colors duration-(--motion-fast) ease-(--ease-out) pointer-fine:group-hover/play:bg-foreground/10 group-focus-visible/play:bg-foreground/10">
-							<span className="inline-flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-(--shadow-commit) transition-colors duration-(--motion-fast) ease-(--ease-out) pointer-fine:group-hover/play:bg-primary/90">
+							<span className="video-play transition-transform duration-(--motion-fast) ease-(--ease-out) pointer-fine:group-hover/play:scale-105 motion-reduce:transition-none">
 								{playIcon}
 							</span>
 						</span>
 						<span className="sr-only">Play {title}</span>
 					</a>
+					{durationLabel ? <span className="video-duration">{durationLabel}</span> : null}
 				</>
 			)}
 		</div>

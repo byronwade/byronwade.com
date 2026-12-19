@@ -77,7 +77,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
 			<JsonLd data={jsonLd} />
 			<JsonLd data={breadcrumbs} />
 			<SiteShell profile="showcase">
-				<PageHeader title={video.title} />
+				<PageHeader kicker={video.format === "short" ? "Short" : "Episode"} title={video.title} />
 				<p className="text-copy-13 text-muted-foreground">
 					{videoFormatLabel(video.format)}
 					{published ? (
@@ -89,6 +89,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
 					{video.durationLabel ? ` · ${video.durationLabel}` : null}
 				</p>
 				<YoutubePlayer
+					durationLabel={video.durationLabel}
 					format={video.format}
 					playIcon={<Play aria-hidden="true" className="size-5" weight="fill" />}
 					priority

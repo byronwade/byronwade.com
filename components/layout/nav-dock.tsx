@@ -7,6 +7,7 @@ import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { HeaderPopover } from "@/components/layout/header-popover";
 import { isActive, navItems } from "@/components/layout/nav-config";
+import { ArrowUpRight } from "@/lib/icons";
 import { publicProfiles } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -136,7 +137,8 @@ export function NavDock({
 							href="/contact"
 							className="channel-contact @min-[65rem]/site-header:inline-flex hidden"
 						>
-							Contact ↗
+							Contact
+							<ArrowUpRight aria-hidden="true" className="size-3.5" />
 						</Link>
 						{tools}
 						<HeaderPopover

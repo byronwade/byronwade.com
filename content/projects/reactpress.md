@@ -59,7 +59,7 @@ ReactPress was born from this vision: **take the best of WordPress's UX and comb
 
 ## The journey so far
 
-### Phase 1: Foundation ✅
+### Phase 1: Foundation (Done)
 
 The first phase focused on establishing the core architecture:
 
@@ -70,7 +70,7 @@ The first phase focused on establishing the core architecture:
 
 That gives every screen a real route and real components. On the main branch it does not give them data: forms and tables render, but they do not load or save anything.
 
-### Phase 2: CSS modernization 🚧
+### Phase 2: CSS modernization (In progress)
 
 This phase is unfinished. The plan was to convert the original WordPress CSS to Tailwind CSS utility classes. On the main branch the screens still run on the copied WordPress stylesheet, about 18,600 lines of it. Unmerged work from June 2026 removes unused rules from that stylesheet and starts converting the admin shell to Tailwind. The point of the conversion was:
 
