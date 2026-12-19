@@ -62,11 +62,16 @@ test("the resume record is in the prerendered HTML, without the real contact det
 	for (const text of [
 		"Experience",
 		"Garrison Septic &amp; Plumbing",
-		"Lanier Plumbing Services, LLC",
+		"ServiceWise Electric &amp; Plumbing",
+		"Sep 2024",
 		"Licenses and certifications",
 		"Master Plumber License (GA)",
 	]) {
 		assert.ok(html.includes(text), `prerendered /resume should include ${text}`);
+	}
+
+	for (const removed of ["Lanier Plumbing", "Founder &amp; CEO", "Jun 2025"]) {
+		assert.ok(!html.includes(removed), `prerendered /resume must not include ${removed}`);
 	}
 
 	// Decoded only in the browser after mount (docs/SPAM_PROTECTION.md).
@@ -80,6 +85,10 @@ test("the resume record is in the prerendered HTML, without the real contact det
 	assert.ok(person, "/resume should carry its Person JSON-LD");
 	assert.equal(person.email, "contact@byronwade.com", "JSON-LD uses the published role address");
 	assert.equal(person.telephone, "+1-8xx-xxx-xxxx", "JSON-LD uses the masked number");
+	const employers = person.worksFor.map((org) => org.name);
+	assert.equal(employers.includes("Lanier Plumbing Services, LLC"), false);
+	assert.equal(employers.includes("Thorbis LLC"), false);
+	assert.ok(employers.includes("ServiceWise Electric & Plumbing"));
 });
 
 test("licenses and certifications read newest first, like the experience list", async () => {
@@ -101,7 +110,7 @@ test("the resume description restates the page instead of overstating it", async
 	const description = html.match(DESCRIPTION)?.[1] ?? "";
 	assert.ok(description.length > 0, "/resume should have a meta description");
 	assert.ok(!OVERSTATED.test(description), `description overstates: ${description}`);
-	assert.ok(description.includes("Thorbis"), "description should name the current work");
+	assert.ok(description.includes("plumbing"), "description should name the current work");
 });
 
 test("printing the resume leaves out its controls and the site footer", async () => {

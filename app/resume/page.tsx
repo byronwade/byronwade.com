@@ -21,7 +21,7 @@ import { CopyEmailButton, DownloadResumeButton } from "./resume-actions";
 export const metadata: Metadata = generateSEOMetadata({
 	title: "Resume",
 	description:
-		"Byron Wade's resume: plumbing and septic operations, software development, and Thorbis, built for service professionals.",
+		"Byron Wade's resume: plumbing and septic operations, software development, and service business leadership.",
 	keywords: [
 		"Resume",
 		"CV",
@@ -46,8 +46,7 @@ const jsonLdData: WithContext<Person> = {
 	...getContactForStructuredData(),
 	url: siteUrl,
 	jobTitle: ["Service Plumber / Master Plumber", "Founder & Full Stack Developer"],
-	description:
-		"Service Plumber / Master Plumber at Grassroots Plumbing in Woodstock, Georgia. Founder at Thorbis, building field management software for service professionals.",
+	description: "Service Plumber / Master Plumber at Grassroots Plumbing in Woodstock, Georgia.",
 	address: {
 		"@type": "PostalAddress",
 		addressLocality: "Jasper",
@@ -65,10 +64,9 @@ const jsonLdData: WithContext<Person> = {
 				addressCountry: "US",
 			},
 		},
-		{ "@type": "Organization", name: "Lanier Plumbing Services, LLC" },
+		{ "@type": "Organization", name: "ServiceWise Electric & Plumbing" },
 		{ "@type": "Organization", name: "Wade's Plumbing & Septic" },
 		{ "@type": "Organization", name: "Garrison Septic & Plumbing" },
-		{ "@type": "Organization", name: "Thorbis LLC" },
 	],
 	alumniOf: [
 		{ "@type": "EducationalOrganization", name: "San Lorenzo Valley High School" },
@@ -104,30 +102,12 @@ const workExperience = [
 		current: true,
 	},
 	{
-		role: "Founder & CEO",
-		company: "Thorbis",
-		companyUrl: "https://thorbis.com",
-		location: "Jasper, GA",
-		period: "Jun 2025 – Present",
-		description:
-			"Building a field management system for service professionals. Combining real-world experience running a plumbing company with modern web technologies to solve problems I encountered firsthand.",
-		current: true,
-	},
-	{
 		role: "Service Plumber",
 		company: "ServiceWise Electric & Plumbing",
 		location: "Georgia",
-		period: "Apr 2025 – Nov 2025",
-		description:
-			"Provided residential and commercial plumbing services with focus on customer satisfaction, diagnostic expertise, and efficient problem resolution.",
-	},
-	{
-		role: "General Manager",
-		company: "Lanier Plumbing Services, LLC",
-		location: "Alpharetta, GA",
 		period: "Sep 2024 – Apr 2025",
 		description:
-			"Led operations for a growing commercial plumbing contractor with focus on estimation accuracy, service department development, and operational efficiency.",
+			"Provided residential and commercial plumbing services with focus on customer satisfaction, diagnostic expertise, and efficient problem resolution.",
 	},
 	{
 		role: "Chief Executive Officer",
@@ -175,7 +155,7 @@ const certifications: { name: string; year: string; pending?: boolean }[] = [
 
 /**
  * A date range in the narrow period column. Each end stays whole, so a long
- * range breaks after the dash ("Apr 2025 –" / "Nov 2025") instead of
+ * range breaks after the dash ("Sep 2024 –" / "Apr 2025") instead of
  * stranding a lone year; the text itself is unchanged.
  */
 function Period({ value }: { value: string }) {
@@ -251,17 +231,7 @@ export default function ResumePage() {
 							I work at Grassroots Plumbing in Woodstock, Georgia. I’ve spent about eight years
 							running service businesses and building the software they need. I grew a plumbing
 							company from nothing to $2.4M and then lost it, and that is where most of what I know
-							about this work came from. Right now I am building{" "}
-							<a
-								href="https://thorbis.com"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="link-underline font-medium"
-							>
-								Thorbis
-								<span className="sr-only"> (opens in a new tab)</span>
-							</a>
-							, a field management system for service professionals.
+							about this work came from.
 						</p>
 						<p className="text-body text-copy-16 leading-relaxed">
 							<span className="font-medium text-foreground">Open to opportunities.</span> I am
