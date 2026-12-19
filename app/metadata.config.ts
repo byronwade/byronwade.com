@@ -40,6 +40,7 @@ export const metadata: Metadata = {
 		canonical: siteUrl,
 		types: {
 			"application/rss+xml": "/feed.xml",
+			"text/plain": [{ title: "LLMs.txt", url: `${siteUrl}/llms.txt` }],
 		},
 	},
 	// Icons are provided via the App Router file convention (app/icon.png, app/apple-icon.png)

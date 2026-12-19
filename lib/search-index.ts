@@ -3,6 +3,7 @@ import { type BlogPost, type BlogTopic, getBlogPosts, getBlogTopics } from "@/li
 import { getProjects, type Project } from "@/lib/projects";
 import { searchPlainText } from "@/lib/search-text";
 import type { SearchEntry } from "@/lib/search-types";
+import { getYoutubeVideos, videoFormatLabel, type YoutubeVideo } from "@/lib/youtube";
 
 const PAGES: SearchEntry[] = [
 	{
@@ -23,6 +24,18 @@ const PAGES: SearchEntry[] = [
 		label: "Portfolio",
 		href: "/portfolio",
 		keywords: "design dribbble figma github shots",
+	},
+	{
+		kind: "Page",
+		label: "Videos",
+		href: "/videos",
+		keywords: "youtube leaks logic plumbing shorts",
+	},
+	{
+		kind: "Page",
+		label: "Books",
+		href: "/books",
+		keywords: "plumbing code playbook trust sale coming soon",
 	},
 	{ kind: "Page", label: "Blog", href: "/blog", keywords: "writing articles posts notes" },
 	{ kind: "Page", label: "Resume", href: "/resume", keywords: "cv experience work history" },
@@ -93,10 +106,22 @@ function topicEntry(topic: BlogTopic): SearchEntry {
 	};
 }
 
+function videoEntry(video: YoutubeVideo, includeBody: boolean): SearchEntry {
+	return {
+		kind: "Page",
+		label: video.title,
+		href: `/videos/${video.id}`,
+		meta: videoFormatLabel(video.format),
+		keywords: joinKeywords([video.overview, videoFormatLabel(video.format), "Leaks & Logic"]),
+		text: includeBody ? video.overview : undefined,
+	};
+}
+
 function fromCorpus(
 	projects: Project[],
 	posts: BlogPost[],
 	topics: BlogTopic[],
+	videos: YoutubeVideo[],
 	includeBody: boolean
 ): SearchEntry[] {
 	return [
@@ -104,6 +129,7 @@ function fromCorpus(
 		...projects.map((project) => projectEntry(project, includeBody)),
 		...posts.map((post) => postEntry(post, includeBody)),
 		...topics.map(topicEntry),
+		...videos.map((video) => videoEntry(video, includeBody)),
 	];
 }
 
@@ -112,9 +138,9 @@ function fromCorpus(
 // Bump this revision when the mapping, PAGES or shared Markdown grammar changes:
 // Next's Data Cache can survive deployments as well as individual requests.
 const cachedPageCorpus = unstable_cache(
-	async (projects: Project[], posts: BlogPost[], topics: BlogTopic[]) =>
-		fromCorpus(projects, posts, topics, true),
-	["page-search-corpus-v5"],
+	async (projects: Project[], posts: BlogPost[], topics: BlogTopic[], videos: YoutubeVideo[]) =>
+		fromCorpus(projects, posts, topics, videos, true),
+	["page-search-corpus-v6"],
 	{ revalidate: false }
 );
 
@@ -128,7 +154,7 @@ export async function buildSearchIndex(): Promise<SearchEntry[]> {
 		getBlogPosts(),
 		getBlogTopics(),
 	]);
-	return fromCorpus(projects, posts, topics, false);
+	return fromCorpus(projects, posts, topics, getYoutubeVideos(), false);
 }
 
 /**
@@ -142,7 +168,8 @@ export async function buildPageSearchIndex(): Promise<SearchEntry[]> {
 		getBlogPosts(),
 		getBlogTopics(),
 	]);
+	const videos = getYoutubeVideos();
 	return process.env.NODE_ENV === "production"
-		? cachedPageCorpus(projects, posts, topics)
-		: fromCorpus(projects, posts, topics, true);
+		? cachedPageCorpus(projects, posts, topics, videos)
+		: fromCorpus(projects, posts, topics, videos, true);
 }

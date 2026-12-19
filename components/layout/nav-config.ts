@@ -8,7 +8,9 @@ interface NavItem {
 }
 
 export const navItems = [
-	{ label: "Home", href: "/", description: "Leaks & Logic and the book", match: (p) => p === "/" },
+	{ label: "Home", href: "/", description: "Leaks & Logic and the books", match: (p) => p === "/" },
+	{ label: "Videos", href: "/videos", description: "Leaks & Logic on YouTube" },
+	{ label: "Books", href: "/books", description: "Upcoming books" },
 	{ label: "Projects", href: "/projects", description: "Work and case studies" },
 	{ label: "Portfolio", href: "/portfolio", description: "Code, design and experiments" },
 	{ label: "Writing", href: "/blog", description: "Writing on products and business" },

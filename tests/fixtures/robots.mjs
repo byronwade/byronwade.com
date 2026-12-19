@@ -16,7 +16,17 @@ const TURNED_AWAY = [
 	"PetalBot",
 ];
 
-const PAGES = ["/", "/blog/building-thorbis", "/projects/thorbis", "/resume", "/sitemap.xml"];
+const PAGES = [
+	"/",
+	"/blog/building-thorbis",
+	"/projects/thorbis",
+	"/resume",
+	"/sitemap.xml",
+	"/videos",
+	"/books",
+	"/llms.txt",
+	"/llms-full.txt",
+];
 const SHARE_CARD = "/api/og?title=Byron%20Wade&type=website";
 const LINE_BREAK = /\r?\n/;
 const COMMENT = /#.*/;

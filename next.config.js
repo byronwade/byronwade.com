@@ -80,9 +80,9 @@ const nextConfig = {
 				source,
 			})),
 			...parentPaths.map(([source, destination]) => ({ destination, permanent: false, source })),
-			// Channel homepage sections. Cloudflare did this in the Worker; Vercel does it here.
-			{ destination: "/#book", permanent: false, source: "/book" },
-			{ destination: "/#videos", permanent: false, source: "/videos" },
+			// Canonical book index. Keep /book working after the hash-section URL retired.
+			{ destination: "/books", permanent: true, source: "/book" },
+			{ destination: "/books", permanent: true, source: "/book/" },
 			// www is canonical (lib/site.ts). Keep it true even if the domain mapping changes.
 			{
 				destination: "https://www.byronwade.com/:path*",

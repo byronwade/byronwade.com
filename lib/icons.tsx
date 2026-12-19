@@ -6,6 +6,7 @@ export type IconComponent = (props: IconProps) => React.JSX.Element;
 export { ArrowLeft } from "./icons/arrow-left";
 export { ArrowRight } from "./icons/arrow-right";
 export { ArrowUpRight } from "./icons/arrow-up-right";
+export { BookOpen } from "./icons/book-open";
 export { Box } from "./icons/box";
 export { CaretDown } from "./icons/caret-down";
 export { Check } from "./icons/check";

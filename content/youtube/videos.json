@@ -1,0 +1,201 @@
+{
+  "channel": {
+    "id": "UCF9VyM1_XVkYiZ0eK-QRd5Q",
+    "name": "Leaks & Logic",
+    "handle": "@LeaksAndLogic",
+    "url": "https://www.youtube.com/@LeaksAndLogic"
+  },
+  "playlists": [
+    {
+      "id": "PLKemtKJnHNoQ",
+      "title": "How Plumbing Works",
+      "url": "https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
+    },
+    {
+      "id": "PLAFOHOB9fu_o",
+      "title": "Winter Plumbing",
+      "url": "https://www.youtube.com/playlist?list=PLAFOHOB9fu_o"
+    },
+    {
+      "id": "PLaEGJt1i4UiY",
+      "title": "Plumbing Shorts",
+      "url": "https://www.youtube.com/playlist?list=PLaEGJt1i4UiY"
+    }
+  ],
+  "videos": [
+    {
+      "id": "2tti5OUZqI4",
+      "title": "Why a recirculation loop changes how hot-water pipe ages",
+      "publishedAt": "2026-12-18",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A short look at why a hot-water recirculation loop changes how that pipe ages compared with a line that only moves water when a tap opens."
+    },
+    {
+      "id": "HL_CQUKALz0",
+      "title": "Two faucets, one frozen spot: which do you leave dripping?",
+      "publishedAt": "2026-12-18",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "When two faucets share one freeze-prone stretch of pipe, which one you leave dripping is a placement question, not a superstition."
+    },
+    {
+      "id": "j_suWgQXNMU",
+      "title": "Can a Sink Drain Fine and Still Let Drain Air In?",
+      "publishedAt": "2026-12-18",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A sink can empty quickly and still let drain air into the room if the trap seal is gone."
+    },
+    {
+      "id": "nYF3mO-rh4s",
+      "title": "The $950 million polybutylene settlement, explained",
+      "publishedAt": "2026-12-17",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A short explanation of the polybutylene class-action settlement and why that piping still shows up in older houses."
+    },
+    {
+      "id": "cfJo4uyYe98",
+      "title": "A syringe shows how little water compresses",
+      "publishedAt": "2026-12-17",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A syringe demo of how little water compresses, and why that matters when ice forms in a closed pipe."
+    },
+    {
+      "id": "SfRJHjvyQAw",
+      "title": "Can One Bathtub Drain Empty a Trap on Another Floor?",
+      "publishedAt": "2026-12-17",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "Whether one tub draining can pull the trap seal on a fixture a floor away, and what the vent is doing in that moment."
+    },
+    {
+      "id": "QiTK1oCUnjQ",
+      "title": "Frozen Pipes: Why They Burst Where There's No Ice, and Leak After the Thaw",
+      "publishedAt": "2026-12-16T13:00:00Z",
+      "duration": "PT15M47S",
+      "durationLabel": "15:47",
+      "format": "long",
+      "playlists": ["PLKemtKJnHNoQ", "PLAFOHOB9fu_o"],
+      "overview": "A frozen pipe often splits away from the ice plug, then leaks after the thaw. This episode walks through why the burst shows up where there is no ice, and why the drip waits until the water can move again."
+    },
+    {
+      "id": "STNXRWtqYks",
+      "title": "Hot vs cold PEX: same age, very different history",
+      "publishedAt": "2026-12-16",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "Hot and cold PEX can be the same age and still have very different service histories."
+    },
+    {
+      "id": "KTtQ2xMpWOU",
+      "title": "Why the frozen-pipe leak shows up after the thaw",
+      "publishedAt": "2026-12-16",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "The leak from a frozen pipe often appears after the thaw because ice can hold the split closed until it melts."
+    },
+    {
+      "id": "3dv7vZCyhzQ",
+      "title": "Do Air Admittance Valves Fix Sewer Gas Smells?",
+      "publishedAt": "2026-12-16",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "What an air admittance valve is for, and why it is not a catch-all fix for sewer gas smells."
+    },
+    {
+      "id": "dmDzwSLeHPc",
+      "title": "Same ceiling stain, three different failures",
+      "publishedAt": "2026-12-15",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "One ceiling stain can come from three different failures. The stain is the symptom, not the diagnosis."
+    },
+    {
+      "id": "CNwXNtBrNt4",
+      "title": "Burst pipe? Shut off the water. Never use an open flame",
+      "publishedAt": "2026-12-15",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "If a pipe has burst, shut off the water. An open flame is not a thawing tool."
+    },
+    {
+      "id": "Wczqj3_qGQ0",
+      "title": "Can a Bathroom Fan Pull Air Through a Dry Floor Drain?",
+      "publishedAt": "2026-12-15",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A bathroom fan can pull room air from wherever it can get it, including a dry floor-drain trap."
+    },
+    {
+      "id": "F2iPtZVYYOY",
+      "title": "You fixed the leak. Can you trust the rest of the pipe?",
+      "publishedAt": "2026-12-14",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "Repairing the visible leak does not automatically mean the rest of that pipe is trustworthy."
+    },
+    {
+      "id": "awtPOi3ilHI",
+      "title": "A plug of ice works like a closed valve under your house",
+      "publishedAt": "2026-12-14",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A plug of ice in a pipe acts like a closed valve: pressure can rise on one side of it."
+    },
+    {
+      "id": "MiN6kTN_Qcw",
+      "title": "Why Does My Bathroom Smell? Three Different Causes",
+      "publishedAt": "2026-12-14",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A bathroom smell can come from more than one failure. Three common causes, and why they get mixed up."
+    },
+    {
+      "id": "UlqhvQU4y0o",
+      "title": "Why Hot-Water PEX Leaks Keep Coming Back | A Master Plumber's Investigation",
+      "publishedAt": "2026-12-13T20:38:00Z",
+      "duration": "PT28M50S",
+      "durationLabel": "28:50",
+      "format": "long",
+      "playlists": ["PLKemtKJnHNoQ"],
+      "overview": "The first hot-water PEX leak is a repair. When the next one shows up on the same line, the conversation changes from a fitting to the pipe's history."
+    },
+    {
+      "id": "X7WK43rkMis",
+      "title": "How a P-Trap Can Fail Even When Your Sink Drains Perfectly",
+      "publishedAt": "2026-12-12T17:38:00Z",
+      "duration": "PT24M36S",
+      "durationLabel": "24:36",
+      "format": "long",
+      "playlists": ["PLKemtKJnHNoQ"],
+      "overview": "A sink can drain quickly and still lose its trap seal. This episode looks at how a P-trap can fail while the bowl still empties the way you expect."
+    },
+    {
+      "id": "HMX5fatGUv8",
+      "title": "Your Sink Drains Fine But Smells Like Sewer?",
+      "publishedAt": "2026-12-12",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A sink that drains fine can still smell like sewer if the trap no longer holds a seal."
+    },
+    {
+      "id": "8TpwmH0DZ10",
+      "title": "The Sewer Smell From the Bathroom You Never Use",
+      "publishedAt": "2026-12-12",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "A bathroom that sits unused can lose trap seals to evaporation and start smelling like sewer."
+    },
+    {
+      "id": "_c6KCfH2_Vw",
+      "title": "Why Trap Arm Length Matters",
+      "publishedAt": "2026-12-12",
+      "format": "short",
+      "playlists": ["PLaEGJt1i4UiY"],
+      "overview": "Trap arm length is a code measurement with a reason: too long and the trap can siphon itself dry."
+    }
+  ]
+}

@@ -113,8 +113,6 @@ export function NavDock({
 						aria-label="Primary"
 						className="@min-[65rem]/site-header:flex hidden items-center gap-0.5"
 					>
-						<a href="/#videos">Videos</a>
-						<a href="/#book">The book</a>
 						{navItems.map((item) => (
 							<Link
 								key={item.href}
@@ -219,15 +217,6 @@ export function NavDock({
 								>
 									Contact
 								</Link>
-								<a
-									href="/#videos"
-									className="inline-flex min-h-11 items-center px-2.5 text-copy-13"
-								>
-									Videos
-								</a>
-								<a href="/#book" className="inline-flex min-h-11 items-center px-2.5 text-copy-13">
-									The book
-								</a>
 								{publicProfiles.map((profile) => (
 									<a
 										key={profile.href}

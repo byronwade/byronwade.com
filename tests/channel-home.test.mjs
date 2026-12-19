@@ -62,8 +62,12 @@ test("GET / is rewritten to the static channel document, not a Worker", async ()
 	const rewrites = await config.rewrites();
 	assert.deepEqual(rewrites.beforeFiles, [{ destination: "/channel/index.html", source: "/" }]);
 	const redirects = await config.redirects();
-	assert.ok(redirects.some((rule) => rule.source === "/book" && rule.destination === "/#book"));
-	assert.ok(redirects.some((rule) => rule.source === "/videos" && rule.destination === "/#videos"));
+	assert.ok(redirects.some((rule) => rule.source === "/book" && rule.destination === "/books"));
+	assert.equal(
+		redirects.some((rule) => rule.source === "/videos"),
+		false,
+		"/videos is a catalog page, not a hash redirect"
+	);
 	const packageJson = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
 	assert.equal(packageJson.dependencies["@opennextjs/cloudflare"], undefined);
 	assert.equal(packageJson.devDependencies?.wrangler, undefined);
@@ -90,32 +94,38 @@ test("channel HTML names Leaks & Logic, the PEX episode, and the playlist", asyn
 	assert.equal(sourceHasFacebookHost(html), false);
 });
 
-test("channel JSON-LD sameAs is GitHub, X, and YouTube, with a PEX VideoObject", async () => {
+test("channel JSON-LD sameAs is GitHub, X, LinkedIn, and YouTube, with featured VideoObjects", async () => {
 	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
 	const graph = jsonLdGraph(html);
 	const person = graph.find((node) => node["@type"] === "Person");
 	const organization = graph.find((node) => node["@type"] === "Organization");
-	const video = graph.find((node) => node["@type"] === "VideoObject");
+	const list = graph.find((node) => node["@type"] === "ItemList");
+	const books = graph.filter((node) => node["@type"] === "Book");
+	const videos = list.itemListElement.map((entry) => entry.item);
+	const pex = videos.find((node) => node.contentUrl === leaksAndLogic.featuredVideo.watchUrl);
 	assert.ok(person);
 	assert.ok(organization);
-	assert.ok(video);
-	for (const node of [person, organization]) {
-		assert.deepEqual(node.sameAs, [
-			"https://github.com/byronwade",
-			"https://x.com/byron_c_wade",
-			youtubeChannelUrl,
-		]);
-		assert.equal(
-			node.sameAs.some((href) => isFacebookHost(new URL(href).hostname)),
-			false
-		);
-	}
-	assert.equal(video.alternateName, leaksAndLogic.featuredVideo.label);
-	assert.equal(video.contentUrl, leaksAndLogic.featuredVideo.watchUrl);
+	assert.equal(organization.name, leaksAndLogic.name);
+	assert.equal(videos.length, 3);
+	assert.ok(pex);
+	assert.deepEqual(person.sameAs, [
+		"https://github.com/byronwade",
+		"https://x.com/byron_c_wade",
+		"https://www.linkedin.com/in/byronwade1",
+		youtubeChannelUrl,
+	]);
 	assert.equal(
-		video.embedUrl,
+		person.sameAs.some((href) => isFacebookHost(new URL(href).hostname)),
+		false
+	);
+	assert.equal(pex.alternateName, leaksAndLogic.featuredVideo.label);
+	assert.equal(
+		pex.embedUrl,
 		`https://www.youtube-nocookie.com/embed/${leaksAndLogic.featuredVideo.id}`
 	);
-	assert.equal(video.isPartOf?.url, leaksAndLogic.playlist.url);
-	assert.equal(new URL(String(video.embedUrl)).hostname, "www.youtube-nocookie.com");
+	assert.equal(pex.isPartOf?.url, leaksAndLogic.playlist.url);
+	assert.equal(new URL(String(pex.embedUrl)).hostname, "www.youtube-nocookie.com");
+	assert.equal(books.length, 2);
+	assert.ok(html.includes("/videos"));
+	assert.ok(html.includes("Browse all 21 videos"));
 });

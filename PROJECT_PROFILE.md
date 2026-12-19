@@ -60,7 +60,7 @@ from the profile and makes first-visit clarity the dominant design concern.
 | Workbench | No | - | No authenticated or repeat-use operational surface exists |
 | Guided | Yes | `/contact`, `/search`, the inline contact sheet | Single focused task, interruption- and failure-aware |
 | Evidence | Yes | `/resume`, `/projects/[slug]`, `/blog/[slug]`, `/portfolio/figma/[key]`, `/privacy`, `/terms` | Reader has a specific question; supports an executive and an audit read |
-| Showcase | Yes | `/work`, `/projects`, `/portfolio`, `/blog` | The dominant profile for this site |
+| Showcase | Yes | `/work`, `/projects`, `/portfolio`, `/blog`, `/videos`, `/books` | The dominant profile for this site |
 | Shared | Yes | 404, route error, `components/ui/`, `app/globals.css` | System pages, plus one token system and one primitive set across all profiles |
 
 Every route declares its profile through `SiteShell`'s required `profile` prop,
@@ -104,7 +104,8 @@ page, not a `SiteShell` route.
 - **Theme owner:** `next-themes`, dark (deep space) default, system aware, toggled from the
   header through `hooks/use-theme-toggle.ts`.
 - **Content/terminology owner:** `content/blog/*.md`, `content/projects/*.md`,
-  read through `lib/blog.ts` and `lib/projects.ts`.
+  `content/youtube/videos.json`, read through `lib/blog.ts`, `lib/projects.ts`,
+  `lib/youtube.ts`, and `lib/books.ts`.
 - **Accessibility owner:** `docs/UI_GUIDELINES.md`
 - **Performance budget owner:** `lighthouse-budget.json`
 

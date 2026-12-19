@@ -14,7 +14,7 @@ registerHooks({
 const { generateMetadata, generatePersonStructuredData, generateVideoObjectStructuredData } =
 	await import("../lib/seo.ts");
 const { metadata: root } = await import("../app/metadata.config.ts");
-const { youtubeChannelUrl } = await import("../lib/site.ts");
+const { siteUrl, youtubeChannelUrl } = await import("../lib/site.ts");
 
 test("root and page metadata share the site's current description and keywords", () => {
 	const page = generateMetadata({ title: "Example" });
@@ -65,6 +65,9 @@ test("Person sameAs includes the Leaks & Logic YouTube channel and no Facebook U
 	const person = generatePersonStructuredData();
 	assert.ok(Array.isArray(person.sameAs));
 	assert.ok(person.sameAs.includes(youtubeChannelUrl));
+	assert.ok(person.sameAs.includes("https://www.linkedin.com/in/byronwade1"));
+	assert.equal(person["@id"], `${siteUrl}/#person`);
+	assert.ok(person.knowsAbout.includes("International Plumbing Code"));
 	assert.equal(
 		person.sameAs.some((href) => isFacebookHost(new URL(href).hostname)),
 		false
@@ -76,6 +79,6 @@ test("the featured episode is a VideoObject on the privacy-enhanced embed", () =
 	assert.equal(video["@type"], "VideoObject");
 	assert.equal(video.contentUrl, "https://www.youtube.com/watch?v=UlqhvQU4y0o");
 	assert.equal(video.embedUrl, "https://www.youtube-nocookie.com/embed/UlqhvQU4y0o");
-	assert.equal(video.uploadDate, "2026-12-13T20:38:13.000Z");
+	assert.equal(video.uploadDate, "2026-12-13T20:38:00Z");
 	assert.equal(new URL(String(video.embedUrl)).hostname, "www.youtube-nocookie.com");
 });

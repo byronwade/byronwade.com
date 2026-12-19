@@ -189,6 +189,28 @@ h2 {
   grid-template-columns: 1fr 1fr;
   gap: 32px;
 }
+.shorts-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 48px 0 18px;
+}
+.shorts-line h3 {
+  margin: 0;
+  font-size: clamp(22px, 2vw, 30px);
+}
+.shorts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.shorts h3 {
+  font-size: clamp(15px, 1.3vw, 18px);
+  margin-top: 12px;
+  font-weight: 700;
+}
 .still {
   aspect-ratio: 16/9;
   position: relative;
@@ -230,6 +252,13 @@ h3 {
 #book {
   background: var(--accent);
   color: var(--ink);
+}
+.books {
+  display: flex;
+  flex-direction: column;
+}
+.cover.sale b {
+  padding-bottom: 0.2em;
 }
 .book-layout {
   display: grid;
@@ -512,6 +541,13 @@ iframe {
     grid-template-columns: 1fr;
     gap: 35px;
   }
+  .shorts {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .shorts-line {
+    margin: 32px 0 14px;
+  }
   .videos {
     padding: 22px 0 52px;
   }
@@ -536,6 +572,9 @@ iframe {
     align-items: start;
     padding: 56px 0 75px;
     gap: 56px;
+  }
+  .books .book-layout:first-child {
+    padding-bottom: 24px;
   }
   .object {
     width: 100%;

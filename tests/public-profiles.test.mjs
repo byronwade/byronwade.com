@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { leaksAndLogic, publicProfiles, youtubeChannelUrl } from "../lib/site.ts";
 
-/** This path is a different Byron Wade. It must not appear in shipped source. */
-const WRONG_LINKEDIN = ["linkedin.com", "in", "byronwade"].join("/");
+/** Un-numbered vanity path. `byronwade1` is this Byron; the bare slug is not. */
+const WRONG_LINKEDIN = /linkedin\.com\/in\/byronwade(?!1)/;
 const PUBLIC_PROFILES = /publicProfiles/;
 const HTTP_URL = /https?:\/\/[^\s"'`<>\\]+/g;
 
@@ -32,12 +32,13 @@ const PROFILE_SOURCES = [
 	"app/layout.tsx",
 ];
 
-test("public profiles are the verified GitHub, X, and YouTube accounts", () => {
+test("public profiles are the verified GitHub, X, LinkedIn, and YouTube accounts", () => {
 	assert.deepEqual(
 		publicProfiles.map((profile) => [profile.name, profile.href]),
 		[
 			["GitHub", "https://github.com/byronwade"],
 			["X", "https://x.com/byron_c_wade"],
+			["LinkedIn", "https://www.linkedin.com/in/byronwade1"],
 			["YouTube", youtubeChannelUrl],
 		]
 	);
@@ -100,7 +101,7 @@ test("the footer and profile cards do not link the other Byron Wade", async () =
 	);
 	const sources = new Map(entries);
 	for (const [path, source] of sources) {
-		assert.equal(source.includes(WRONG_LINKEDIN), false, path);
+		assert.equal(WRONG_LINKEDIN.test(source), false, path);
 	}
 	assert.match(sources.get("components/layout/footer.tsx"), PUBLIC_PROFILES);
 	assert.match(sources.get("lib/seo.ts"), PUBLIC_PROFILES);
