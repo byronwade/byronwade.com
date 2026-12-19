@@ -124,6 +124,7 @@
   #main-content [data-profile="showcase"][data-width="narrow"] {
     max-width: 55rem;
   }
+
   #main-content [data-profile="showcase"][data-width="wide"] {
     max-width: 71.25rem;
   }
@@ -184,6 +185,7 @@
     letter-spacing: -0.028em;
     max-width: 33em;
   }
+
   [data-page-kicker] {
     font-size: 0.75rem;
     font-weight: 500;
