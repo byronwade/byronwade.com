@@ -91,6 +91,7 @@
   }
   .channel-contact {
     align-items: center;
+    gap: 0.35rem;
     min-height: 2.75rem;
     border: 1px solid;
     border-radius: 3rem;
@@ -123,6 +124,10 @@
   #main-content [data-profile="showcase"][data-width="narrow"] {
     max-width: 55rem;
   }
+
+  #main-content [data-profile="showcase"][data-width="wide"] {
+    max-width: 71.25rem;
+  }
   #main-content h1 {
     font-size: clamp(2.15rem, 4.4vw, 3.65rem);
     letter-spacing: -0.055em;
@@ -144,7 +149,7 @@
   }
   [data-profile="showcase"] [data-page-intro] {
     padding-bottom: clamp(1.6rem, 3vw, 2.5rem);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
     position: relative;
   }
   [data-profile="showcase"] [data-page-intro]::after {
@@ -174,12 +179,23 @@
       padding-inline: 0.65rem;
     }
   }
-  [data-page-intro] > p {
+
+  [data-page-intro] > p:not([data-page-kicker]) {
     font-size: clamp(1.08rem, 1.6vw, 1.28rem);
     line-height: 1.52;
     letter-spacing: -0.028em;
     max-width: 33em;
   }
+
+  [data-page-kicker] {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    max-width: none;
+  }
+
   #main-content h2.text-heading-20,
   #main-content article h2.font-heading {
     font-size: clamp(1.48rem, 2.4vw, 2.1rem);
@@ -291,20 +307,107 @@
   .book-cover {
     background: #fff3de;
     color: #111419;
-    border: 1px solid color-mix(in srgb, #111419 12%, transparent);
+    border: 1px solid color-mix(in srgb, #111419 16%, transparent);
+    box-shadow:
+      1px 0 0 color-mix(in srgb, #111419 10%, transparent),
+      0 18px 36px color-mix(in srgb, #111419 16%, transparent);
   }
   .book-cover:before {
     content: "";
     position: absolute;
     inset: 0 auto 0 0;
-    width: 0.55rem;
-    background: color-mix(in srgb, #111419 10%, #fff3de);
-    border-right: 1px solid color-mix(in srgb, #111419 16%, transparent);
+    width: 0.45rem;
+    background: color-mix(in srgb, #111419 8%, #fff3de);
+    border-right: 1px solid color-mix(in srgb, #111419 14%, transparent);
   }
+
+  .book-cover-kicker {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, #111419 58%, transparent);
+  }
+
   .book-cover-joint {
-    fill: #fff3de;
+    fill: none;
     stroke: #111419;
   }
+
+  .book-cover-sale {
+    background: #111419;
+    color: #fff3de;
+    border-color: color-mix(in srgb, #fff3de 16%, transparent);
+    box-shadow:
+      1px 0 0 color-mix(in srgb, #fff3de 8%, transparent),
+      0 18px 36px color-mix(in srgb, #111419 28%, transparent);
+  }
+
+  .book-cover-sale:before {
+    background: color-mix(in srgb, #fff3de 8%, #111419);
+    border-right-color: color-mix(in srgb, #fff3de 14%, transparent);
+  }
+
+  .book-cover-sale .book-cover-kicker {
+    color: color-mix(in srgb, #fff3de 62%, transparent);
+  }
+
+  .book-cover-sale .book-cover-joint {
+    stroke: #fff3de;
+  }
+
+  .book-cover-rule {
+    display: block;
+    width: 2.5rem;
+    height: 1px;
+    background: #ff993f;
+  }
+
+  .video-still {
+    border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+    transition: border-color var(--motion-fast) var(--ease-out);
+  }
+
+  .video-still:hover,
+  .video-still:focus-within {
+    border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+  }
+
+  .video-play {
+    display: inline-flex;
+    width: 3rem;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: #fff3de;
+    background: rgb(17 20 25 / 0.72);
+    border: 1px solid color-mix(in srgb, #fff3de 28%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .video-play svg {
+    margin-left: 0.12rem;
+  }
+
+  .video-duration {
+    pointer-events: none;
+    position: absolute;
+    right: 0.55rem;
+    bottom: 0.55rem;
+    z-index: 1;
+    border: 1px solid color-mix(in srgb, #fff3de 20%, transparent);
+    border-radius: 0.25rem;
+    background: rgb(17 20 25 / 0.78);
+    padding: 0.18rem 0.4rem;
+    color: #fff3de;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
   .channel-footer [data-site-footer] > div > p:first-child::after {
     content: ".";
     color: var(--brand);
@@ -347,6 +450,14 @@
     }
     [data-index-list] a:hover svg:last-child {
       transform: translateX(2px);
+    }
+
+    .channel-contact svg {
+      transition: transform 0.2s ease-out;
+    }
+
+    .channel-contact:hover svg {
+      transform: translate(2px, -2px);
     }
   }
 }

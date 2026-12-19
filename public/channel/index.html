@@ -189,6 +189,70 @@
     <script defer src="/channel/site.js"></script>
   </head>
   <body id="top">
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <symbol
+        id="icon-out"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M7 17 17 7" />
+        <path d="M8 7h9v9" />
+      </symbol>
+      <symbol
+        id="icon-down"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 5v14" />
+        <path d="M19 12l-7 7-7-7" />
+      </symbol>
+      <symbol
+        id="icon-up"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 19V5" />
+        <path d="M5 12l7-7 7 7" />
+      </symbol>
+      <symbol
+        id="icon-x"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M18 6 6 18" />
+        <path d="M6 6l12 12" />
+      </symbol>
+      <symbol
+        id="icon-caret"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M9 6.75v10.5L19 12Z" />
+      </symbol>
+    </svg>
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
       <a class="brand" href="#top"
@@ -199,8 +263,9 @@
         <a href="#videos">Videos</a><a href="#book">Books</a
         ><a href="#more">More</a
         ><a class="contact" href="/contact"
-          >Contact <span aria-hidden="true">↗</span></a
-        >
+          >Contact
+          <svg class="icon icon-out" aria-hidden="true">
+            <use href="#icon-out" /></svg></a>
       </nav>
     </header>
     <main id="main">
@@ -218,8 +283,9 @@
                 <path d="M11 5l8 5-8 5Z" fill="#ff993f" /></svg
               >Watch on YouTube</a
             ><a class="plain" href="#book"
-              >Explore the books <span aria-hidden="true">↓</span></a
-            >
+              >Explore the books
+              <svg class="icon icon-down" aria-hidden="true">
+                <use href="#icon-down" /></svg></a>
           </div>
         </div>
         <div class="dial" aria-hidden="true">
@@ -235,19 +301,27 @@
       </section>
       <section id="videos" class="wrap videos">
         <div class="line">
-          <h2>On the channel</h2>
+          <div class="line-copy">
+            <p class="eyebrow">Episodes</p>
+            <h2>On the channel</h2>
+          </div>
           <nav class="channel-links" aria-label="Channel">
             <a href="/videos">Browse all 21 videos</a
             ><a href="https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
-              >How Plumbing Works <span aria-hidden="true">↗</span></a
+              >How Plumbing Works
+              <svg class="icon icon-out" aria-hidden="true">
+                <use href="#icon-out" /></svg></a
             ><a href="https://www.youtube.com/playlist?list=PLAFOHOB9fu_o"
-              >Winter Plumbing <span aria-hidden="true">↗</span></a
+              >Winter Plumbing
+              <svg class="icon icon-out" aria-hidden="true">
+                <use href="#icon-out" /></svg></a
             ><a href="https://www.youtube.com/@LeaksAndLogic/videos"
-              >YouTube <span aria-hidden="true">↗</span></a
-            >
+              >YouTube
+              <svg class="icon icon-out" aria-hidden="true">
+                <use href="#icon-out" /></svg></a>
           </nav>
         </div>
-        <div class="grid">
+        <div class="grid episodes">
           <a
             class="video"
             data-id="QiTK1oCUnjQ"
@@ -258,11 +332,12 @@
                 width="480"
                 height="360"
                 src="https://i.ytimg.com/vi/QiTK1oCUnjQ/hqdefault.jpg"
-              /><span aria-hidden="true"></span>
+              /><span class="play" aria-hidden="true"
+                ><svg class="play-mark"><use href="#icon-play" /></svg></span
+              ><span class="duration">15:47</span>
             </div>
-            <h3>
-              Frozen pipes: why they burst where there’s no ice
-            </h3></a
+            <p class="meta">Long-form · Dec 16, 2026</p>
+            <h3>Frozen pipes: why they burst where there’s no ice</h3></a
           >
           <a
             class="video"
@@ -274,8 +349,11 @@
                 width="480"
                 height="360"
                 src="https://i.ytimg.com/vi/UlqhvQU4y0o/hqdefault.jpg"
-              /><span aria-hidden="true"></span>
+              /><span class="play" aria-hidden="true"
+                ><svg class="play-mark"><use href="#icon-play" /></svg></span
+              ><span class="duration">28:50</span>
             </div>
+            <p class="meta">Long-form · Dec 13, 2026</p>
             <h3>Why hot-water PEX leaks keep coming back</h3></a
           >
           <a
@@ -288,18 +366,25 @@
                 width="480"
                 height="360"
                 src="https://i.ytimg.com/vi/X7WK43rkMis/hqdefault.jpg"
-              /><span aria-hidden="true"></span>
+              /><span class="play" aria-hidden="true"
+                ><svg class="play-mark"><use href="#icon-play" /></svg></span
+              ><span class="duration">24:36</span>
             </div>
+            <p class="meta">Long-form · Dec 12, 2026</p>
             <h3>
               How a P-trap can fail even when your sink drains perfectly
             </h3></a
           >
         </div>
         <div class="shorts-line">
-          <h3>Recent Shorts</h3>
+          <div class="line-copy">
+            <p class="eyebrow">Shorts</p>
+            <h3>Recent Shorts</h3>
+          </div>
           <a class="plain" href="https://www.youtube.com/playlist?list=PLaEGJt1i4UiY"
-            >Plumbing Shorts <span aria-hidden="true">↗</span></a
-          >
+            >Plumbing Shorts
+            <svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a>
         </div>
         <div class="shorts">
           <a
@@ -313,8 +398,10 @@
                 height="360"
                 loading="lazy"
                 src="https://i.ytimg.com/vi/2tti5OUZqI4/hqdefault.jpg"
-              /><span aria-hidden="true"></span>
+              /><span class="play" aria-hidden="true"
+                ><svg class="play-mark"><use href="#icon-play" /></svg></span>
             </div>
+            <p class="meta">Short · Dec 18, 2026</p>
             <h3>Why a recirculation loop changes how hot-water pipe ages</h3></a
           >
           <a
@@ -328,8 +415,10 @@
                 height="360"
                 loading="lazy"
                 src="https://i.ytimg.com/vi/HL_CQUKALz0/hqdefault.jpg"
-              /><span aria-hidden="true"></span>
+              /><span class="play" aria-hidden="true"
+                ><svg class="play-mark"><use href="#icon-play" /></svg></span>
             </div>
+            <p class="meta">Short · Dec 18, 2026</p>
             <h3>Two faucets, one frozen spot: which do you leave dripping?</h3></a
           >
           <a
@@ -343,8 +432,10 @@
                 height="360"
                 loading="lazy"
                 src="https://i.ytimg.com/vi/j_suWgQXNMU/hqdefault.jpg"
-              /><span aria-hidden="true"></span>
+              /><span class="play" aria-hidden="true"
+                ><svg class="play-mark"><use href="#icon-play" /></svg></span>
             </div>
+            <p class="meta">Short · Dec 18, 2026</p>
             <h3>Can a sink drain fine and still let drain air in?</h3></a
           >
           <a
@@ -358,41 +449,48 @@
                 height="360"
                 loading="lazy"
                 src="https://i.ytimg.com/vi/nYF3mO-rh4s/hqdefault.jpg"
-              /><span aria-hidden="true"></span>
+              /><span class="play" aria-hidden="true"
+                ><svg class="play-mark"><use href="#icon-play" /></svg></span>
             </div>
+            <p class="meta">Short · Dec 17, 2026</p>
             <h3>The $950 million polybutylene settlement, explained</h3></a
           >
         </div>
       </section>
       <section id="book">
         <div class="wrap books">
+          <p class="eyebrow books-kicker">Books</p>
           <div class="book-layout">
             <div class="object" aria-hidden="true">
               <div class="cover">
-                <b>Plumbing<br />Code<br />Playbook</b>
-                <svg viewBox="0 0 280 141">
-                  <g fill="none" stroke-width="34">
-                    <path
-                      stroke="#111"
-                      d="M-10 22h62q34 0 34 34v25a49 49 0 0 0 98 0V60q0-35 35-35h71"
-                    />
-                    <path
-                      stroke="#f68b25"
-                      stroke-width="25"
-                      d="M-10 22h62q34 0 34 34v25a49 49 0 0 0 98 0V60q0-35 35-35h71"
-                    />
-                  </g>
-                  <g fill="#fff1d6" stroke="black" stroke-width="4">
-                    <rect x="29" y="2" width="15" height="40" rx="3" />
-                    <rect x="164" y="62" width="40" height="15" rx="3" />
-                    <rect x="229" y="5" width="15" height="40" rx="3" />
+                <div>
+                  <span class="cover-kicker">Field guide · IPC</span>
+                  <b>Plumbing<br />Code<br />Playbook</b>
+                </div>
+                <svg viewBox="0 0 280 141" fill="none">
+                  <path
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-width="2.4"
+                    d="M-10 22h62q34 0 34 34v25a49 49 0 0 0 98 0V60q0-35 35-35h71"
+                  />
+                  <path
+                    stroke="#ff993f"
+                    stroke-linecap="round"
+                    stroke-width="1.4"
+                    d="M-10 22h62q34 0 34 34v25a49 49 0 0 0 98 0V60q0-35 35-35h71"
+                  />
+                  <g fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="32" y="8" width="10" height="28" rx="1" />
+                    <rect x="168" y="66" width="28" height="10" rx="1" />
+                    <rect x="232" y="10" width="10" height="28" rx="1" />
                   </g>
                 </svg>
                 <strong>Byron Wade</strong>
               </div>
             </div>
             <div class="book-copy">
-              <div class="tag">Coming soon</div>
+              <p class="eyebrow">Book 01 · Coming soon</p>
               <h2>Plumbing Code Playbook</h2>
               <p>
                 Ever read a code section twice and still wonder what it looks like
@@ -400,7 +498,12 @@
                 examples and practice questions you can work through.
               </p>
               <details>
-                <summary>Try a sample question</summary>
+                <summary>
+                  Try a sample question
+                  <svg class="icon icon-caret" aria-hidden="true">
+                    <use href="#icon-caret" />
+                  </svg>
+                </summary>
                 <div class="lesson">
                   <h3>What stays in the bend?</h3>
                   <p>
@@ -408,7 +511,12 @@
                     the sink. What keeps air from the drain line out of the room?
                   </p>
                   <details>
-                    <summary>Reveal the answer</summary>
+                    <summary>
+                      Reveal the answer
+                      <svg class="icon icon-caret" aria-hidden="true">
+                        <use href="#icon-caret" />
+                      </svg>
+                    </summary>
                     <p>
                       Water. Some stays in the bend after the sink drains. That
                       water forms the trap seal. A sink can drain quickly and
@@ -417,8 +525,9 @@
                     <a
                       class="plain"
                       href="https://www.youtube.com/watch?v=X7WK43rkMis"
-                      >Watch the P-trap episode ↗</a
-                    >
+                      >Watch the P-trap episode
+                      <svg class="icon icon-out" aria-hidden="true">
+                        <use href="#icon-out" /></svg></a>
                   </details>
                 </div>
               </details>
@@ -427,12 +536,35 @@
           <div class="book-layout">
             <div class="object" aria-hidden="true">
               <div class="cover sale">
-                <b>The<br />Trust<br />Sale</b>
+                <div>
+                  <span class="cover-kicker">The trades</span>
+                  <b>The<br />Trust<br />Sale</b>
+                  <span class="cover-rule"></span>
+                </div>
+                <svg viewBox="0 0 280 141" fill="none">
+                  <rect
+                    x="64"
+                    y="24"
+                    width="108"
+                    height="92"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                  <rect
+                    x="108"
+                    y="40"
+                    width="108"
+                    height="92"
+                    stroke="#ff993f"
+                    stroke-width="1.6"
+                  />
+                  <path d="M36 70h208" stroke="#ff993f" stroke-width="1.6" />
+                </svg>
                 <strong>Byron Wade</strong>
               </div>
             </div>
             <div class="book-copy">
-              <div class="tag">Coming soon</div>
+              <p class="eyebrow">Book 02 · Coming soon</p>
               <h2>The Trust Sale</h2>
               <p>
                 How high-pressure selling is breaking the trades, and why human
@@ -442,22 +574,60 @@
             </div>
           </div>
           <a class="plain books-index" href="/books"
-            >Both books on the site <span aria-hidden="true">↗</span></a
-          >
+            >Both books on the site
+            <svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a>
         </div>
       </section>
       <section class="wrap more" id="more">
+        <p class="eyebrow">Index</p>
         <h2>More from Byron</h2>
         <div class="directory">
-          <a href="/videos">Videos <span>↗</span></a
-          ><a href="/books">Books <span>↗</span></a
-          ><a href="/blog">Writing <span>↗</span></a
-          ><a href="/projects">Projects <span>↗</span></a
-          ><a href="/portfolio">Portfolio <span>↗</span></a
-          ><a href="/resume">Résumé <span>↗</span></a
-          ><a href="/work">My story <span>↗</span></a
-          ><a href="/search">Search the site <span>↗</span></a
-          ><a href="/contact">Contact <span>↗</span></a>
+          <a href="/videos"
+            ><span class="dir-copy"
+              ><b>Videos</b><span>21 episodes and Shorts</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a
+          ><a href="/books"
+            ><span class="dir-copy"
+              ><b>Books</b><span>Two upcoming field guides</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a
+          ><a href="/blog"
+            ><span class="dir-copy"
+              ><b>Writing</b><span>Notes from the field</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a
+          ><a href="/projects"
+            ><span class="dir-copy"
+              ><b>Projects</b><span>Shipped case studies</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a
+          ><a href="/portfolio"
+            ><span class="dir-copy"
+              ><b>Portfolio</b><span>Open-source work</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a
+          ><a href="/resume"
+            ><span class="dir-copy"
+              ><b>Résumé</b><span>The working record</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a
+          ><a href="/work"
+            ><span class="dir-copy"
+              ><b>My story</b><span>How I got here</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a
+          ><a href="/search"
+            ><span class="dir-copy"
+              ><b>Search the site</b><span>Find a page or post</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a
+          ><a href="/contact"
+            ><span class="dir-copy"
+              ><b>Contact</b><span>Ask a plumber or get in touch</span></span
+            ><svg class="icon icon-out" aria-hidden="true">
+              <use href="#icon-out" /></svg></a>
         </div>
       </section>
     </main>
@@ -466,24 +636,37 @@
         <h2>Ask a plumber.</h2>
         <p>Have a question for a future episode? Send it my way.</p>
       </div>
-      <a class="plain email" href="/contact">Get in touch ↗</a>
+      <a class="plain email" href="/contact"
+        >Get in touch
+        <svg class="icon icon-out" aria-hidden="true">
+          <use href="#icon-out" /></svg></a>
       <div class="bottom">
-        <span>© 2026 Byron Wade</span><a href="/privacy">Privacy</a
+        <span>&copy; 2026 Byron Wade</span><a href="/privacy">Privacy</a
         ><a href="/terms">Terms</a
         ><a href="https://www.youtube.com/@LeaksAndLogic?sub_confirmation=1"
-          >Subscribe on YouTube ↗</a
-        ><a href="#top">Back to top ↑</a>
+          >Subscribe on YouTube
+          <svg class="icon icon-out" aria-hidden="true">
+            <use href="#icon-out" /></svg></a
+        ><a href="#top"
+          >Back to top
+          <svg class="icon icon-up" aria-hidden="true">
+            <use href="#icon-up" /></svg></a>
       </div>
     </footer>
     <dialog aria-labelledby="playing">
       <div class="controls">
         <h2 id="playing">Leaks &amp; Logic</h2>
-        <button aria-label="Close video" type="button">×</button>
+        <button aria-label="Close video" type="button">
+          <svg class="icon icon-x" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
+        </button>
       </div>
       <div class="screen"></div>
       <a class="plain fallback" href="https://www.youtube.com/@LeaksAndLogic"
-        >Open on YouTube ↗</a
-      >
+        >Open on YouTube
+        <svg class="icon icon-out" aria-hidden="true">
+          <use href="#icon-out" /></svg></a>
     </dialog>
   </body>
 </html>

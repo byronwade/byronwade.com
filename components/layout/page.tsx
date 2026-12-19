@@ -31,15 +31,25 @@ export function PageHeader({
 	title,
 	lede,
 	aside,
+	kicker,
 	className,
 }: {
 	title: ReactNode;
 	lede?: ReactNode;
 	aside?: ReactNode;
+	kicker?: ReactNode;
 	className?: string;
 }) {
 	return (
 		<header data-page-intro className={cn("flex w-full flex-col gap-3", className)}>
+			{kicker ? (
+				<p
+					className="font-medium text-copy-12 text-muted-foreground uppercase tracking-[0.08em]"
+					data-page-kicker
+				>
+					{kicker}
+				</p>
+			) : null}
 			<div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
 				{/* A one-word title (a blog topic like "Engineering") can be wider than a
 				    small phone at 200% text; let it shrink and break rather than scroll. */}

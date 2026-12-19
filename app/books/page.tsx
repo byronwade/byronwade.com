@@ -17,7 +17,7 @@ import { siteUrl } from "@/lib/site";
 
 const title = "Books";
 const description =
-	"Two upcoming books by Byron Wade: Plumbing Code Playbook, an illustrated plumbing and code field guide, and The Trust Sale, on honest selling in the trades. Both are coming soon; there is no price or release date yet.";
+	"Two books in progress by Byron Wade: Plumbing Code Playbook, an illustrated plumbing and code field guide, and The Trust Sale, on honest selling in the trades.";
 
 export function generateMetadata() {
 	return generateSEOMetadata({
@@ -55,16 +55,19 @@ export default function BooksPage() {
 			<JsonLd data={breadcrumbs} />
 			<SiteShell profile="showcase">
 				<PageHeader
-					lede="Two books in progress. Neither has a price, ISBN, store listing, or public date. If you want to hear when that changes, use the contact form."
+					kicker="Books"
+					lede="Two books in progress—one visual field guide to plumbing code, one playbook on honest sales in the trades. Get in touch to hear when they release."
 					title="Books"
 				/>
 				<div className="flex flex-col gap-14">
-					{upcoming.map((book) => (
+					{upcoming.map((book, index) => (
 						<article className="flex flex-col gap-6" id={book.slug} key={book.slug}>
 							<div className="flex flex-col gap-6 sm:flex-row sm:items-start">
 								<BookCover slug={book.slug} title={book.title} />
 								<div className="flex min-w-0 flex-col gap-3">
-									<p className="text-copy-12 text-muted-foreground">{book.status}</p>
+									<p className="font-medium text-copy-12 text-muted-foreground uppercase tracking-[0.08em]">
+										{`Book ${String(index + 1).padStart(2, "0")} · Coming soon`}
+									</p>
 									<h2 className="font-heading font-medium text-foreground text-heading-20 tracking-tight">
 										{book.title}
 									</h2>
@@ -77,20 +80,28 @@ export default function BooksPage() {
 										{book.audience}
 									</p>
 									<p className="text-copy-13 text-muted-foreground">{book.statusNote}</p>
-									<Button render={<Link href={book.ctaHref} />}>{book.ctaLabel}</Button>
+									<Button className="w-full sm:w-fit" render={<Link href={book.ctaHref} />}>
+										{book.ctaLabel}
+									</Button>
 								</div>
 							</div>
 							{book.parts.length > 0 ? (
 								<div className="flex flex-col gap-3">
 									<h3 className="font-heading font-medium text-copy-16 text-foreground">Outline</h3>
-									<ul className="flex flex-col gap-3">
-										{book.parts.map((part) => (
-											<li key={part.title}>
+									<ol className="flex flex-col gap-4">
+										{book.parts.map((part, partIndex) => (
+											<li
+												className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1"
+												key={part.title}
+											>
+												<span className="font-medium font-mono text-copy-12 text-muted-foreground tabular-nums">
+													{String(partIndex + 1).padStart(2, "0")}
+												</span>
 												<p className="font-medium text-copy-14 text-foreground">{part.title}</p>
-												<p className="text-body text-copy-13">{part.summary}</p>
+												<p className="col-start-2 text-body text-copy-13">{part.summary}</p>
 											</li>
 										))}
-									</ul>
+									</ol>
 								</div>
 							) : null}
 							{book.supplements && book.supplements.length > 0 ? (

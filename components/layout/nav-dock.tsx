@@ -18,9 +18,11 @@ import { cn } from "@/lib/utils";
  * page chunk and contact, résumé and legal pages the homepage chunk.
  */
 export function NavDock({
+	contactIcon,
 	tools,
 	icons,
 }: {
+	contactIcon: ReactNode;
 	tools: ReactNode;
 	icons: Record<(typeof navItems)[number]["href"], ReactNode>;
 }) {
@@ -136,7 +138,8 @@ export function NavDock({
 							href="/contact"
 							className="channel-contact @min-[65rem]/site-header:inline-flex hidden"
 						>
-							Contact ↗
+							Contact
+							{contactIcon}
 						</Link>
 						{tools}
 						<HeaderPopover
