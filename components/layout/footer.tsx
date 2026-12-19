@@ -1,6 +1,7 @@
 // Thorbis Design port: site/site-footer + site-shell.stylex @ 46b6654.
 import { Link } from "@/components/ui/link";
 import { ObfuscatedEmail } from "@/components/ui/obfuscated-contact";
+import { CaretDown } from "@/lib/icons";
 import { publicProfiles } from "@/lib/site";
 import { DeepField } from "./deep-field";
 import { navItems } from "./nav-config";
@@ -34,9 +35,13 @@ export default function Footer() {
 						>
 							Built with Thorbis Design<span className="sr-only"> (opens in a new tab)</span>
 						</a>
-						<details className="site-credits text-copy-13">
-							<summary className="flex min-h-11 cursor-pointer items-center">
+						<details className="group site-credits text-copy-13">
+							<summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
 								Artwork credits
+								<CaretDown
+									aria-hidden="true"
+									className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast) ease-(--ease-out) group-open:rotate-180 motion-reduce:transition-none"
+								/>
 							</summary>
 							<div className="site-credits-sky relative isolate mt-2 overflow-hidden rounded-lg p-4">
 								<DeepField />

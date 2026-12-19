@@ -281,10 +281,12 @@
     padding-top: 1rem;
   }
   .channel-footer .site-credits summary {
-    display: flex;
-    align-items: center;
     min-height: 44px;
-    padding-block: 0;
+    padding-block: 0.6rem;
+    list-style: none;
+  }
+  .channel-footer .site-credits summary::-webkit-details-marker {
+    display: none;
   }
   .book-cover {
     background: #fff3de;
