@@ -15,10 +15,11 @@ const FETCH_TIMEOUT_MS = 12_000;
 const FEED_HOST = "https://www.youtube.com";
 const OEMBED_HOST = "https://www.youtube.com";
 
+const SHORTS_PLAYLIST_ID = "PLaEGJt1i4UiY";
 const PLAYLISTS = [
 	{ id: "PLKemtKJnHNoQ", title: "How Plumbing Works" },
 	{ id: "PLAFOHOB9fu_o", title: "Winter Plumbing" },
-	{ id: "PLaEGJt1i4UiY", title: "Plumbing Shorts" },
+	{ id: SHORTS_PLAYLIST_ID, title: "Plumbing Shorts" },
 ];
 
 function feedUrl(kind, id) {
@@ -152,6 +153,10 @@ async function collectFeedVideos() {
 	return { found, playlistMembership };
 }
 
+function inferFormat(playlists) {
+	return playlists.includes(SHORTS_PLAYLIST_ID) ? "short" : "long";
+}
+
 function mergeVideo(existing, incoming, playlists) {
 	if (existing) {
 		return {
@@ -165,10 +170,15 @@ function mergeVideo(existing, incoming, playlists) {
 		id: incoming.id,
 		title: incoming.title,
 		publishedAt: incoming.publishedAt,
-		format: playlists.includes("PLaEGJt1i4UiY") && playlists.length === 1 ? "short" : "long",
+		format: inferFormat(playlists),
 		playlists,
 		overview: incoming.title,
 	};
+}
+
+function keepExistingVideos(feedVideos, existingVideos) {
+	const seen = new Set(feedVideos.map((video) => video.id));
+	return [...feedVideos, ...existingVideos.filter((video) => !seen.has(video.id))];
 }
 
 async function main() {
@@ -193,7 +203,7 @@ async function main() {
 			mergeVideo(existing, incoming, playlistMembership.get(id) ?? existing?.playlists ?? [])
 		);
 	}
-	videos.sort(byPublishedThenId);
+	const nextVideos = keepExistingVideos(videos, catalog.videos).sort(byPublishedThenId);
 	const next = {
 		channel: {
 			id: CHANNEL_ID,
@@ -205,14 +215,19 @@ async function main() {
 			...playlist,
 			url: playlistUrl(playlist.id),
 		})),
-		videos,
+		videos: nextVideos,
 	};
 	const serialized = `${JSON.stringify(next, null, "\t")}\n`;
 	await writeFile(CATALOG_URL, serialized);
-	console.log(`Wrote ${videos.length} videos to ${fileURLToPath(CATALOG_URL)}`);
+	console.log(`Wrote ${nextVideos.length} videos to ${fileURLToPath(CATALOG_URL)}`);
 }
 
-main().catch((error) => {
-	console.error(error instanceof Error ? error.message : error);
-	process.exitCode = 1;
-});
+const isDirectRun = process.argv[1] === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+	main().catch((error) => {
+		console.error(error instanceof Error ? error.message : error);
+		process.exitCode = 1;
+	});
+}
+
+export { inferFormat, keepExistingVideos, mergeVideo };
