@@ -39,6 +39,7 @@ test("the books page uses illustrated covers and 48px FAQ targets", async () => 
 		new URL("../components/books/book-cover.tsx", import.meta.url),
 		"utf8"
 	);
+	assert.equal(page.includes('kicker="Books"'), true);
 	assert.equal(page.includes("<BookCover slug={book.slug} title={book.title} />"), true);
 	assert.equal(page.includes('import { CaretDown } from "@/lib/icons"'), true);
 	assert.equal(page.includes("flex min-h-12 cursor-pointer list-none"), true);

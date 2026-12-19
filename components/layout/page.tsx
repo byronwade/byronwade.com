@@ -43,7 +43,10 @@ export function PageHeader({
 	return (
 		<header data-page-intro className={cn("flex w-full flex-col gap-3", className)}>
 			{kicker ? (
-				<p className="font-medium text-copy-12 text-muted-foreground uppercase tracking-[0.08em]">
+				<p
+					className="font-medium text-copy-12 text-muted-foreground uppercase tracking-[0.08em]"
+					data-page-kicker
+				>
 					{kicker}
 				</p>
 			) : null}

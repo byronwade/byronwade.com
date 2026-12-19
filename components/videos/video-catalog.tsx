@@ -146,9 +146,15 @@ export function VideoCatalog({
 	const [page, setPage] = useState(1);
 	const tabs = filterTabs(playlists);
 	const filtered = filterVideos(videos, parseVideoFilter(filter, playlists), query, playlists);
-	const visible = paginateVideos(filtered, page);
-	const remaining = filtered.length - visible.length;
-	const groups = partitionByFormat(visible);
+	const groups = partitionByFormat(filtered);
+	// Long-form stays above Shorts. Paginate the trailing group so Load more
+	// only appends below what the reader has already seen.
+	const longOnly = groups.short.length === 0;
+	const visibleLong = longOnly ? paginateVideos(groups.long, page) : groups.long;
+	const visibleShort = longOnly ? groups.short : paginateVideos(groups.short, page);
+	const remaining = longOnly
+		? groups.long.length - visibleLong.length
+		: groups.short.length - visibleShort.length;
 
 	return (
 		<div className="flex flex-col gap-8">
@@ -217,7 +223,7 @@ export function VideoCatalog({
 						playIcon={playIcon}
 						playlists={playlists}
 						title="Long-form episodes"
-						videos={groups.long}
+						videos={visibleLong}
 					/>
 					<CatalogGroup
 						eyebrow="Shorts"
@@ -225,7 +231,7 @@ export function VideoCatalog({
 						playIcon={playIcon}
 						playlists={playlists}
 						title="Shorts"
-						videos={groups.short}
+						videos={visibleShort}
 					/>
 				</div>
 			)}

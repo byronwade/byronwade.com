@@ -90,7 +90,6 @@
     display: none;
   }
   .channel-contact {
-    display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     min-height: 2.75rem;
@@ -179,11 +178,19 @@
       padding-inline: 0.65rem;
     }
   }
-  [data-page-intro] > p {
+  [data-page-intro] > p:not([data-page-kicker]) {
     font-size: clamp(1.08rem, 1.6vw, 1.28rem);
     line-height: 1.52;
     letter-spacing: -0.028em;
     max-width: 33em;
+  }
+  [data-page-kicker] {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    max-width: none;
   }
   #main-content h2.text-heading-20,
   #main-content article h2.font-heading {

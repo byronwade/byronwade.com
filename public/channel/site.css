@@ -428,6 +428,9 @@ h3 {
   background: color-mix(in srgb, var(--paper) 8%, var(--ink));
   border-right-color: color-mix(in srgb, var(--paper) 14%, transparent);
 }
+.cover > div {
+  padding: 0.85em 0.4em 0 0.78em;
+}
 .cover-kicker {
   display: block;
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -435,26 +438,26 @@ h3 {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 1.1em 0.4em 0 1.9em;
+  margin-bottom: 0.45em;
   opacity: 0.62;
 }
 .cover b {
+  display: block;
   font-weight: 820;
   letter-spacing: -0.052em;
   line-height: 0.9;
-  padding: 0.12em 0.4em 0 0.78em;
 }
 .cover-rule {
   display: block;
   width: 1.15em;
   height: 1px;
-  margin: 0.28em 0 0 0.82em;
+  margin-top: 0.28em;
   background: var(--accent);
 }
 .cover strong {
   font-size: 0.28em;
   letter-spacing: -0.04em;
-  padding: 0 0 1.15em 2.1em;
+  padding: 0 0 1.15em 2.79em;
 }
 .cover svg {
   width: 100%;

@@ -27,6 +27,8 @@ const CLOUDFLARE_ONLY = [
 ];
 const CHANNEL_ASSETS = ["index.html", "site.css", "site.js", "inter.woff2", "leaks-and-logic.webp"];
 const UI_EMOJI = /\p{Extended_Pictographic}|[↗↓↑×✅🚧]/u;
+const CHANNEL_CONTACT_RULE = /\.channel-contact \{[\s\S]*?\n {2}\}/;
+const DISPLAY_DECLARATION = /\bdisplay\s*:/;
 
 function isFacebookHost(hostname) {
 	return hostname === "facebook.com" || hostname.endsWith(".facebook.com");
@@ -157,6 +159,7 @@ test("mobile channel links wrap as a strip, Contact lives in More, and covers si
 test("channel chrome uses inline SVGs instead of emoji or Unicode arrows", async () => {
 	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
 	const dock = await readFile(new URL("components/layout/nav-dock.tsx", ROOT), "utf8");
+	const header = await readFile(new URL("components/layout/site-header.tsx", ROOT), "utf8");
 	const cms = await readFile(
 		new URL("content/projects/content-management-system.md", ROOT),
 		"utf8"
@@ -173,5 +176,20 @@ test("channel chrome uses inline SVGs instead of emoji or Unicode arrows", async
 	assert.equal(html.includes('href="#icon-out"'), true);
 	assert.equal(html.includes('href="#icon-caret"'), true);
 	assert.equal(html.includes('href="#icon-x"'), true);
-	assert.equal(dock.includes("ArrowUpRight"), true);
+	assert.equal(header.includes("ArrowUpRight"), true);
+	assert.equal(dock.includes("@/lib/icons"), false);
+});
+
+test("channel Contact chrome does not override compact-header hidden", async () => {
+	const css = await readFile(new URL("app/channel.css", ROOT), "utf8");
+	const page = await readFile(new URL("components/layout/page.tsx", ROOT), "utf8");
+	const contact = css.match(CHANNEL_CONTACT_RULE)?.[0] ?? "";
+	assert.ok(contact.includes("gap:"), "channel-contact rule exists");
+	assert.equal(
+		DISPLAY_DECLARATION.test(contact),
+		false,
+		"unlayered display would override Tailwind hidden on compact headers"
+	);
+	assert.equal(page.includes("data-page-kicker"), true);
+	assert.equal(css.includes("[data-page-intro] > p:not([data-page-kicker])"), true);
 });

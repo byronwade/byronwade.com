@@ -7,7 +7,6 @@ import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { HeaderPopover } from "@/components/layout/header-popover";
 import { isActive, navItems } from "@/components/layout/nav-config";
-import { ArrowUpRight } from "@/lib/icons";
 import { publicProfiles } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -19,9 +18,11 @@ import { cn } from "@/lib/utils";
  * page chunk and contact, résumé and legal pages the homepage chunk.
  */
 export function NavDock({
+	contactIcon,
 	tools,
 	icons,
 }: {
+	contactIcon: ReactNode;
 	tools: ReactNode;
 	icons: Record<(typeof navItems)[number]["href"], ReactNode>;
 }) {
@@ -138,7 +139,7 @@ export function NavDock({
 							className="channel-contact @min-[65rem]/site-header:inline-flex hidden"
 						>
 							Contact
-							<ArrowUpRight aria-hidden="true" className="size-3.5" />
+							{contactIcon}
 						</Link>
 						{tools}
 						<HeaderPopover
