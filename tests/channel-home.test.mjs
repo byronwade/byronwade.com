@@ -129,3 +129,25 @@ test("channel JSON-LD sameAs is GitHub, X, LinkedIn, and YouTube, with featured 
 	assert.ok(html.includes("/videos"));
 	assert.ok(html.includes("Browse all 21 videos"));
 });
+
+test("mobile channel links wrap as a strip, Contact lives in More, and covers sit above copy", async () => {
+	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
+	const css = await readFile(new URL("site.css", CHANNEL), "utf8");
+	const script = await readFile(new URL("site.js", CHANNEL), "utf8");
+	const moreStart = html.indexOf('id="more"');
+	const more = html.slice(moreStart, html.indexOf("</section>", moreStart));
+	const booksStart = html.indexOf('id="book"');
+	const books = html.slice(booksStart, html.indexOf("</section>", booksStart));
+	assert.equal(html.includes('class="channel-links"'), true);
+	assert.equal(more.includes('href="/contact">Contact'), true);
+	assert.equal(css.includes("flex-wrap: wrap"), true);
+	assert.equal(css.includes("white-space: nowrap"), true);
+	assert.equal(css.includes("min-height: 44px"), true);
+	assert.equal(css.includes("aspect-ratio: 9/16"), true);
+	assert.equal(css.includes("body.locked"), true);
+	assert.equal(css.includes("position: fixed"), true);
+	assert.equal(script.includes("function lockPage()"), true);
+	assert.equal(script.includes("window.scrollTo(0, scrollY)"), true);
+	assert.ok(books.indexOf('class="object"') < books.indexOf('class="book-copy"'));
+	assert.ok(books.lastIndexOf('class="book-layout"') < books.indexOf("Both books on the site"));
+});

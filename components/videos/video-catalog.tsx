@@ -48,7 +48,12 @@ function VideoCard({
 	const playlistTitle = (id: string) => playlists.find((playlist) => playlist.id === id)?.title;
 	return (
 		<li className="flex flex-col gap-3">
-			<YoutubePlayer playIcon={playIcon} title={video.title} videoId={video.id} />
+			<YoutubePlayer
+				format={video.format}
+				playIcon={playIcon}
+				title={video.title}
+				videoId={video.id}
+			/>
 			<div className="flex flex-col gap-1">
 				<p className="text-copy-12 text-muted-foreground">
 					{videoFormatLabel(video.format)}
@@ -114,13 +119,13 @@ export function VideoCatalog({
 						value={query}
 					/>
 				</div>
-				<div aria-label="Filter videos" className="-mx-1 flex flex-wrap gap-1" role="toolbar">
+				<div aria-label="Filter videos" className="flex flex-wrap gap-2" role="toolbar">
 					{tabs.map((tab) => {
 						const selected = filter === tab.filter;
 						return (
 							<Button
 								aria-pressed={selected}
-								className={selected ? undefined : "text-muted-foreground"}
+								className={selected ? "min-w-11" : "min-w-11 text-muted-foreground"}
 								key={tab.filter}
 								onClick={() => {
 									setFilter(tab.filter);

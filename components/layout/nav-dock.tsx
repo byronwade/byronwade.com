@@ -205,7 +205,7 @@ export function NavDock({
 									</Link>
 								))}
 							</nav>
-							<div className="mt-2 flex flex-wrap gap-1 border-border border-t pt-2">
+							<div className="mt-2 grid grid-cols-3 gap-x-2 gap-y-1 border-border border-t pt-2">
 								{/* The site's one call to action, reachable from the menu as it is
 								    from the footer; the dock keeps its five destinations. */}
 								<Link

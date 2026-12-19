@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { isActive, navItems } from "../components/layout/nav-config.ts";
 
@@ -21,4 +22,14 @@ test("navigation matches nested routes without matching unrelated prefixes", () 
 		assert.equal(isActive(item, `${item.href}-elsewhere`), false);
 		assert.equal(isActive(item, "/contact"), false);
 	}
+});
+
+test("search popover covers the viewport so page fields cannot peek through", async () => {
+	const source = await readFile(
+		new URL("../components/layout/header-popover-content.tsx", import.meta.url),
+		"utf8"
+	);
+	assert.equal(source.includes("data-header-search-scrim"), true);
+	assert.equal(source.includes("fixed inset-0"), true);
+	assert.equal(source.includes('html.style.overflow = "hidden"'), true);
 });

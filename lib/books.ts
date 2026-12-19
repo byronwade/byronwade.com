@@ -10,6 +10,8 @@ export interface BookFaq {
 	question: string;
 }
 
+export type BookSlug = "plumbing-code-playbook" | "the-trust-sale";
+
 export interface UpcomingBook {
 	audience: string;
 	ctaHref: "/contact";
@@ -18,7 +20,7 @@ export interface UpcomingBook {
 	id: string;
 	lede: string;
 	parts: BookPart[];
-	slug: string;
+	slug: BookSlug;
 	status: typeof BOOKS_STATUS;
 	statusNote: string;
 	subtitle?: string;

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 
@@ -30,4 +31,20 @@ test("both upcoming books are coming soon, with contact CTAs and no invented com
 		booksFaq.some((item) => item.answer.toLowerCase().includes("isbn")),
 		true
 	);
+});
+
+test("the books page uses illustrated covers and 48px FAQ targets", async () => {
+	const page = await readFile(new URL("../app/books/page.tsx", import.meta.url), "utf8");
+	const cover = await readFile(
+		new URL("../components/books/book-cover.tsx", import.meta.url),
+		"utf8"
+	);
+	assert.equal(page.includes("<BookCover slug={book.slug} title={book.title} />"), true);
+	assert.equal(page.includes('import { CaretDown } from "@/lib/icons"'), true);
+	assert.equal(page.includes("flex min-h-12 cursor-pointer list-none"), true);
+	assert.equal(page.includes("[&::-webkit-details-marker]:hidden"), true);
+	assert.equal(page.includes("group-open:rotate-180"), true);
+	assert.equal(cover.includes("book-cover relative"), true);
+	assert.equal(cover.includes("function PipeMark"), true);
+	assert.equal(cover.includes("function TrustMark"), true);
 });
