@@ -203,3 +203,36 @@ test("channel section labels do not restate the heading in small caps", async ()
 	assert.equal(html.includes("<h2>On the channel</h2>"), true);
 	assert.equal(html.includes("<h3>Recent Shorts</h3>"), true);
 });
+
+const BOOK_EYEBROW_RULE =
+	/\.book-copy \.eyebrow \{[^}]*?color: color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)/;
+const ROOT_TOKEN = (name) => new RegExp(`--${name}: (#[0-9a-f]{6});`);
+
+function luminance(hex) {
+	const channel = (index) => {
+		const value = Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255;
+		return value <= 0.040_45 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
+}
+
+test("book eyebrows on the orange band meet AA contrast for small text", async () => {
+	const css = await readFile(new URL("site.css", CHANNEL), "utf8");
+	const ink = css.match(ROOT_TOKEN("ink"))?.[1];
+	const accent = css.match(ROOT_TOKEN("accent"))?.[1];
+	const percent = Number(css.match(BOOK_EYEBROW_RULE)?.[1]);
+	assert.ok(ink && accent && percent, "ink, accent and the eyebrow mix are found");
+	// color-mix with transparent, painted on the band, is ink blended over accent.
+	const mixed = `#${[0, 1, 2]
+		.map((index) => {
+			const from = Number.parseInt(ink.slice(1 + index * 2, 3 + index * 2), 16);
+			const to = Number.parseInt(accent.slice(1 + index * 2, 3 + index * 2), 16);
+			return Math.round(from * (percent / 100) + to * (1 - percent / 100))
+				.toString(16)
+				.padStart(2, "0");
+		})
+		.join("")}`;
+	const [light, dark] = [luminance(accent), luminance(mixed)].sort((a, b) => b - a);
+	const ratio = (light + 0.05) / (dark + 0.05);
+	assert.ok(ratio >= 4.5, `eyebrow ${mixed} on ${accent} is ${ratio.toFixed(2)}:1`);
+});
