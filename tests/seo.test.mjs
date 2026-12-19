@@ -65,7 +65,13 @@ test("Person sameAs includes the Leaks & Logic YouTube channel and no Facebook U
 	const person = generatePersonStructuredData();
 	assert.ok(Array.isArray(person.sameAs));
 	assert.ok(person.sameAs.includes(youtubeChannelUrl));
-	assert.ok(person.sameAs.includes("https://www.linkedin.com/in/byronwade1"));
+	assert.equal(
+		person.sameAs.some((href) => {
+			const url = new URL(href);
+			return url.hostname === "www.linkedin.com" && url.pathname === "/in/byronwade1";
+		}),
+		true
+	);
 	assert.equal(person["@id"], `${siteUrl}/#person`);
 	assert.ok(person.knowsAbout.includes("International Plumbing Code"));
 	assert.equal(
