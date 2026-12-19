@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 /**
  * Privacy-enhanced YouTube facade: the iframe and its cookies load only after
@@ -25,16 +25,25 @@ export function YoutubeEmbed({
 	watchUrl: string;
 }) {
 	const [playing, setPlaying] = useState(false);
+	const iframeRef = useRef<HTMLIFrameElement>(null);
+
+	useEffect(() => {
+		if (playing) {
+			iframeRef.current?.focus();
+		}
+	}, [playing]);
 
 	return (
 		<div className="relative aspect-video w-full overflow-hidden rounded-md bg-muted">
 			{playing ? (
 				<iframe
+					ref={iframeRef}
 					allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
 					allowFullScreen
 					className="size-full border-0"
 					referrerPolicy="strict-origin-when-cross-origin"
 					src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+					tabIndex={-1}
 					title={title}
 				/>
 			) : (
@@ -49,10 +58,19 @@ export function YoutubeEmbed({
 						width={1280}
 					/>
 					<a
-						className="group/play absolute inset-0"
+						className="group/play absolute inset-0 rounded-md"
 						data-focus-inset
 						href={watchUrl}
 						onClick={(event) => {
+							if (
+								event.metaKey ||
+								event.ctrlKey ||
+								event.shiftKey ||
+								event.altKey ||
+								event.button !== 0
+							) {
+								return;
+							}
 							event.preventDefault();
 							setPlaying(true);
 						}}

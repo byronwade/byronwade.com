@@ -6,6 +6,25 @@ import { leaksAndLogic, publicProfiles, youtubeChannelUrl } from "../lib/site.ts
 /** This path is a different Byron Wade. It must not appear in shipped source. */
 const WRONG_LINKEDIN = ["linkedin.com", "in", "byronwade"].join("/");
 const PUBLIC_PROFILES = /publicProfiles/;
+const HTTP_URL = /https?:\/\/[^\s"'`<>\\]+/g;
+
+function isFacebookHost(hostname) {
+	return hostname === "facebook.com" || hostname.endsWith(".facebook.com");
+}
+
+function hrefHasFacebookHost(href) {
+	return isFacebookHost(new URL(href).hostname);
+}
+
+function sourceHasFacebookHost(source) {
+	return [...source.matchAll(HTTP_URL)].some((match) => {
+		try {
+			return isFacebookHost(new URL(match[0]).hostname);
+		} catch {
+			return false;
+		}
+	});
+}
 const PROFILE_SOURCES = [
 	"lib/site.ts",
 	"lib/seo.ts",
@@ -29,8 +48,8 @@ test("Leaks & Logic is the YouTube channel, with no Facebook URL", () => {
 	assert.equal(leaksAndLogic.featuredVideo.id, "UlqhvQU4y0o");
 	assert.equal(leaksAndLogic.playlist.id, "PLKemtKJnHNoQ");
 	assert.equal(
-		[...publicProfiles.map((profile) => profile.href), leaksAndLogic.channelUrl].some((href) =>
-			href.includes("facebook.com")
+		[...publicProfiles.map((profile) => profile.href), leaksAndLogic.channelUrl].some(
+			hrefHasFacebookHost
 		),
 		false
 	);
@@ -52,7 +71,7 @@ test("Leaks & Logic source never names a Facebook URL", async () => {
 		})
 	);
 	for (const [path, source] of sources) {
-		assert.equal(source.includes("facebook.com"), false, path);
+		assert.equal(sourceHasFacebookHost(source), false, path);
 	}
 });
 

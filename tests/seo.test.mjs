@@ -57,12 +57,16 @@ test("a page description reaches its social metadata and generated card", () => 
 	assert.equal(card.searchParams.get("description"), description);
 });
 
+function isFacebookHost(hostname) {
+	return hostname === "facebook.com" || hostname.endsWith(".facebook.com");
+}
+
 test("Person sameAs includes the Leaks & Logic YouTube channel and no Facebook URL", () => {
 	const person = generatePersonStructuredData();
 	assert.ok(Array.isArray(person.sameAs));
 	assert.ok(person.sameAs.includes(youtubeChannelUrl));
 	assert.equal(
-		person.sameAs.some((href) => href.includes("facebook.com")),
+		person.sameAs.some((href) => isFacebookHost(new URL(href).hostname)),
 		false
 	);
 });
@@ -73,5 +77,5 @@ test("the featured episode is a VideoObject on the privacy-enhanced embed", () =
 	assert.equal(video.contentUrl, "https://www.youtube.com/watch?v=UlqhvQU4y0o");
 	assert.equal(video.embedUrl, "https://www.youtube-nocookie.com/embed/UlqhvQU4y0o");
 	assert.equal(video.uploadDate, "2026-12-13T20:38:13.000Z");
-	assert.equal(String(video.embedUrl).includes("facebook"), false);
+	assert.equal(new URL(String(video.embedUrl)).hostname, "www.youtube-nocookie.com");
 });
