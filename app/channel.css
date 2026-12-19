@@ -179,6 +179,7 @@
       padding-inline: 0.65rem;
     }
   }
+
   [data-page-intro] > p:not([data-page-kicker]) {
     font-size: clamp(1.08rem, 1.6vw, 1.28rem);
     line-height: 1.52;
@@ -194,6 +195,7 @@
     text-transform: uppercase;
     max-width: none;
   }
+
   #main-content h2.text-heading-20,
   #main-content article h2.font-heading {
     font-size: clamp(1.48rem, 2.4vw, 2.1rem);
@@ -318,6 +320,7 @@
     background: color-mix(in srgb, #111419 8%, #fff3de);
     border-right: 1px solid color-mix(in srgb, #111419 14%, transparent);
   }
+
   .book-cover-kicker {
     font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     font-size: 0.65rem;
@@ -326,10 +329,12 @@
     text-transform: uppercase;
     color: color-mix(in srgb, #111419 58%, transparent);
   }
+
   .book-cover-joint {
     fill: none;
     stroke: #111419;
   }
+
   .book-cover-sale {
     background: #111419;
     color: #fff3de;
@@ -338,30 +343,37 @@
       1px 0 0 color-mix(in srgb, #fff3de 8%, transparent),
       0 18px 36px color-mix(in srgb, #111419 28%, transparent);
   }
+
   .book-cover-sale:before {
     background: color-mix(in srgb, #fff3de 8%, #111419);
     border-right-color: color-mix(in srgb, #fff3de 14%, transparent);
   }
+
   .book-cover-sale .book-cover-kicker {
     color: color-mix(in srgb, #fff3de 62%, transparent);
   }
+
   .book-cover-sale .book-cover-joint {
     stroke: #fff3de;
   }
+
   .book-cover-rule {
     display: block;
     width: 2.5rem;
     height: 1px;
     background: #ff993f;
   }
+
   .video-still {
     border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
     transition: border-color var(--motion-fast) var(--ease-out);
   }
+
   .video-still:hover,
   .video-still:focus-within {
     border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
   }
+
   .video-play {
     display: inline-flex;
     width: 3rem;
@@ -374,9 +386,11 @@
     border: 1px solid color-mix(in srgb, #fff3de 28%, transparent);
     backdrop-filter: blur(6px);
   }
+
   .video-play svg {
     margin-left: 0.12rem;
   }
+
   .video-duration {
     pointer-events: none;
     position: absolute;
@@ -393,6 +407,7 @@
     letter-spacing: 0.02em;
     line-height: 1.2;
   }
+
   .channel-footer [data-site-footer] > div > p:first-child::after {
     content: ".";
     color: var(--brand);
@@ -436,9 +451,11 @@
     [data-index-list] a:hover svg:last-child {
       transform: translateX(2px);
     }
+
     .channel-contact svg {
       transition: transform 0.2s ease-out;
     }
+
     .channel-contact:hover svg {
       transform: translate(2px, -2px);
     }
