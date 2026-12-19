@@ -6,7 +6,7 @@ const sharedPrimitivePackages =
 	/[\\/]node_modules[\\/](?:@base-ui|@floating-ui|@phosphor-icons|class-variance-authority|clsx|next|tailwind-merge|react-compiler-runtime)[\\/]/;
 const sharedPrimitiveSources =
 	/[\\/](?:lib[\\/](?:utils|motion|contact|icons[\\/]create-icon)|components[\\/]ui[\\/]button)\.tsx?$/;
-const sharedRootEntries = new Set(["app/page", "app/layout", "app/not-found"]);
+const sharedRootEntries = new Set(["app/page", "app/work/page", "app/layout", "app/not-found"]);
 // Every page loads the root layout and error boundary chunks, so a script
 // module they share with any other chunk can move to shared-primitives without
 // adding a byte to any route. Stylesheets stay out: a CSS module here would
@@ -80,7 +80,26 @@ const nextConfig = {
 				source,
 			})),
 			...parentPaths.map(([source, destination]) => ({ destination, permanent: false, source })),
+			// Channel homepage sections. Cloudflare did this in the Worker; Vercel does it here.
+			{ destination: "/#book", permanent: false, source: "/book" },
+			{ destination: "/#videos", permanent: false, source: "/videos" },
+			// www is canonical (lib/site.ts). Keep it true even if the domain mapping changes.
+			{
+				destination: "https://www.byronwade.com/:path*",
+				has: [{ type: "host", value: "byronwade.com" }],
+				permanent: true,
+				source: "/:path*",
+			},
 		];
+	},
+
+	// Cloudflare served public/channel/index.html at GET / from the Worker.
+	// beforeFiles overrides app/page.tsx so Vercel and `next start` do the same,
+	// including Next client navigations, which then fall back to a full document load.
+	async rewrites() {
+		return {
+			beforeFiles: [{ destination: "/channel/index.html", source: "/" }],
+		};
 	},
 
 	// React Compiler (stable in Next.js 16): automatically memoizes components
@@ -171,6 +190,17 @@ const nextConfig = {
 				{
 					headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
 					source: "/images/(.*)",
+				},
+				{
+					headers: [
+						{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+						{
+							key: "Content-Security-Policy",
+							value:
+								"default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src https://www.youtube-nocookie.com; img-src 'self' https://i.ytimg.com",
+						},
+					],
+					source: "/",
 				},
 			];
 		},

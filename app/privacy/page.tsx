@@ -12,7 +12,7 @@ export const metadata: Metadata = generateSEOMetadata({
 	canonical: `${siteUrl}/privacy`,
 });
 
-const LAST_UPDATED = "October 23, 2026";
+const LAST_UPDATED = "December 14, 2026";
 
 export default function PrivacyPage() {
 	return (

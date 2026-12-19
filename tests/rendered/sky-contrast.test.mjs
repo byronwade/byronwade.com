@@ -5,7 +5,7 @@ import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
 
 const AA = 4.5;
-const ROUTES = ["/", "/projects/thorbis-design", "/blog/building-thorbis"];
+const ROUTES = ["/work", "/projects/thorbis-design", "/blog/building-thorbis"];
 const WIDTHS = [390, 1440];
 const THEMES = ["light", "dark"];
 const CASES = ROUTES.flatMap((route) =>

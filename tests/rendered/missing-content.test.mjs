@@ -158,6 +158,7 @@ test("published pages remain indexable while search stays noindex", {
 	const projects = await contentSlugs("projects");
 	const published = [
 		"/",
+		"/work",
 		"/portfolio",
 		"/blog",
 		"/projects",

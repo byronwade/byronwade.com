@@ -17,7 +17,7 @@ import { withPortfolioFixture } from "../fixtures/portfolio-browser.mjs";
 // After an intended design change: UPDATE_VISUAL_BASELINE=1 node --test <this file>, then
 // review the baseline diff in the pull request like any other change.
 const BASELINE = new URL("../fixtures/showcase-visual.json", import.meta.url);
-const ROUTES = ["/", "/projects", "/portfolio", "/blog"];
+const ROUTES = ["/work", "/projects", "/portfolio", "/blog"];
 const WIDTHS = [390, 1280];
 const THEMES = ["light", "dark"];
 const UPDATE = process.env.UPDATE_VISUAL_BASELINE === "1";

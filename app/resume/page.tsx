@@ -10,7 +10,7 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { getContactForStructuredData } from "@/lib/contact";
 import { ArrowRight, ArrowUpRight, Check, Download, Mail, MapPin } from "@/lib/icons";
 import { generateMetadata as generateSEOMetadata } from "@/lib/seo";
-import { publicProfiles, siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { CopyEmailButton, DownloadResumeButton } from "./resume-actions";
 
@@ -45,10 +45,9 @@ const jsonLdData: WithContext<Person> = {
 	name: "Byron Wade",
 	...getContactForStructuredData(),
 	url: siteUrl,
-	sameAs: publicProfiles.map((profile) => profile.href),
-	jobTitle: "Founder & Full Stack Developer",
+	jobTitle: ["Service Plumber / Master Plumber", "Founder & Full Stack Developer"],
 	description:
-		"Founder at Thorbis, building field management software for service professionals. About eight years running service businesses and writing the software they need.",
+		"Service Plumber / Master Plumber at Grassroots Plumbing in Woodstock, Georgia. Founder at Thorbis, building field management software for service professionals.",
 	address: {
 		"@type": "PostalAddress",
 		addressLocality: "Jasper",
@@ -56,6 +55,16 @@ const jsonLdData: WithContext<Person> = {
 		addressCountry: "US",
 	},
 	worksFor: [
+		{
+			"@type": "Organization",
+			name: "Grassroots Plumbing",
+			address: {
+				"@type": "PostalAddress",
+				addressLocality: "Woodstock",
+				addressRegion: "GA",
+				addressCountry: "US",
+			},
+		},
 		{ "@type": "Organization", name: "Lanier Plumbing Services, LLC" },
 		{ "@type": "Organization", name: "Wade's Plumbing & Septic" },
 		{ "@type": "Organization", name: "Garrison Septic & Plumbing" },
@@ -86,6 +95,14 @@ const jsonLdData: WithContext<Person> = {
 };
 
 const workExperience = [
+	{
+		role: "Service Plumber / Master Plumber",
+		company: "Grassroots Plumbing",
+		location: "Woodstock, GA",
+		period: "Nov 2025 – Present",
+		description: "Handle plumbing service calls and repairs in the field.",
+		current: true,
+	},
 	{
 		role: "Founder & CEO",
 		company: "Thorbis",
@@ -179,8 +196,8 @@ export default function ResumePage() {
 		<>
 			<JsonLd data={jsonLdData} />
 
-			<SiteShell className="print:max-w-none print:gap-6 print:p-0" profile="evidence">
-				<header className="w-full">
+			<SiteShell className="print:max-w-none print:gap-4 print:p-0" profile="evidence">
+				<header data-resume-heading className="w-full">
 					<div className="flex w-full flex-col gap-6 print:gap-3">
 						{/* The name starts the measure like every other page title; the portrait
 						    closes the row instead of pushing the h1 off the shared left edge, and
@@ -189,12 +206,13 @@ export default function ResumePage() {
 						    yet still forces the wrap once text is enlarged. */}
 						<div className="flex flex-wrap items-start justify-between gap-5">
 							<div className="flex min-w-0 flex-1 basis-48 flex-col gap-1 pt-1">
-								<h1 className="font-medium font-signature text-foreground text-heading-32">
+								<h1 className="font-medium text-foreground text-heading-32 print:font-signature">
 									Byron Wade
 								</h1>
 								{/* Each role stays whole when it fits; when the two wrap, the dot between
 								    them drops out rather than ending the first line. */}
 								<MetaLine className="text-body text-copy-16">
+									<span>Master Plumber</span>
 									<span>Founder at Thorbis</span>
 									<span>Full Stack Developer</span>
 								</MetaLine>
@@ -230,9 +248,10 @@ export default function ResumePage() {
 				<section className="w-full">
 					<div className="flex flex-col gap-4">
 						<p className="text-pretty text-copy-16 text-foreground leading-relaxed">
-							I have spent about eight years running service businesses and building the software
-							they need. I grew a plumbing company from nothing to $2.4M and then lost it, and that
-							is where most of what I know about this work came from. Right now I am building{" "}
+							I work at Grassroots Plumbing in Woodstock, Georgia. I’ve spent about eight years
+							running service businesses and building the software they need. I grew a plumbing
+							company from nothing to $2.4M and then lost it, and that is where most of what I know
+							about this work came from. Right now I am building{" "}
 							<a
 								href="https://thorbis.com"
 								target="_blank"
@@ -274,7 +293,7 @@ export default function ResumePage() {
 						    Between them runs the flight path (DESIGN.md §5.1): a dashed rail
 						    through a node per role, the current role filled. Phones carry the
 						    rail at the left edge; paper drops it. */}
-					<div className="flex flex-col gap-8 print:gap-4">
+					<div className="flex flex-col gap-8 print:gap-3">
 						{workExperience.map((job) => (
 							<article
 								key={`${job.company}-${job.role}`}

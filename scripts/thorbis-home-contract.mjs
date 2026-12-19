@@ -58,7 +58,11 @@ export function assertThorbisHome(geometry) {
 	assert.equal(geometry.overflow, false, "home has no horizontal overflow");
 	assert.equal(geometry.h1Count, 1, "one home heading");
 	assert.equal(geometry.headerCount, 1, "one site header");
-	assert.equal(geometry.headingSize, "32px", "Thorbis heading role");
+	const heading = Number.parseFloat(geometry.headingSize);
+	assert.ok(
+		heading >= 34 && heading <= 59,
+		`claim uses the channel heading clamp, got ${geometry.headingSize}`
+	);
 	assert.equal(geometry.ledeSize, "16px", "Thorbis opening prose role");
 	assert.equal(geometry.specimenTitleSize, "14px", "Thorbis specimen title role");
 	assert.equal(geometry.captionSize, "12px", "Thorbis specimen caption role");
@@ -71,7 +75,8 @@ export function assertThorbisHome(geometry) {
 		"offer either inline navigation or the menu"
 	);
 	if (navigation.primaryVisible) {
-		assert.equal(navigation.linkSize, "13px", "Thorbis visible navigation role");
+		const link = Number.parseFloat(navigation.linkSize);
+		assert.ok(link >= 14 && link <= 16, `channel navigation size, got ${navigation.linkSize}`);
 	}
 	assert.equal(geometry.navMotion.duration, geometry.navMotion.sourceDuration);
 	assert.equal(geometry.navMotion.ease, geometry.navMotion.sourceEase);

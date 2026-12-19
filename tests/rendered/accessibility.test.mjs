@@ -239,7 +239,7 @@ async function checkSearchCycle(page, theme) {
 }
 
 async function checkNavigation(browser, origin, theme, width) {
-	const { page, errors } = await openPage(browser, origin, "/", { width, theme });
+	const { page, errors } = await openPage(browser, origin, "/work", { width, theme });
 	try {
 		await page.waitForFunction(
 			(selector) => document.querySelector(selector)?.getAttribute("aria-expanded") === "false",

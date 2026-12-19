@@ -17,7 +17,11 @@ export function IndexList({
 	className?: string;
 	as?: "ul" | "ol" | "div";
 }) {
-	return <Tag className={cn("flex flex-col gap-1", className)}>{children}</Tag>;
+	return (
+		<Tag data-index-list className={cn("flex flex-col gap-1", className)}>
+			{children}
+		</Tag>
+	);
 }
 
 /** One row. The caller supplies the interactive element as `children`. */

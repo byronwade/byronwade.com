@@ -6,6 +6,7 @@ import { cn } from "../lib/utils.ts";
 
 const ROOT = new URL("../", import.meta.url);
 const BOXED_EXTERNAL_ICON = /\bExternalLink\b/;
+const CHANNEL_INTER_PRELOAD = /preload\("\/channel\/inter\.woff2"/;
 
 async function sourceFiles(directories) {
 	const listed = await Promise.all(
@@ -286,11 +287,16 @@ for (const { family, fullName, coreName, preloaded, minimumSaving } of [
 		}
 
 		const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
-		assert.equal(
-			layout.includes(`preload("/fonts/${coreName}"`),
-			preloaded,
-			"only Inter is preloaded"
-		);
+		if (family === "Inter") {
+			assert.match(layout, CHANNEL_INTER_PRELOAD);
+			assert.equal(
+				layout.includes(`preload("/fonts/${coreName}"`),
+				false,
+				"Channel Inter replaced the Latin-core preload"
+			);
+		} else {
+			assert.equal(layout.includes(`preload("/fonts/${coreName}"`), false);
+		}
 		assert.ok(!layout.includes(fullName), "the full face is never preloaded");
 		const [fullFile, coreFile] = await Promise.all(
 			[fullName, coreName].map((file) => stat(new URL(`../public/fonts/${file}`, import.meta.url)))

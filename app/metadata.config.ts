@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 		default: "Byron Wade, Software for Service Businesses",
 	},
 	description: defaultDescription,
-	applicationName: "Byron Wade Portfolio",
+	applicationName: "Leaks & Logic with Byron Wade",
 	authors: [{ name: "Byron Wade", url: siteUrl }],
 	generator: "Next.js",
 	keywords: defaultKeywords,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 		address: false,
 		telephone: false,
 	},
-	category: "technology",
+	category: "education",
 	// Index/follow are crawler defaults. Inheriting them here would contradict
 	// Next's automatic noindex on 404s; only preview limits belong at the root.
 	robots: {

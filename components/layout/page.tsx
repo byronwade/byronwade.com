@@ -39,7 +39,7 @@ export function PageHeader({
 	className?: string;
 }) {
 	return (
-		<header className={cn("flex w-full flex-col gap-3", className)}>
+		<header data-page-intro className={cn("flex w-full flex-col gap-3", className)}>
 			<div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
 				{/* A one-word title (a blog topic like "Engineering") can be wider than a
 				    small phone at 200% text; let it shrink and break rather than scroll. */}

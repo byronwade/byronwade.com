@@ -1,6 +1,5 @@
 ---
 title: "ODB2"
-featured: true
 status: "Active"
 tagline: "write-up in progress"
 order: 7

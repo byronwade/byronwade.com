@@ -5,6 +5,7 @@ import {
 	generateWebSiteStructuredData,
 } from "@/lib/seo";
 import "./globals.css";
+import "./channel.css";
 import {
 	ErrorBoundary,
 	PrintInLightTheme,
@@ -24,7 +25,7 @@ const websiteJsonLd = generateWebSiteStructuredData();
 export default function RootLayout({ children }: { children: React.ReactNode }) {
 	// Not a `<link rel="preload">` element: React would emit it as a hint and render it too.
 	// Prerendered pages get one tag; pages rendered per request get a `Link` header.
-	preload("/fonts/inter-latin-core.woff2", {
+	preload("/channel/inter.woff2", {
 		as: "font",
 		type: "font/woff2",
 		crossOrigin: "anonymous",

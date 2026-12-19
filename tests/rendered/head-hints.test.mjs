@@ -9,7 +9,7 @@ import { withPortfolioFixture } from "../fixtures/portfolio-browser.mjs";
 // layout's JSX preload put two tags for the same font on every prerendered page.
 // The layout calls `preload()` from `react-dom` instead. See docs/PERFORMANCE.md.
 const APP = new URL("../../.next/server/app/", import.meta.url);
-const CORE_FONT = "/fonts/inter-latin-core.woff2";
+const CORE_FONT = "/channel/inter.woff2";
 const HINT = /<link(?=[^>]*\brel="(preload|modulepreload|preconnect|dns-prefetch)")[^>]*>/g;
 const HREF = /\bhref="([^"]+)"/;
 const CROSS_ORIGIN = /^(?:https?:)?\/\//;

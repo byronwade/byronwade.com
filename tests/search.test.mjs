@@ -281,6 +281,10 @@ test("the header finds tags and legal pages, and the search page also finds arti
 	assert.equal(entryMatchesQuery(memoriaHeader, "claude_desktop_config.json"), false);
 	assert.equal(entryMatchesQuery(memoriaPage, "claude_desktop_config.json"), true);
 	assert.equal(
+		header.some((entry) => entry.href === "/work"),
+		true
+	);
+	assert.equal(
 		header.some((entry) => entry.href === "/privacy"),
 		true
 	);

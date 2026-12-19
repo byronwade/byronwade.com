@@ -7,9 +7,15 @@ import type { SearchEntry } from "@/lib/search-types";
 const PAGES: SearchEntry[] = [
 	{
 		kind: "Page",
+		label: "My story",
+		href: "/work",
+		keywords: "Byron Wade Thorbis plumbing background",
+	},
+	{
+		kind: "Page",
 		label: "Home",
 		href: "/",
-		keywords: "start landing leaks logic youtube plumbing pex",
+		keywords: "start landing leaks logic youtube plumbing pex book",
 	},
 	{ kind: "Page", label: "Projects", href: "/projects", keywords: "work case studies products" },
 	{

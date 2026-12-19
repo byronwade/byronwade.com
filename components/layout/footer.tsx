@@ -2,6 +2,7 @@
 import { Link } from "@/components/ui/link";
 import { ObfuscatedEmail } from "@/components/ui/obfuscated-contact";
 import { publicProfiles } from "@/lib/site";
+import { DeepField } from "./deep-field";
 import { navItems } from "./nav-config";
 
 const signOffLinkClass =
@@ -9,17 +10,17 @@ const signOffLinkClass =
 
 export default function Footer() {
 	return (
-		<footer className="w-full px-4 sm:px-5 print:hidden">
-			{/* The sign-off keeps the header's 42rem measure (Thorbis site-footer). */}
+		<footer className="channel-footer print:hidden">
+			{/* The sign-off shares the channel header width. */}
 			<div
-				className="mx-auto grid max-w-2xl gap-8 border-border border-t pt-10 sm:grid-cols-[1.5fr_1fr]"
+				className="mx-auto grid max-w-[71.25rem] gap-8 border-border border-t pt-10 sm:grid-cols-[1.5fr_1fr]"
 				data-site-footer
 			>
 				<div className="flex max-w-sm flex-col items-start gap-3">
 					<p className="font-medium text-heading-16">Byron Wade</p>
 					<p className="text-body text-copy-14">
-						Plumber first. Product engineer today. Building software for the service businesses I
-						know firsthand.
+						Master plumber, creator of Leaks &amp; Logic and author of the upcoming Plumbing Code
+						Playbook. I also build software for the service businesses I know firsthand.
 					</p>
 					{/* 44px targets stacked flush: the boxes already space them. */}
 					<div className="flex flex-col items-start">
@@ -32,20 +33,30 @@ export default function Footer() {
 						>
 							Built with Thorbis Design<span className="sr-only"> (opens in a new tab)</span>
 						</a>
-						{/* Credit for the dark theme's sky photograph (DESIGN.md §5.1); the light
-						    theme does not show the photo, so it does not show the credit. */}
-						<a
-							className="link-underline hidden min-h-11 items-center text-copy-13 dark:inline-flex"
-							href="https://hubblesite.org/contents/news-releases/2012/news-2012-37"
-							rel="noopener noreferrer"
-							target="_blank"
-						>
-							Sky: Hubble eXtreme Deep Field, NASA and ESA
-							<span className="sr-only"> (opens in a new tab)</span>
-						</a>
+						<details className="site-credits text-copy-13">
+							<summary className="cursor-pointer">Artwork credits</summary>
+							<div className="site-credits-sky relative isolate mt-2 overflow-hidden rounded-lg p-4">
+								<DeepField />
+								<a
+									className="link-underline"
+									href="https://hubblesite.org/contents/news-releases/2012/news-2012-37"
+									rel="noopener noreferrer"
+									target="_blank"
+								>
+									Sky: Hubble eXtreme Deep Field, NASA and ESA
+									<span className="sr-only"> (opens in a new tab)</span>
+								</a>
+							</div>
+						</details>
 					</div>
 				</div>
 				<nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-4">
+					<a href="/#videos">Videos</a>
+					<a href="/#book">The book</a>
+					<a href="/work">My story</a>
+					<Link href="/search" prefetch={false}>
+						Search
+					</Link>
 					{navItems.map((item) => (
 						<Link
 							className="flex min-h-11 items-center text-copy-14 text-muted-foreground transition-colors hover:text-foreground"
@@ -63,7 +74,7 @@ export default function Footer() {
 					</Link>
 				</nav>
 			</div>
-			<div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-x-6 gap-y-3 text-copy-12 text-muted-foreground">
+			<div className="mx-auto mt-8 flex max-w-[71.25rem] flex-wrap items-center justify-between gap-x-6 gap-y-3 text-copy-12 text-muted-foreground">
 				<p>© {new Date().getFullYear()} Byron Wade</p>
 				{/* Every label gets the same inline padding and nothing else spaces them,
 				    so the gaps read equal; 44px is only a floor ("X" alone needs it).
@@ -89,14 +100,6 @@ export default function Footer() {
 						Terms
 					</Link>
 				</div>
-			</div>
-			{/* The site sets on a planet's horizon: the top arc of a circle far wider
-			    than the page, its sunlit rim in the space tokens (DESIGN.md §5.1). */}
-			<div
-				aria-hidden="true"
-				className="relative -mx-4 mt-10 h-16 overflow-hidden sm:-mx-5 sm:h-24"
-			>
-				<div className="absolute top-0 left-1/2 aspect-square w-[max(160%,72rem)] -translate-x-1/2 rounded-full border-(--space-rim) border-t bg-(--space-planet)" />
 			</div>
 		</footer>
 	);

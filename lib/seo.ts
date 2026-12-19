@@ -347,9 +347,9 @@ export function generatePersonStructuredData(): Record<string, unknown> {
 }
 
 /**
- * Featured Leaks & Logic episode. Lives on the homepage so other routes do not
- * claim a video they do not show. `uploadDate` is the Atom `published` value
- * from the How Plumbing Works playlist feed.
+ * Featured Leaks & Logic episode. Lives on `/work` and in `public/channel`
+ * JSON-LD so other routes do not claim a video they do not show. `uploadDate`
+ * is the Atom `published` value from the How Plumbing Works playlist feed.
  */
 export function generateVideoObjectStructuredData(): Record<string, unknown> {
 	const { featuredVideo, name, channelUrl, channelId, playlist } = leaksAndLogic;

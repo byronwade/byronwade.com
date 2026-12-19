@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { leaksAndLogic, youtubeChannelUrl } from "../lib/site.ts";
+
+const ROOT = new URL("../", import.meta.url);
+const CHANNEL = new URL("public/channel/", ROOT);
+const HTTP_URL = /https?:\/\/[^\s"'`<>\\]+/g;
+const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+const JSON_LD = /<script type="application\/ld\+json">\s*(\{[\s\S]*?\})\s*<\/script>/;
+const TITLE = /<h1[^>]*>\s*Leaks/;
+const SITE_CSS = /href="\/channel\/site\.css"/;
+const SITE_JS = /src="\/channel\/site\.js"/;
+const INTER_FONT = /href="\/channel\/inter\.woff2"/;
+const HERO_ART = /src="\/channel\/leaks-and-logic\.webp"/;
+const STORY_LINK = /href="\/work"/;
+const CANONICAL = /rel="canonical" href="https:\/\/www\.byronwade\.com\/"/;
+const CLOUDFLARE_ONLY = [
+	"open-next.config.ts",
+	"wrangler.jsonc",
+	"scripts/cloudflare.mjs",
+	"scripts/worker-entry.mjs",
+	"docs/CLOUDFLARE.md",
+];
+const CHANNEL_ASSETS = ["index.html", "site.css", "site.js", "inter.woff2", "leaks-and-logic.webp"];
+
+function isFacebookHost(hostname) {
+	return hostname === "facebook.com" || hostname.endsWith(".facebook.com");
+}
+
+function sourceHasFacebookHost(source) {
+	return [...source.matchAll(HTTP_URL)].some((match) => {
+		try {
+			return isFacebookHost(new URL(match[0]).hostname);
+		} catch {
+			return false;
+		}
+	});
+}
+
+function jsonLdGraph(html) {
+	const block = html.match(JSON_LD)?.[1];
+	assert.ok(block, "channel HTML must include JSON-LD");
+	const document = JSON.parse(block);
+	assert.equal(document["@context"], "https://schema.org");
+	assert.ok(Array.isArray(document["@graph"]));
+	return document["@graph"];
+}
+
+test("the channel homepage files are present for the Vercel rewrite", () => {
+	for (const name of CHANNEL_ASSETS) {
+		assert.equal(existsSync(new URL(name, CHANNEL)), true, name);
+	}
+});
+
+test("GET / is rewritten to the static channel document, not a Worker", async () => {
+	const require = createRequire(import.meta.url);
+	const config = require("../next.config.js");
+	const rewrites = await config.rewrites();
+	assert.deepEqual(rewrites.beforeFiles, [{ destination: "/channel/index.html", source: "/" }]);
+	const redirects = await config.redirects();
+	assert.ok(redirects.some((rule) => rule.source === "/book" && rule.destination === "/#book"));
+	assert.ok(redirects.some((rule) => rule.source === "/videos" && rule.destination === "/#videos"));
+	const packageJson = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
+	assert.equal(packageJson.dependencies["@opennextjs/cloudflare"], undefined);
+	assert.equal(packageJson.devDependencies?.wrangler, undefined);
+	assert.equal(packageJson.dependencies.wrangler, undefined);
+	for (const path of CLOUDFLARE_ONLY) {
+		assert.equal(existsSync(fileURLToPath(new URL(path, ROOT))), false, path);
+	}
+});
+
+test("channel HTML names Leaks & Logic, the PEX episode, and the playlist", async () => {
+	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
+	assert.match(html, TITLE);
+	assert.match(html, SITE_CSS);
+	assert.match(html, SITE_JS);
+	assert.match(html, INTER_FONT);
+	assert.match(html, HERO_ART);
+	assert.equal(html.includes(youtubeChannelUrl), true);
+	assert.equal(html.includes(leaksAndLogic.featuredVideo.watchUrl), true);
+	assert.equal(html.includes(`data-id="${leaksAndLogic.featuredVideo.id}"`), true);
+	assert.equal(html.includes(leaksAndLogic.playlist.url), true);
+	assert.match(html, STORY_LINK);
+	assert.match(html, CANONICAL);
+	assert.equal(EMAIL.test(html), false, "channel HTML must not ship a raw email");
+	assert.equal(sourceHasFacebookHost(html), false);
+});
+
+test("channel JSON-LD sameAs is GitHub, X, and YouTube, with a PEX VideoObject", async () => {
+	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
+	const graph = jsonLdGraph(html);
+	const person = graph.find((node) => node["@type"] === "Person");
+	const organization = graph.find((node) => node["@type"] === "Organization");
+	const video = graph.find((node) => node["@type"] === "VideoObject");
+	assert.ok(person);
+	assert.ok(organization);
+	assert.ok(video);
+	for (const node of [person, organization]) {
+		assert.deepEqual(node.sameAs, [
+			"https://github.com/byronwade",
+			"https://x.com/byron_c_wade",
+			youtubeChannelUrl,
+		]);
+		assert.equal(
+			node.sameAs.some((href) => isFacebookHost(new URL(href).hostname)),
+			false
+		);
+	}
+	assert.equal(video.alternateName, leaksAndLogic.featuredVideo.label);
+	assert.equal(video.contentUrl, leaksAndLogic.featuredVideo.watchUrl);
+	assert.equal(
+		video.embedUrl,
+		`https://www.youtube-nocookie.com/embed/${leaksAndLogic.featuredVideo.id}`
+	);
+	assert.equal(video.isPartOf?.url, leaksAndLogic.playlist.url);
+	assert.equal(new URL(String(video.embedUrl)).hostname, "www.youtube-nocookie.com");
+});

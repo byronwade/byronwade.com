@@ -1,5 +1,5 @@
 {
-  "/ 390 light": {
+  "/work 390 light": {
     "viewport": 390,
     "styles": [
       "a · block · font Inter 16/26 400 · tracking -0.096px · color oklch(0.21 0.025 268)",
@@ -99,7 +99,7 @@
       "ul · flex · row wrap align normal · gap 6/6 · pad 4 0 0 0 · x 16 w 358"
     ]
   },
-  "/ 390 dark": {
+  "/work 390 dark": {
     "viewport": 390,
     "styles": [
       "a · block · font Inter 16/26 400 · tracking -0.096px · color oklch(0.968 0.008 260)",
@@ -199,7 +199,7 @@
       "ul · flex · row wrap align normal · gap 6/6 · pad 4 0 0 0 · x 16 w 358"
     ]
   },
-  "/ 1280 light": {
+  "/work 1280 light": {
     "viewport": 1265,
     "styles": [
       "a · block · font Inter 16/26 400 · tracking -0.096px · color oklch(0.21 0.025 268)",
@@ -304,7 +304,7 @@
       "ul · flex · row wrap align normal · gap 6/6 · pad 4 0 0 0 · x 433 w 536"
     ]
   },
-  "/ 1280 dark": {
+  "/work 1280 dark": {
     "viewport": 1265,
     "styles": [
       "a · block · font Inter 16/26 400 · tracking -0.096px · color oklch(0.968 0.008 260)",

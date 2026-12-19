@@ -1,6 +1,5 @@
 ---
 title: "Plumbing Code Playbook / The Trust Sale"
-featured: true
 status: "Active"
 tagline: "write-up in progress"
 order: 8

@@ -158,6 +158,7 @@ test("static sitemap pages omit modification dates and stay stable as the clock 
 	const first = await sitemap();
 	for (const path of [
 		"/",
+		"/work",
 		"/projects",
 		"/portfolio",
 		"/blog",
