@@ -9,7 +9,7 @@ adoption:
   agent_protocol: AGENTS.md
   research: docs/DESIGN_RESEARCH_BASIS.md
 profiles_in_use:
-  showcase: /work, /projects, /portfolio, /blog
+  showcase: /work, /projects, /portfolio, /blog, /videos, /books
   evidence: /resume, /projects/[slug]
   guided: /contact and the inline contact sheet
   shared: components/ui, app/globals.css
@@ -316,6 +316,8 @@ states its move, and the move does not transplant to another route:
 | `/projects/[slug]` | The live artifact beside the story, the reader can see the thing while reading about it |
 | `/portfolio` | Raw open-source activity, pulled live, sorted by signal |
 | `/blog` | Chronology with the lede visible, so scanning is reading; topic links (`/blog/topic/[topic]`) narrow it without changing the layout |
+| `/videos` | Filterable catalog of Leaks & Logic episodes, then a per-video page with play, overview, and related work |
+| `/books` | Two forthcoming titles, each with audience, outline, and a contact CTA, no invented commerce |
 | `/resume` | One record, two reading speeds, printable |
 | `/contact` | One task, nothing else on the page competing |
 

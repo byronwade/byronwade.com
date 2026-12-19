@@ -3,16 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Leaks &amp; Logic with Byron Wade | Plumbing Code Playbook</title>
+    <title>Leaks &amp; Logic with Byron Wade | Plumbing Code Playbook and The Trust Sale</title>
     <meta
       name="description"
-      content="Join master plumber Byron Wade on Leaks &amp; Logic for real plumbing investigations, and explore his upcoming illustrated book, Plumbing Code Playbook."
+      content="Join master plumber Byron Wade on Leaks &amp; Logic for real plumbing investigations, and explore two upcoming books: Plumbing Code Playbook and The Trust Sale."
     />
     <link rel="canonical" href="https://www.byronwade.com/" />
+    <link
+      rel="alternate"
+      type="text/plain"
+      title="LLMs.txt"
+      href="https://www.byronwade.com/llms.txt"
+    />
     <meta property="og:title" content="Leaks &amp; Logic with Byron Wade" />
     <meta
       property="og:description"
-      content="Plumbing explained from the field. Watch the videos and explore the upcoming Plumbing Code Playbook."
+      content="Plumbing explained from the field. Watch the videos and explore two upcoming books: Plumbing Code Playbook and The Trust Sale."
     />
     <meta
       property="og:image"
@@ -35,50 +41,138 @@
         "@graph": [
           {
             "@type": "Person",
+            "@id": "https://www.byronwade.com/#person",
             "name": "Byron Wade",
             "url": "https://www.byronwade.com",
+            "jobTitle": "Master plumber, product engineer, and Thorbis founder",
+            "knowsAbout": [
+              "Plumbing",
+              "International Plumbing Code",
+              "PEX Piping",
+              "Drain-Waste-Vent Systems",
+              "Home Service Sales",
+              "Contractor Software"
+            ],
             "sameAs": [
               "https://github.com/byronwade",
               "https://x.com/byron_c_wade",
+              "https://www.linkedin.com/in/byronwade1",
               "https://www.youtube.com/@LeaksAndLogic"
             ]
           },
           {
             "@type": "Organization",
-            "name": "Byron Wade",
-            "url": "https://www.byronwade.com",
-            "logo": "https://www.byronwade.com/logo.avif",
+            "@id": "https://www.byronwade.com/#leaks-and-logic",
+            "name": "Leaks & Logic",
+            "url": "https://www.youtube.com/@LeaksAndLogic",
+            "logo": "https://www.byronwade.com/leaks-and-logic.avif",
+            "founder": { "@id": "https://www.byronwade.com/#person" },
             "sameAs": [
-              "https://github.com/byronwade",
-              "https://x.com/byron_c_wade",
-              "https://www.youtube.com/@LeaksAndLogic"
+              "https://www.youtube.com/@LeaksAndLogic",
+              "https://www.youtube.com/channel/UCF9VyM1_XVkYiZ0eK-QRd5Q"
             ]
           },
           {
-            "@type": "VideoObject",
-            "name": "Why Hot-Water PEX Leaks Keep Coming Back | A Master Plumber's Investigation",
-            "alternateName": "Second Leak (PEX)",
-            "description": "The first leak is a repair. The second leak changes the conversation.",
-            "thumbnailUrl": "https://i.ytimg.com/vi/UlqhvQU4y0o/hqdefault.jpg",
-            "uploadDate": "2026-12-13T20:38:13.000Z",
-            "contentUrl": "https://www.youtube.com/watch?v=UlqhvQU4y0o",
-            "embedUrl": "https://www.youtube-nocookie.com/embed/UlqhvQU4y0o",
-            "url": "https://www.youtube.com/watch?v=UlqhvQU4y0o",
-            "publisher": {
-              "@type": "Person",
-              "name": "Byron Wade",
-              "url": "https://www.byronwade.com",
-              "sameAs": [
-                "https://www.youtube.com/@LeaksAndLogic",
-                "https://www.youtube.com/channel/UCF9VyM1_XVkYiZ0eK-QRd5Q"
-              ]
-            },
-            "isPartOf": {
-              "@type": "CreativeWorkSeries",
-              "name": "How Plumbing Works",
-              "url": "https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
-            },
-            "about": "Leaks & Logic"
+            "@type": "WebSite",
+            "name": "Byron Wade",
+            "url": "https://www.byronwade.com",
+            "publisher": { "@id": "https://www.byronwade.com/#person" }
+          },
+          {
+            "@type": "ItemList",
+            "name": "Featured Leaks & Logic episodes",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "item": {
+                  "@type": "VideoObject",
+                  "name": "Frozen Pipes: Why They Burst Where There's No Ice, and Leak After the Thaw",
+                  "description": "A frozen pipe often splits away from the ice plug, then leaks after the thaw.",
+                  "thumbnailUrl": "https://i.ytimg.com/vi/QiTK1oCUnjQ/hqdefault.jpg",
+                  "uploadDate": "2026-12-16T13:00:00Z",
+                  "duration": "PT15M47S",
+                  "contentUrl": "https://www.youtube.com/watch?v=QiTK1oCUnjQ",
+                  "embedUrl": "https://www.youtube-nocookie.com/embed/QiTK1oCUnjQ",
+                  "url": "https://www.byronwade.com/videos/QiTK1oCUnjQ",
+                  "isPartOf": [
+                    {
+                      "@type": "CreativeWorkSeries",
+                      "name": "How Plumbing Works",
+                      "url": "https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
+                    },
+                    {
+                      "@type": "CreativeWorkSeries",
+                      "name": "Winter Plumbing",
+                      "url": "https://www.youtube.com/playlist?list=PLAFOHOB9fu_o"
+                    }
+                  ]
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "VideoObject",
+                  "name": "Why Hot-Water PEX Leaks Keep Coming Back | A Master Plumber's Investigation",
+                  "alternateName": "Second Leak (PEX)",
+                  "description": "The first leak is a repair. The second leak changes the conversation.",
+                  "thumbnailUrl": "https://i.ytimg.com/vi/UlqhvQU4y0o/hqdefault.jpg",
+                  "uploadDate": "2026-12-13T20:38:00Z",
+                  "duration": "PT28M50S",
+                  "contentUrl": "https://www.youtube.com/watch?v=UlqhvQU4y0o",
+                  "embedUrl": "https://www.youtube-nocookie.com/embed/UlqhvQU4y0o",
+                  "url": "https://www.byronwade.com/videos/UlqhvQU4y0o",
+                  "isPartOf": {
+                    "@type": "CreativeWorkSeries",
+                    "name": "How Plumbing Works",
+                    "url": "https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "item": {
+                  "@type": "VideoObject",
+                  "name": "How a P-Trap Can Fail Even When Your Sink Drains Perfectly",
+                  "description": "A sink can drain quickly and still lose its trap seal.",
+                  "thumbnailUrl": "https://i.ytimg.com/vi/X7WK43rkMis/hqdefault.jpg",
+                  "uploadDate": "2026-12-12T17:38:00Z",
+                  "duration": "PT24M36S",
+                  "contentUrl": "https://www.youtube.com/watch?v=X7WK43rkMis",
+                  "embedUrl": "https://www.youtube-nocookie.com/embed/X7WK43rkMis",
+                  "url": "https://www.byronwade.com/videos/X7WK43rkMis",
+                  "isPartOf": {
+                    "@type": "CreativeWorkSeries",
+                    "name": "How Plumbing Works",
+                    "url": "https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "@type": "Book",
+            "@id": "https://www.byronwade.com/books#plumbing-code-playbook",
+            "name": "Plumbing Code Playbook",
+            "description": "An illustrated plumbing and code field guide. The drawing sits next to the rule, with field examples and practice questions.",
+            "inLanguage": "en",
+            "author": { "@id": "https://www.byronwade.com/#person" },
+            "creativeWorkStatus": "Forthcoming",
+            "url": "https://www.byronwade.com/books#plumbing-code-playbook"
+          },
+          {
+            "@type": "Book",
+            "@id": "https://www.byronwade.com/books#the-trust-sale",
+            "name": "The Trust Sale",
+            "alternativeHeadline": "How High-Pressure Selling Is Breaking the Trades and Why Human Honesty Will Win the AI Era",
+            "description": "A field book on selling home-service work without the pressure script.",
+            "inLanguage": "en",
+            "author": { "@id": "https://www.byronwade.com/#person" },
+            "creativeWorkStatus": "Forthcoming",
+            "bookFormat": ["Paperback", "EPUB", "Audio"],
+            "url": "https://www.byronwade.com/books#the-trust-sale"
           }
         ]
       }
@@ -102,7 +196,7 @@
         Wade</a
       >
       <nav aria-label="Main">
-        <a href="#videos">Videos</a><a href="#book">The book</a
+        <a href="#videos">Videos</a><a href="#book">Books</a
         ><a href="#more">More</a
         ><a class="contact" href="/contact"
           >Contact <span aria-hidden="true">↗</span></a
@@ -124,7 +218,7 @@
                 <path d="M11 5l8 5-8 5Z" fill="#ff993f" /></svg
               >Watch on YouTube</a
             ><a class="plain" href="#book"
-              >Explore the book <span aria-hidden="true">↓</span></a
+              >Explore the books <span aria-hidden="true">↓</span></a
             >
           </div>
         </div>
@@ -143,14 +237,33 @@
         <div class="line">
           <h2>On the channel</h2>
           <nav class="plain" aria-label="Channel">
-            <a href="https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
+            <a href="/videos">Browse all 21 videos</a
+            ><a href="https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
               >How Plumbing Works <span aria-hidden="true">↗</span></a
+            ><a href="https://www.youtube.com/playlist?list=PLAFOHOB9fu_o"
+              >Winter Plumbing <span aria-hidden="true">↗</span></a
             ><a href="https://www.youtube.com/@LeaksAndLogic/videos"
-              >All videos <span aria-hidden="true">↗</span></a
+              >YouTube <span aria-hidden="true">↗</span></a
             >
           </nav>
         </div>
         <div class="grid">
+          <a
+            class="video"
+            data-id="QiTK1oCUnjQ"
+            href="https://www.youtube.com/watch?v=QiTK1oCUnjQ"
+            ><div class="still">
+              <img
+                alt=""
+                width="480"
+                height="360"
+                src="https://i.ytimg.com/vi/QiTK1oCUnjQ/hqdefault.jpg"
+              /><span aria-hidden="true"></span>
+            </div>
+            <h3>
+              Frozen pipes: why they burst where there’s no ice
+            </h3></a
+          >
           <a
             class="video"
             data-id="UlqhvQU4y0o"
@@ -182,71 +295,159 @@
             </h3></a
           >
         </div>
+        <div class="shorts-line">
+          <h3>Recent Shorts</h3>
+          <a class="plain" href="https://www.youtube.com/playlist?list=PLaEGJt1i4UiY"
+            >Plumbing Shorts <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="shorts">
+          <a
+            class="video"
+            data-id="2tti5OUZqI4"
+            href="https://www.youtube.com/watch?v=2tti5OUZqI4"
+            ><div class="still">
+              <img
+                alt=""
+                width="480"
+                height="360"
+                src="https://i.ytimg.com/vi/2tti5OUZqI4/hqdefault.jpg"
+              /><span aria-hidden="true"></span>
+            </div>
+            <h3>Why a recirculation loop changes how hot-water pipe ages</h3></a
+          >
+          <a
+            class="video"
+            data-id="HL_CQUKALz0"
+            href="https://www.youtube.com/watch?v=HL_CQUKALz0"
+            ><div class="still">
+              <img
+                alt=""
+                width="480"
+                height="360"
+                src="https://i.ytimg.com/vi/HL_CQUKALz0/hqdefault.jpg"
+              /><span aria-hidden="true"></span>
+            </div>
+            <h3>Two faucets, one frozen spot: which do you leave dripping?</h3></a
+          >
+          <a
+            class="video"
+            data-id="j_suWgQXNMU"
+            href="https://www.youtube.com/watch?v=j_suWgQXNMU"
+            ><div class="still">
+              <img
+                alt=""
+                width="480"
+                height="360"
+                src="https://i.ytimg.com/vi/j_suWgQXNMU/hqdefault.jpg"
+              /><span aria-hidden="true"></span>
+            </div>
+            <h3>Can a sink drain fine and still let drain air in?</h3></a
+          >
+          <a
+            class="video"
+            data-id="nYF3mO-rh4s"
+            href="https://www.youtube.com/watch?v=nYF3mO-rh4s"
+            ><div class="still">
+              <img
+                alt=""
+                width="480"
+                height="360"
+                src="https://i.ytimg.com/vi/nYF3mO-rh4s/hqdefault.jpg"
+              /><span aria-hidden="true"></span>
+            </div>
+            <h3>The $950 million polybutylene settlement, explained</h3></a
+          >
+        </div>
       </section>
       <section id="book">
-        <div class="wrap book-layout">
-          <div class="object" aria-hidden="true">
-            <div class="cover">
-              <b>Plumbing<br />Code<br />Playbook</b>
-              <svg viewBox="0 0 280 141">
-                <g fill="none" stroke-width="34">
-                  <path
-                    stroke="#111"
-                    d="M-10 22h62q34 0 34 34v25a49 49 0 0 0 98 0V60q0-35 35-35h71"
-                  />
-                  <path
-                    stroke="#f68b25"
-                    stroke-width="25"
-                    d="M-10 22h62q34 0 34 34v25a49 49 0 0 0 98 0V60q0-35 35-35h71"
-                  />
-                </g>
-                <g fill="#fff1d6" stroke="black" stroke-width="4">
-                  <rect x="29" y="2" width="15" height="40" rx="3" />
-                  <rect x="164" y="62" width="40" height="15" rx="3" />
-                  <rect x="229" y="5" width="15" height="40" rx="3" />
-                </g>
-              </svg>
-              <strong>Byron Wade</strong>
+        <div class="wrap books">
+          <div class="book-layout">
+            <div class="object" aria-hidden="true">
+              <div class="cover">
+                <b>Plumbing<br />Code<br />Playbook</b>
+                <svg viewBox="0 0 280 141">
+                  <g fill="none" stroke-width="34">
+                    <path
+                      stroke="#111"
+                      d="M-10 22h62q34 0 34 34v25a49 49 0 0 0 98 0V60q0-35 35-35h71"
+                    />
+                    <path
+                      stroke="#f68b25"
+                      stroke-width="25"
+                      d="M-10 22h62q34 0 34 34v25a49 49 0 0 0 98 0V60q0-35 35-35h71"
+                    />
+                  </g>
+                  <g fill="#fff1d6" stroke="black" stroke-width="4">
+                    <rect x="29" y="2" width="15" height="40" rx="3" />
+                    <rect x="164" y="62" width="40" height="15" rx="3" />
+                    <rect x="229" y="5" width="15" height="40" rx="3" />
+                  </g>
+                </svg>
+                <strong>Byron Wade</strong>
+              </div>
+            </div>
+            <div class="book-copy">
+              <div class="tag">Coming soon</div>
+              <h2>Plumbing Code Playbook</h2>
+              <p>
+                Ever read a code section twice and still wonder what it looks like
+                under a sink? I’m putting the drawing next to the rule, with field
+                examples and practice questions you can work through.
+              </p>
+              <details>
+                <summary>Try a sample question</summary>
+                <div class="lesson">
+                  <h3>What stays in the bend?</h3>
+                  <p>
+                    The sink is empty. The faucet is off. Look at the bend under
+                    the sink. What keeps air from the drain line out of the room?
+                  </p>
+                  <details>
+                    <summary>Reveal the answer</summary>
+                    <p>
+                      Water. Some stays in the bend after the sink drains. That
+                      water forms the trap seal. A sink can drain quickly and
+                      still lose its seal.
+                    </p>
+                    <a
+                      class="plain"
+                      href="https://www.youtube.com/watch?v=X7WK43rkMis"
+                      >Watch the P-trap episode ↗</a
+                    >
+                  </details>
+                </div>
+              </details>
             </div>
           </div>
-          <div class="book-copy">
-            <div class="tag">Coming soon</div>
-            <h2>Plumbing Code Playbook</h2>
-            <p>
-              Ever read a code section twice and still wonder what it looks like
-              under a sink? I’m putting the drawing next to the rule, with field
-              examples and practice questions you can work through.
-            </p>
-            <details>
-              <summary>Try a sample question</summary>
-              <div class="lesson">
-                <h3>What stays in the bend?</h3>
-                <p>
-                  The sink is empty. The faucet is off. Look at the bend under
-                  the sink. What keeps air from the drain line out of the room?
-                </p>
-                <details>
-                  <summary>Reveal the answer</summary>
-                  <p>
-                    Water. Some stays in the bend after the sink drains. That
-                    water forms the trap seal. A sink can drain quickly and
-                    still lose its seal.
-                  </p>
-                  <a
-                    class="plain"
-                    href="https://www.youtube.com/watch?v=X7WK43rkMis"
-                    >Watch the P-trap episode ↗</a
-                  >
-                </details>
+          <div class="book-layout">
+            <div class="object" aria-hidden="true">
+              <div class="cover sale">
+                <b>The<br />Trust<br />Sale</b>
+                <strong>Byron Wade</strong>
               </div>
-            </details>
+            </div>
+            <div class="book-copy">
+              <div class="tag">Coming soon</div>
+              <h2>The Trust Sale</h2>
+              <p>
+                How high-pressure selling is breaking the trades, and why human
+                honesty will win the AI era. For technicians, dispatchers, and
+                owners who still have to look the customer in the eye.
+              </p>
+              <a class="plain" href="/books"
+                >Both books on the site <span aria-hidden="true">↗</span></a
+              >
+            </div>
           </div>
         </div>
       </section>
       <section class="wrap more" id="more">
         <h2>More from Byron</h2>
         <div class="directory">
-          <a href="/blog">Writing <span>↗</span></a
+          <a href="/videos">Videos <span>↗</span></a
+          ><a href="/books">Books <span>↗</span></a
+          ><a href="/blog">Writing <span>↗</span></a
           ><a href="/projects">Projects <span>↗</span></a
           ><a href="/portfolio">Portfolio <span>↗</span></a
           ><a href="/resume">Résumé <span>↗</span></a

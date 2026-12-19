@@ -1,5 +1,6 @@
 import { preload } from "react-dom";
 import {
+	generateLeaksAndLogicOrganizationStructuredData,
 	generateOrganizationStructuredData,
 	generatePersonStructuredData,
 	generateWebSiteStructuredData,
@@ -20,6 +21,7 @@ export { metadata, viewport } from "./metadata.config";
 
 const personJsonLd = generatePersonStructuredData();
 const organizationJsonLd = generateOrganizationStructuredData();
+const leaksAndLogicJsonLd = generateLeaksAndLogicOrganizationStructuredData();
 const websiteJsonLd = generateWebSiteStructuredData();
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -39,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 				</a>
 				<JsonLd data={personJsonLd} />
 				<JsonLd data={organizationJsonLd} />
+				<JsonLd data={leaksAndLogicJsonLd} />
 				<JsonLd data={websiteJsonLd} />
 				<ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
 					<ErrorBoundary>

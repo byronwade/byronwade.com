@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getBlogPosts, getBlogTopics } from "@/lib/blog";
 import { getProjects } from "@/lib/projects";
 import { siteUrl } from "@/lib/site";
+import { getYoutubeVideos, videoPageUrl } from "@/lib/youtube";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	// Only authored content below has a recorded date; deployments are not page edits.
@@ -21,6 +22,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		{
 			url: `${siteUrl}/blog`,
 			changeFrequency: "weekly",
+			priority: 0.85,
+		},
+		{
+			url: `${siteUrl}/videos`,
+			changeFrequency: "weekly",
+			priority: 0.9,
+		},
+		{
+			url: `${siteUrl}/books`,
+			changeFrequency: "monthly",
 			priority: 0.85,
 		},
 		{
@@ -74,6 +85,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		changeFrequency: "monthly",
 		priority: 0.7,
 	}));
+	const videoPages: MetadataRoute.Sitemap = getYoutubeVideos().map((video) => ({
+		url: videoPageUrl(video.id),
+		lastModified: new Date(video.publishedAt),
+		changeFrequency: "monthly",
+		priority: 0.65,
+	}));
 
-	return [...staticPages, ...blogPages, ...topicPages, ...projectPages];
+	return [...staticPages, ...blogPages, ...topicPages, ...projectPages, ...videoPages];
 }

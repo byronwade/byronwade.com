@@ -1,0 +1,134 @@
+import { BookCover } from "@/components/books/book-cover";
+import { JsonLd } from "@/components/common/json-ld";
+import { PageHeader, Section } from "@/components/layout/page";
+import { SiteShell } from "@/components/layout/site-shell";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/components/ui/link";
+import { booksFaq, getBooks } from "@/lib/books";
+import {
+	generateBookStructuredData,
+	generateBreadcrumbStructuredData,
+	generateCollectionPageStructuredData,
+	generateFaqPageStructuredData,
+	generateMetadata as generateSEOMetadata,
+} from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
+
+const title = "Books";
+const description =
+	"Two upcoming books by Byron Wade: Plumbing Code Playbook, an illustrated plumbing and code field guide, and The Trust Sale, on honest selling in the trades. Both are coming soon; there is no price or release date yet.";
+
+export function generateMetadata() {
+	return generateSEOMetadata({
+		title,
+		description,
+		keywords: [
+			"Plumbing Code Playbook",
+			"The Trust Sale",
+			"Byron Wade",
+			"Plumbing code",
+			"Home service sales",
+		],
+		canonical: `${siteUrl}/books`,
+	});
+}
+
+export default function BooksPage() {
+	const upcoming = getBooks();
+	const collection = generateCollectionPageStructuredData({
+		name: title,
+		description,
+		url: `${siteUrl}/books`,
+		items: upcoming.map((book) => generateBookStructuredData(book)),
+	});
+	const faq = generateFaqPageStructuredData(booksFaq);
+	const breadcrumbs = generateBreadcrumbStructuredData([
+		{ name: "Home", url: siteUrl },
+		{ name: "Books", url: `${siteUrl}/books` },
+	]);
+
+	return (
+		<>
+			<JsonLd data={collection} />
+			<JsonLd data={faq} />
+			<JsonLd data={breadcrumbs} />
+			<SiteShell profile="showcase">
+				<PageHeader
+					lede="Two books in progress. Neither has a price, ISBN, store listing, or public date. If you want to hear when that changes, use the contact form."
+					title="Books"
+				/>
+				<div className="flex flex-col gap-14">
+					{upcoming.map((book) => (
+						<article className="flex flex-col gap-6" id={book.slug} key={book.slug}>
+							<div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+								<BookCover subtitle={book.subtitle} title={book.title} />
+								<div className="flex min-w-0 flex-col gap-3">
+									<p className="text-copy-12 text-muted-foreground">{book.status}</p>
+									<h2 className="font-heading font-medium text-foreground text-heading-20 tracking-tight">
+										{book.title}
+									</h2>
+									{book.subtitle ? (
+										<p className="text-body text-copy-14 text-muted-foreground">{book.subtitle}</p>
+									) : null}
+									<p className="text-body text-copy-16 leading-relaxed">{book.lede}</p>
+									<p className="text-body text-copy-14">
+										<span className="font-medium text-foreground">Who it is for. </span>
+										{book.audience}
+									</p>
+									<p className="text-copy-13 text-muted-foreground">{book.statusNote}</p>
+									<Button render={<Link href={book.ctaHref} />}>{book.ctaLabel}</Button>
+								</div>
+							</div>
+							{book.parts.length > 0 ? (
+								<div className="flex flex-col gap-3">
+									<h3 className="font-heading font-medium text-copy-16 text-foreground">Outline</h3>
+									<ul className="flex flex-col gap-3">
+										{book.parts.map((part) => (
+											<li key={part.title}>
+												<p className="font-medium text-copy-14 text-foreground">{part.title}</p>
+												<p className="text-body text-copy-13">{part.summary}</p>
+											</li>
+										))}
+									</ul>
+								</div>
+							) : null}
+							{book.supplements && book.supplements.length > 0 ? (
+								<div className="flex flex-col gap-2">
+									<h3 className="font-heading font-medium text-copy-16 text-foreground">
+										Also in the book
+									</h3>
+									<ul className="flex list-disc flex-col gap-1 pl-5 text-copy-14">
+										{book.supplements.map((item) => (
+											<li key={item}>{item}</li>
+										))}
+									</ul>
+								</div>
+							) : null}
+							{book.formats.length > 0 ? (
+								<p className="text-copy-13 text-muted-foreground">
+									Planned formats: {book.formats.join(", ")}.
+								</p>
+							) : (
+								<p className="text-copy-13 text-muted-foreground">
+									Formats will be announced with the release.
+								</p>
+							)}
+						</article>
+					))}
+				</div>
+				<Section title="Questions">
+					<div className="flex flex-col gap-4">
+						{booksFaq.map((item) => (
+							<details className="border-border border-b pb-4" key={item.question}>
+								<summary className="cursor-pointer font-medium text-copy-16 text-foreground">
+									{item.question}
+								</summary>
+								<p className="mt-2 text-body text-copy-14 leading-relaxed">{item.answer}</p>
+							</details>
+						))}
+					</div>
+				</Section>
+			</SiteShell>
+		</>
+	);
+}

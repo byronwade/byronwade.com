@@ -91,7 +91,9 @@ and `next start` match the Cloudflare Worker that used to intercept GET `/`.
 Assets live under `/channel/` (`site.css`, `site.js`, `inter.woff2`,
 `leaks-and-logic.webp`). The document carries Person/Organization `sameAs`
 (YouTube, not Facebook) and a VideoObject for *Second Leak (PEX)* in the
-*How Plumbing Works* playlist. `/book` and `/videos` redirect to those sections.
+*How Plumbing Works* playlist, three long-form episodes, four recent Shorts, and
+both forthcoming books. `/videos` and `/books` are App Router catalog pages;
+`/book` permanently redirects to `/books`.
 
 `/work` is the editorial story page (`app/work/page.tsx`, which re-exports
 `app/page.tsx`) composed of:

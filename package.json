@@ -23,6 +23,7 @@
     "perf:budget": "npm run build && node scripts/perf-budget.mjs",
     "perf:lighthouse": "lighthouse http://localhost:3000 --output=html --output-path=./lighthouse-report.html",
     "start": "next start",
+    "sync:youtube": "node scripts/sync-youtube.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:development": "node --test tests/development/*.test.mjs",
     "test:rendered": "node --test tests/rendered/*.test.mjs",

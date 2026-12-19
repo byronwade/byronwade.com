@@ -19,8 +19,9 @@ export default function Footer() {
 				<div className="flex max-w-sm flex-col items-start gap-3">
 					<p className="font-medium text-heading-16">Byron Wade</p>
 					<p className="text-body text-copy-14">
-						Master plumber, creator of Leaks &amp; Logic and author of the upcoming Plumbing Code
-						Playbook. I also build software for the service businesses I know firsthand.
+						Master plumber, creator of Leaks &amp; Logic, and author of the upcoming Plumbing Code
+						Playbook and The Trust Sale. I also build software for the service businesses I know
+						firsthand.
 					</p>
 					{/* 44px targets stacked flush: the boxes already space them. */}
 					<div className="flex flex-col items-start">
@@ -51,8 +52,6 @@ export default function Footer() {
 					</div>
 				</div>
 				<nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-4">
-					<a href="/#videos">Videos</a>
-					<a href="/#book">The book</a>
 					<a href="/work">My story</a>
 					<Link href="/search" prefetch={false}>
 						Search

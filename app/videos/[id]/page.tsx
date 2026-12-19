@@ -1,0 +1,157 @@
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/common/json-ld";
+import { PageHeader, Section } from "@/components/layout/page";
+import { SiteShell } from "@/components/layout/site-shell";
+import { Link } from "@/components/ui/link";
+import { YoutubePlayer } from "@/components/videos/youtube-player";
+import { Play } from "@/lib/icons";
+import { safeFormatDate } from "@/lib/markdown-utils";
+import {
+	generateBreadcrumbStructuredData,
+	generateMetadata as generateSEOMetadata,
+	generateVideoObjectStructuredData,
+} from "@/lib/seo";
+import { leaksAndLogic, siteUrl } from "@/lib/site";
+import {
+	getRelatedVideos,
+	getYoutubePlaylists,
+	getYoutubeVideo,
+	getYoutubeVideos,
+	isYoutubeVideoId,
+	videoFormatLabel,
+	videoPageUrl,
+	youtubeWatchUrl,
+} from "@/lib/youtube";
+
+interface VideoPageProps {
+	params: Promise<{ id: string }>;
+}
+
+export function generateStaticParams() {
+	return getYoutubeVideos().map((video) => ({ id: video.id }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: VideoPageProps) {
+	const { id } = await params;
+	const video = getYoutubeVideo(id);
+	if (!video) {
+		return generateSEOMetadata({
+			title: "Video not found",
+			canonical: `${siteUrl}/videos`,
+			noindex: true,
+		});
+	}
+	return generateSEOMetadata({
+		title: video.title,
+		description: video.overview,
+		keywords: [leaksAndLogic.name, videoFormatLabel(video.format), "YouTube", "Plumbing"],
+		canonical: videoPageUrl(video.id),
+		publishedTime: video.publishedAt,
+	});
+}
+
+export default async function VideoPage({ params }: VideoPageProps) {
+	const { id } = await params;
+	if (!isYoutubeVideoId(id)) {
+		notFound();
+	}
+	const video = getYoutubeVideo(id);
+	if (!video) {
+		notFound();
+	}
+	const playlists = getYoutubePlaylists();
+	const series = playlists.filter((playlist) => video.playlists.includes(playlist.id));
+	const related = getRelatedVideos(video);
+	const published = safeFormatDate(video.publishedAt);
+	const jsonLd = generateVideoObjectStructuredData(video, playlists);
+	const breadcrumbs = generateBreadcrumbStructuredData([
+		{ name: "Home", url: siteUrl },
+		{ name: "Videos", url: `${siteUrl}/videos` },
+		{ name: video.title, url: videoPageUrl(video.id) },
+	]);
+
+	return (
+		<>
+			<JsonLd data={jsonLd} />
+			<JsonLd data={breadcrumbs} />
+			<SiteShell profile="showcase">
+				<PageHeader title={video.title} />
+				<p className="text-copy-13 text-muted-foreground">
+					{videoFormatLabel(video.format)}
+					{published ? (
+						<>
+							{" · "}
+							<time dateTime={video.publishedAt}>{published}</time>
+						</>
+					) : null}
+					{video.durationLabel ? ` · ${video.durationLabel}` : null}
+				</p>
+				<YoutubePlayer
+					playIcon={<Play aria-hidden="true" className="size-5" weight="fill" />}
+					priority
+					title={video.title}
+					videoId={video.id}
+				/>
+				<p className="text-body text-copy-16 leading-relaxed">{video.overview}</p>
+				{series.length > 0 ? (
+					<p className="text-body text-copy-14">
+						In{" "}
+						{series.map((playlist, index) => (
+							<span key={playlist.id}>
+								{index > 0 ? ", " : null}
+								<a
+									className="link-underline"
+									href={playlist.url}
+									rel="noopener noreferrer"
+									target="_blank"
+								>
+									{playlist.title}
+									<span className="sr-only"> (opens in a new tab)</span>
+								</a>
+							</span>
+						))}
+						.
+					</p>
+				) : null}
+				<p className="text-body text-copy-14">
+					<a
+						className="link-underline"
+						href={youtubeWatchUrl(video.id)}
+						rel="noopener noreferrer"
+						target="_blank"
+					>
+						Watch on YouTube
+						<span className="sr-only"> (opens in a new tab)</span>
+					</a>
+					{" · "}
+					<Link className="link-underline" href="/videos">
+						All videos
+					</Link>
+					{" · "}
+					<Link className="link-underline" href="/books">
+						Books
+					</Link>
+				</p>
+				{related.length > 0 ? (
+					<Section description="From the same playlist or format." title="Related videos">
+						<ul className="flex flex-col gap-3">
+							{related.map((item) => (
+								<li key={item.id}>
+									<Link className="link-underline" href={`/videos/${item.id}`}>
+										{item.title}
+									</Link>
+									<p className="text-copy-12 text-muted-foreground">
+										{videoFormatLabel(item.format)}
+										{item.durationLabel ? ` · ${item.durationLabel}` : null}
+									</p>
+								</li>
+							))}
+						</ul>
+					</Section>
+				) : null}
+			</SiteShell>
+		</>
+	);
+}

@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
+import type { UpcomingBook } from "@/lib/books";
 import { getContactForStructuredData } from "@/lib/contact";
 import { leaksAndLogic, publicProfiles, siteUrl, xHandle } from "@/lib/site";
+import {
+	videoFormatLabel,
+	videoPageUrl,
+	type YoutubePlaylist,
+	type YoutubeVideo,
+	youtubeEmbedUrl,
+	youtubeThumbnailUrl,
+	youtubeWatchUrl,
+} from "@/lib/youtube";
 
 const siteName = "Byron Wade";
 const profileLinks = publicProfiles.map((profile) => profile.href);
@@ -104,6 +114,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
 			},
 			types: {
 				"application/rss+xml": `${siteUrl}/feed.xml`,
+				"text/plain": [{ title: "LLMs.txt", url: `${siteUrl}/llms.txt` }],
 			},
 		},
 		openGraph: {
@@ -304,23 +315,29 @@ export function generatePersonStructuredData(): Record<string, unknown> {
 	return {
 		"@context": "https://schema.org",
 		"@type": "Person",
+		"@id": `${siteUrl}/#person`,
 		name: defaultAuthor,
 		url: siteUrl,
 		image: `${siteUrl}/avatar.avif`,
 		sameAs: [...profileLinks],
-		jobTitle: "Product engineer and Thorbis founder",
+		jobTitle: "Master plumber, product engineer, and Thorbis founder",
 		worksFor: {
 			"@type": "Organization",
 			name: "Thorbis",
 		},
 		knowsAbout: [
+			"Plumbing",
+			"International Plumbing Code",
+			"PEX Piping",
+			"Drain-Waste-Vent Systems",
+			"Home Service Sales",
+			"Contractor Software",
 			"Web Development",
 			"JavaScript",
 			"React",
 			"Next.js",
 			"Node.js",
 			"TypeScript",
-			"Plumbing",
 			"Performance Optimization",
 			"SEO",
 			"Accessibility",
@@ -346,36 +363,164 @@ export function generatePersonStructuredData(): Record<string, unknown> {
 	};
 }
 
+export function generateLeaksAndLogicOrganizationStructuredData(): Record<string, unknown> {
+	const { name, channelUrl, channelId } = leaksAndLogic;
+	return {
+		"@context": "https://schema.org",
+		"@type": "Organization",
+		"@id": `${siteUrl}/#leaks-and-logic`,
+		name,
+		url: channelUrl,
+		logo: `${siteUrl}${leaksAndLogic.logoPath}`,
+		founder: { "@id": `${siteUrl}/#person` },
+		sameAs: [channelUrl, new URL(`/channel/${channelId}`, "https://www.youtube.com/").href],
+	};
+}
+
+function personRef(): Record<string, unknown> {
+	return {
+		"@type": "Person",
+		"@id": `${siteUrl}/#person`,
+		name: defaultAuthor,
+		url: siteUrl,
+	};
+}
+
+function playlistSeries(playlist: YoutubePlaylist): Record<string, unknown> {
+	return {
+		"@type": "CreativeWorkSeries",
+		name: playlist.title,
+		url: playlist.url,
+	};
+}
+
 /**
- * Featured Leaks & Logic episode. Lives on `/work` and in `public/channel`
- * JSON-LD so other routes do not claim a video they do not show. `uploadDate`
- * is the Atom `published` value from the How Plumbing Works playlist feed.
+ * Featured Leaks & Logic episode when called with no argument (used on `/work`).
+ * Catalog pages pass a `YoutubeVideo` so JSON-LD stays in lockstep with
+ * `content/youtube/videos.json`.
  */
-export function generateVideoObjectStructuredData(): Record<string, unknown> {
-	const { featuredVideo, name, channelUrl, channelId, playlist } = leaksAndLogic;
+export function generateVideoObjectStructuredData(
+	video?: YoutubeVideo,
+	playlists: YoutubePlaylist[] = []
+): Record<string, unknown> {
+	if (!video) {
+		const { featuredVideo, name, channelUrl, channelId, playlist } = leaksAndLogic;
+		return {
+			"@context": "https://schema.org",
+			"@type": "VideoObject",
+			name: featuredVideo.title,
+			alternateName: featuredVideo.label,
+			description: featuredVideo.description,
+			thumbnailUrl: `${siteUrl}${featuredVideo.thumbnailPath}`,
+			uploadDate: featuredVideo.uploadDate,
+			contentUrl: featuredVideo.watchUrl,
+			embedUrl: new URL(`/embed/${featuredVideo.id}`, "https://www.youtube-nocookie.com/").href,
+			url: featuredVideo.watchUrl,
+			publisher: {
+				"@type": "Person",
+				name: defaultAuthor,
+				url: siteUrl,
+				sameAs: [channelUrl, new URL(`/channel/${channelId}`, "https://www.youtube.com/").href],
+			},
+			isPartOf: {
+				"@type": "CreativeWorkSeries",
+				name: playlist.title,
+				url: playlist.url,
+			},
+			about: name,
+		};
+	}
+	const watch = youtubeWatchUrl(video.id);
+	const embed = youtubeEmbedUrl(video.id);
+	const page = videoPageUrl(video.id);
+	const series = playlists.filter((playlist) => video.playlists.includes(playlist.id));
+	const [firstPlaylist] = series;
 	return {
 		"@context": "https://schema.org",
 		"@type": "VideoObject",
-		name: featuredVideo.title,
-		alternateName: featuredVideo.label,
-		description: featuredVideo.description,
-		thumbnailUrl: `${siteUrl}${featuredVideo.thumbnailPath}`,
-		uploadDate: featuredVideo.uploadDate,
-		contentUrl: featuredVideo.watchUrl,
-		embedUrl: `https://www.youtube-nocookie.com/embed/${featuredVideo.id}`,
-		url: featuredVideo.watchUrl,
-		publisher: {
-			"@type": "Person",
-			name: defaultAuthor,
-			url: siteUrl,
-			sameAs: [channelUrl, `https://www.youtube.com/channel/${channelId}`],
-		},
-		isPartOf: {
-			"@type": "CreativeWorkSeries",
-			name: playlist.title,
-			url: playlist.url,
-		},
-		about: name,
+		name: video.title,
+		description: video.overview,
+		thumbnailUrl: youtubeThumbnailUrl(video.id),
+		uploadDate: video.publishedAt,
+		contentUrl: watch,
+		embedUrl: embed,
+		url: page,
+		...(video.duration ? { duration: video.duration } : {}),
+		publisher: personRef(),
+		...(firstPlaylist
+			? {
+					isPartOf:
+						series.length === 1 ? playlistSeries(firstPlaylist) : series.map(playlistSeries),
+				}
+			: {}),
+		about: leaksAndLogic.name,
+		genre: videoFormatLabel(video.format),
+	};
+}
+
+export function generateBookStructuredData(book: UpcomingBook): Record<string, unknown> {
+	const url = new URL("/books", `${siteUrl}/`);
+	url.hash = book.slug;
+	return {
+		"@context": "https://schema.org",
+		"@type": "Book",
+		"@id": url.href,
+		name: book.title,
+		...(book.subtitle ? { alternativeHeadline: book.subtitle } : {}),
+		description: book.lede,
+		inLanguage: "en",
+		author: personRef(),
+		creativeWorkStatus: "Forthcoming",
+		url: url.href,
+		...(book.formats.length > 0 ? { bookFormat: book.formats } : {}),
+	};
+}
+
+export function generateFaqPageStructuredData(
+	items: readonly { question: string; answer: string }[]
+): Record<string, unknown> {
+	return {
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		mainEntity: items.map((item) => ({
+			"@type": "Question",
+			name: item.question,
+			acceptedAnswer: {
+				"@type": "Answer",
+				text: item.answer,
+			},
+		})),
+	};
+}
+
+export function generateCollectionPageStructuredData(params: {
+	name: string;
+	description: string;
+	url: string;
+	items: Record<string, unknown>[];
+}): Record<string, unknown> {
+	const { name, description, url, items } = params;
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "CollectionPage",
+				"@id": url,
+				name,
+				description,
+				url,
+				isPartOf: { "@id": siteUrl },
+				about: { "@id": `${siteUrl}/#person` },
+			},
+			{
+				"@type": "ItemList",
+				itemListElement: items.map((item, index) => ({
+					"@type": "ListItem",
+					position: index + 1,
+					item,
+				})),
+			},
+		],
 	};
 }
 
