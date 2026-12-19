@@ -428,8 +428,9 @@ h3 {
   letter-spacing: -0.053em;
 }
 
+/* Muted ink on the orange band: 75% keeps 5.4:1 at 12px (55% was 3.25:1, below AA). */
 .book-copy .eyebrow {
-  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
   margin-bottom: 16px;
 }
 
