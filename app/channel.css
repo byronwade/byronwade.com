@@ -1,0 +1,372 @@
+/* Shared with the channel homepage in public/channel. */
+@font-face {
+  font-family: "Channel Inter";
+  src: url("/channel/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@media screen {
+  nav[aria-label="Breadcrumb"] {
+    margin-top: 1.25rem;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  :root {
+    --font-inter: "Channel Inter", "Inter Fallback", system-ui, sans-serif;
+    --thorbis-bg: #fff7e9;
+    --thorbis-fg: #161719;
+    --thorbis-body: #39362f;
+    --thorbis-marker: #655e54;
+    --thorbis-panel: #fffaf3;
+    --thorbis-field: #fffefb;
+    --thorbis-accent: #a54100;
+    --thorbis-accent-foreground: #fffaf3;
+    --thorbis-focus: var(--thorbis-accent);
+    --thorbis-border: color-mix(in srgb, var(--thorbis-fg) 17%, transparent);
+    --thorbis-on-panel: color-mix(
+      in srgb,
+      var(--thorbis-fg) 6%,
+      var(--thorbis-panel)
+    );
+    --thorbis-link-decoration: color-mix(
+      in srgb,
+      var(--thorbis-accent) 65%,
+      transparent
+    );
+    --primary: #ff993f;
+    --primary-foreground: #111419;
+    --header-on-panel: var(--thorbis-on-panel);
+    --space-rim: color-mix(in srgb, var(--thorbis-accent) 55%, transparent);
+    --shadow-commit: none;
+    --shadow-button: none;
+    --radius-lg: 1.2rem;
+  }
+  :root.dark {
+    --thorbis-bg: #111419;
+    --thorbis-fg: #fff3de;
+    --thorbis-panel: #1b1e23;
+    --thorbis-field: #171a1f;
+    --thorbis-body: #e4ded4;
+    --thorbis-marker: #bdb8af;
+    --thorbis-accent: #ff993f;
+    --thorbis-accent-foreground: #111419;
+  }
+  body {
+    letter-spacing: -0.018em;
+  }
+  [data-site-header] {
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    background: var(--background);
+    padding: 0.4rem 0;
+    width: min(100%, 71.25rem);
+  }
+  [data-site-header] > a:first-child > span > span:first-child {
+    font-size: clamp(1.17rem, 2vw, 1.55rem);
+    font-weight: 810;
+    letter-spacing: -0.053em;
+  }
+  [data-site-header] > a:first-child > span > span + span {
+    display: none;
+  }
+  [data-site-header] nav a {
+    font-size: 0.94rem;
+    font-weight: 610;
+    letter-spacing: -0.03em;
+    padding-inline: clamp(0.5rem, 1.05vw, 1.1rem);
+    color: var(--foreground);
+  }
+  [data-site-header] nav a[aria-current],
+  [data-site-header] nav a:hover,
+  .channel-footer nav a:hover {
+    color: var(--brand);
+  }
+  [data-site-header] nav a::before {
+    display: none;
+  }
+  .channel-contact {
+    align-items: center;
+    min-height: 2.75rem;
+    border: 1px solid;
+    border-radius: 3rem;
+    padding: 0 1.05rem;
+    margin-right: 0.75rem;
+    font-weight: 620;
+    font-size: 0.95rem;
+  }
+  .channel-contact:hover {
+    color: var(--background);
+    background: var(--foreground);
+  }
+  [data-slot="button"]:is(.bg-primary, .bg-secondary, .border-\(--ui-rim\)) {
+    border-radius: 999px;
+    font-weight: 660;
+    letter-spacing: -0.02em;
+  }
+  [data-slot="button"].bg-primary {
+    box-shadow: none;
+    padding-inline: 1.35rem;
+    font-size: 0.94rem;
+  }
+  [data-slot="button"].bg-primary:hover {
+    background: #ffb467;
+    color: #111419;
+  }
+  #main-content [data-profile] {
+    padding-block: clamp(2rem, 5vw, 5rem) clamp(4rem, 7vw, 6rem);
+  }
+  #main-content [data-profile="showcase"][data-width="narrow"] {
+    max-width: 55rem;
+  }
+  #main-content h1 {
+    font-size: clamp(2.15rem, 4.4vw, 3.65rem);
+    letter-spacing: -0.055em;
+    font-weight: 805;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+  #main-content :is([data-page-intro], [data-resume-heading]) h1 {
+    font-size: clamp(2.7rem, 6vw, 5.25rem);
+    line-height: 1.02;
+  }
+  [data-page-intro] h1::after,
+  [data-resume-heading] h1::after {
+    content: ".";
+    color: var(--brand);
+  }
+  [data-page-intro] {
+    gap: 1.25rem;
+  }
+  [data-profile="showcase"] [data-page-intro] {
+    padding-bottom: clamp(1.6rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  [data-profile="showcase"] [data-page-intro]::after {
+    content: "";
+    position: absolute;
+    width: 5rem;
+    height: 0.55rem;
+    bottom: 0;
+    right: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--brand) 0 2px,
+      transparent 2px 8px
+    );
+    mask: linear-gradient(to right, transparent, black);
+  }
+  [data-site-header] nav a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  #main-content [data-profile] [data-index-list] :is(h2, h3) {
+    text-wrap: pretty;
+  }
+  @media (max-width: 70rem) {
+    [data-site-header] nav a {
+      padding-inline: 0.65rem;
+    }
+  }
+  [data-page-intro] > p {
+    font-size: clamp(1.08rem, 1.6vw, 1.28rem);
+    line-height: 1.52;
+    letter-spacing: -0.028em;
+    max-width: 33em;
+  }
+  #main-content h2.text-heading-20,
+  #main-content article h2.font-heading {
+    font-size: clamp(1.48rem, 2.4vw, 2.1rem);
+    font-weight: 760;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+  }
+  #main-content article p.text-copy-16 {
+    line-height: 1.72;
+  }
+  #main-content article strong {
+    font-weight: 680;
+  }
+  #main-content .link-action {
+    color: var(--brand);
+    font-weight: 660;
+  }
+  #main-content .link-underline {
+    text-underline-offset: 0.2em;
+  }
+  [data-index-list] {
+    gap: 0;
+  }
+  [data-index-list] > :has(> a) + :has(> a) {
+    border-top: 1px solid var(--border);
+  }
+  [data-index-list] > * > a {
+    padding-block: 1.35rem;
+  }
+  [data-index-list] > * > a :is(h2, h3, h4) {
+    font-size: clamp(1.1rem, 1.6vw, 1.42rem);
+    font-weight: 700;
+    letter-spacing: -0.036em;
+    line-height: 1.22;
+  }
+  [data-index-list] time {
+    color: var(--brand);
+    font-weight: 650;
+  }
+  [data-index-list] a:is(:hover, :focus-visible) :is(h2, h3, h4) {
+    color: var(--brand);
+  }
+  [data-index-list] a:hover {
+    background: transparent;
+  }
+  [data-profile="evidence"] article.relative h3 {
+    font-weight: 700;
+    font-size: 1.13rem;
+    letter-spacing: -0.035em;
+  }
+  [data-resume-heading] img {
+    background: var(--card);
+  }
+  [data-resume-heading] div:has(> img) {
+    outline: 2px solid var(--brand);
+    outline-offset: 4px;
+  }
+  #main-content :is(input:not([type="checkbox"], [type="radio"]), textarea) {
+    border-radius: 1rem;
+  }
+  #main-content :is(input, textarea):focus {
+    outline-color: var(--brand);
+  }
+  .channel-footer {
+    width: min(88%, 71.25rem);
+    margin: auto;
+    padding-bottom: 1.6rem;
+  }
+  .channel-footer [data-site-footer] {
+    padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .channel-footer [data-site-footer] > div > p:first-child {
+    font-weight: 810;
+    letter-spacing: -0.05em;
+    font-size: clamp(1.9rem, 3.5vw, 3rem);
+    line-height: 1.05;
+  }
+  .channel-footer nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1rem;
+    font-weight: 580;
+    color: var(--foreground);
+  }
+  .channel-footer .site-credits {
+    color: var(--muted-foreground);
+  }
+  .channel-footer > div + div {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+  .channel-footer .site-credits summary {
+    padding-block: 0.6rem;
+  }
+  .channel-footer [data-site-footer] > div > p:first-child::after {
+    content: ".";
+    color: var(--brand);
+  }
+  @media (max-width: 60rem) {
+    [data-site-header] {
+      width: 100%;
+    }
+  }
+  @media (max-width: 40rem) {
+    [data-site-header] > a:first-child img {
+      width: 1.95rem;
+      height: 1.95rem;
+    }
+    [data-site-header] > a:first-child {
+      gap: 0.25rem;
+    }
+    [data-site-header] > a:first-child > span > span:first-child {
+      font-size: 1.1rem;
+    }
+    [data-site-header] {
+      gap: 0.25rem;
+    }
+    .channel-footer {
+      width: calc(100% - 2rem);
+    }
+    [data-index-list] > * > a {
+      padding-block: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-site-header] > a img {
+      transition: transform 0.25s ease-out;
+    }
+    [data-site-header] > a:hover img {
+      transform: rotate(-12deg);
+    }
+    [data-index-list] a svg {
+      transition: transform 0.2s ease-out;
+    }
+    [data-index-list] a:hover svg:last-child {
+      transform: translateX(2px);
+    }
+  }
+}
+@media print {
+  :root, :root.dark {
+    --thorbis-bg: white;
+    --thorbis-fg: #17191e;
+    --thorbis-body: #23272b;
+    --thorbis-marker: #484c50;
+    --thorbis-panel: white;
+  }
+  html, body {
+    background: white;
+    color: #17191e;
+  }
+  [data-resume-heading] h1,
+  [data-resume-heading] ~ section :is(h2, h3) {
+    font-family: "Channel Inter", sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  [data-resume-heading] ~ section h2 {
+    color: #963c08;
+    font-size: 15pt;
+    break-after: avoid;
+  }
+  [data-resume-heading] ~ section article:nth-of-type(5) {
+    break-before: page;
+  }
+  [data-resume-heading] ~ section article {
+    break-inside: avoid;
+  }
+}
+
+.channel-dial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    var(--brand) 0 1deg,
+    transparent 1deg 8deg
+  );
+  mask: radial-gradient(closest-side, transparent 90%, black 91%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .channel-dial::before {
+    transition: transform 0.65s ease;
+  }
+  .channel-dial:hover::before {
+    transform: rotate(32deg);
+  }
+}

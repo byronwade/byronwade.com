@@ -1,6 +1,5 @@
 ---
 title: "Realistic Face"
-featured: true
 status: "Active"
 tagline: "write-up in progress"
 order: 5

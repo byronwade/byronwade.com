@@ -1,6 +1,4 @@
-import chromium from "@sparticuz/chromium";
 import { NextResponse } from "next/server";
-import puppeteer, { type Browser } from "puppeteer-core";
 import { RESUME_PDF_FILENAME } from "@/lib/resume-pdf";
 import { siteUrl } from "@/lib/site";
 
@@ -17,28 +15,65 @@ const BROWSER_CACHE_CONTROL = "public, max-age=3600";
 const CDN_CACHE_CONTROL =
 	"public, max-age=86400, stale-while-revalidate=31536000, stale-if-error=31536000";
 
-export async function GET() {
-	let browser: Browser | undefined;
-	try {
-		// Launch chromium that works in serverless environments (Vercel)
-		const executablePath = await chromium.executablePath();
-		browser = await puppeteer.launch({
-			args: chromium.args,
-			headless: true,
-			executablePath,
-			defaultViewport: { width: 1200, height: 1600 },
-		});
+/**
+ * Hosts this site is served from. On Cloudflare the browser prints the origin the
+ * visitor asked, but only one of these, so a caller cannot point it elsewhere.
+ */
+const PRINTABLE_HOSTS = new Set([
+	"www.byronwade.com",
+	"byronwade.com",
+	"byronwade-com.bcw1995.workers.dev",
+]);
 
+/**
+ * Cloudflare builds use the Workers Browser Rendering binding; everywhere else a
+ * serverless Chromium is launched. DEPLOY_TARGET is inlined at build time, so each
+ * build carries only its own branch (the Chromium binary never enters the Worker).
+ */
+async function openBrowser() {
+	if (process.env.DEPLOY_TARGET === "cloudflare") {
+		const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+		const { default: cloudflarePuppeteer } = await import("@cloudflare/puppeteer");
+		const { env } = getCloudflareContext();
+		const browser = await cloudflarePuppeteer.launch(
+			(env as unknown as { BROWSER: import("@cloudflare/puppeteer").BrowserWorker }).BROWSER
+		);
+		return browser;
+	}
+	const { default: chromium } = await import("@sparticuz/chromium");
+	const { default: puppeteer } = await import("puppeteer-core");
+	const browser = await puppeteer.launch({
+		args: chromium.args,
+		headless: true,
+		executablePath: await chromium.executablePath(),
+		defaultViewport: { width: 1200, height: 1600 },
+	});
+	return browser;
+}
+
+/** The origin whose /resume is printed. Never an arbitrary request host. */
+function printOrigin(request?: Request): string {
+	if (process.env.DEPLOY_TARGET === "cloudflare" && request) {
+		const url = new URL(request.url);
+		if (
+			PRINTABLE_HOSTS.has(url.hostname) ||
+			url.hostname.endsWith("-byronwade-com.bcw1995.workers.dev")
+		) {
+			return url.origin;
+		}
+	}
+	return process.env.NODE_ENV === "production"
+		? siteUrl
+		: `http://localhost:${process.env.PORT ?? "3000"}`;
+}
+
+export async function GET(request?: Request) {
+	let browser: Awaited<ReturnType<typeof openBrowser>> | undefined;
+	try {
+		browser = await openBrowser();
 		const page = await browser.newPage();
 
-		// The deployed origin in production; the local server otherwise. Never derived
-		// from the request, so a caller cannot point the browser elsewhere.
-		const origin =
-			process.env.NODE_ENV === "production"
-				? siteUrl
-				: `http://localhost:${process.env.PORT ?? "3000"}`;
-
-		const response = await page.goto(`${origin}/resume`, {
+		const response = await page.goto(`${printOrigin(request)}/resume`, {
 			waitUntil: "networkidle0",
 			timeout: 30_000,
 		});

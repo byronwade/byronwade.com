@@ -1,5 +1,6 @@
 // Thorbis Design port: rules/page + guidelines/specimen @ 46b6654.
 // Showcase adaptation; provenance and sync: docs/THORBIS-DESIGN-PORT.md.
+
 import Link from "next/link";
 import { Orbit } from "@/components/common/orbit";
 import { pageTitleClass } from "@/components/layout/page";
@@ -32,12 +33,10 @@ function Fact({ value, label }: { value: string; label: string }) {
 
 function ThorbisSpecimen() {
 	return (
-		<Sheet caption="The chain Thorbis organizes, plotted as a flight path. An outline of the product’s scope, not live data.">
+		<Sheet caption="How a service call moves through Thorbis.">
 			<div className="flex flex-col gap-1.5 px-1.5 pt-1 pb-3">
 				<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-					<h2 className="font-medium text-copy-14 text-foreground">
-						What I’m building <span className="text-muted-foreground">·</span> Thorbis
-					</h2>
+					<h2 className="font-medium text-copy-14 text-foreground">Thorbis</h2>
 					<a
 						className="link-action text-copy-13"
 						href="https://thorbis.com"
@@ -49,12 +48,9 @@ function ThorbisSpecimen() {
 						<span className="sr-only"> (opens in a new tab)</span>
 					</a>
 				</div>
-				<p className="font-medium text-copy-14 text-foreground">
-					Software for the people who keep things running.
-				</p>
 				<p className="text-pretty text-body text-copy-14">
-					From the first customer call to the last invoice. Product engineering and a shared design
-					system, grounded in the work of a service business.
+					I’m building Thorbis so the dispatcher, the technician and the person sending the bill all
+					work from the same job history.
 				</p>
 			</div>
 			{/* The stages read as one flight path: a dashed trajectory through a node per
@@ -102,9 +98,7 @@ export async function HomeHero() {
 				    whole width (three lines, not four beside a planet column). Its
 				    negative margins keep the eyebrow row as tall as its text. */}
 				<div className="flex w-full items-center justify-between gap-4">
-					<p className="text-copy-13 text-muted-foreground">
-						Byron Wade <span aria-hidden="true">·</span> Product engineer and founder
-					</p>
+					<p className="text-copy-13 text-muted-foreground">Product engineer and founder</p>
 					<Orbit className="-my-3.5 size-12 shrink-0 sm:hidden" />
 				</div>
 				{/* From sm up the planet sits inside the title so the lede stays the
@@ -112,23 +106,22 @@ export async function HomeHero() {
 				<h1
 					className={cn(
 						pageTitleClass,
-						"w-full sm:grid sm:grid-cols-[minmax(0,1fr)_8.5rem] sm:items-center sm:gap-4"
+						"w-full sm:grid sm:grid-cols-[minmax(0,1fr)_7rem] sm:items-center sm:gap-4"
 					)}
 					id="home-title"
 				>
-					<span className="wrap-anywhere min-w-0">
-						I ran the service business. Now I build the software it needed.
+					<span className="wrap-anywhere min-w-0 text-balance">
+						I ran a plumbing company. Now I build software for the trades.
 					</span>
-					<Orbit className="hidden size-32 justify-self-end sm:block" />
+					<Orbit className="hidden size-28 justify-self-end sm:block" />
 				</h1>
 				{/* The story behind the claim is a link inside the lede, not a third
 				    stranded action under the buttons: the opening ends on its CTAs. */}
 				<p className="text-pretty text-body text-copy-16 leading-relaxed">
-					I grew a plumbing company to $2.4M in year two. Then it closed. Dispatch, phones,
-					reputation: I learned the problems firsthand. Today I turn those lessons into products for
-					the trades.{" "}
+					My company brought in $2.4M in year two. Then it closed. Today I build tools for the
+					people answering calls, dispatching crews and collecting payment.{" "}
 					<Link prefetch={false} className="link-underline" href="/blog/scaling-plumbing-business">
-						Read what went wrong, and what I learned
+						Why we closed
 					</Link>
 					.
 				</p>
@@ -136,9 +129,9 @@ export async function HomeHero() {
 			</div>
 			<ThorbisSpecimen />
 			<dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-4">
-				<Fact label="Year-two revenue, before closing" value="$2.4M" />
-				<Fact label="Years shipping software" value="8+" />
-				<Fact label="Projects documented here" value={String(projects.length)} />
+				<Fact label="Year-two revenue" value="$2.4M" />
+				<Fact label="Years in software" value="8+" />
+				<Fact label="Projects" value={String(projects.length)} />
 			</dl>
 		</section>
 	);

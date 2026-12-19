@@ -1,0 +1,59 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Cloudflare Worker that serves byronwade.com, built by OpenNext
+  // (`npm run cf:build`, then `npm run cf:preview` or `npm run cf:deploy`).
+  // Secrets (RESEND_API_KEY, GITHUB_API_TOKEN, FIGMA_ACCESS_TOKEN, FIGMA_TEAM_ID,
+  // DRIBBBLE_ACCESS_TOKEN) live on the Worker, never in this file: `wrangler secret put NAME`.
+  "name": "byronwade-com",
+  "account_id": "7394204a70731bdea88aef080b02ad21",
+  "main": ".open-next/runtime/entry.js",
+  "find_additional_modules": true,
+  "rules": [
+    {
+      "type": "Data",
+      "globs": [
+        "content/blog/*.md",
+        "content/projects/*.md",
+        "assets/og/*.ttf",
+        "assets/space/hubble-xdf-card.jpg",
+        "public/icon-192x192.png"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // next-themes serializes a function into HTML. Keep esbuild helpers out of that script.
+  "keep_names": false,
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Next's incremental cache: unstable_cache data (GitHub, Figma, Dribbble) and ISR pages.
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "byronwade-com-cache"
+    }
+  ],
+  // Lets OpenNext call back into this same Worker (cache revalidation).
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "byronwade-com"
+    }
+  ],
+  // next/image optimization.
+  "images": {
+    "binding": "IMAGES"
+  },
+  // Headless Chrome for /api/resume-pdf.
+  "browser": {
+    "binding": "BROWSER"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

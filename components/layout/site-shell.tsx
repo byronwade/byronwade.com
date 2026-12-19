@@ -54,6 +54,7 @@ export function SiteShell({ children, profile, width = "narrow", className }: Si
 				.filter(Boolean)
 				.join(" ")}
 			data-profile={profile}
+			data-width={width}
 		>
 			{children}
 		</div>

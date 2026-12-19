@@ -79,12 +79,12 @@ export function NavDock({
 						setOpen(false);
 					}
 				}}
-				className="@container/site-header pointer-events-none fixed inset-x-0 top-0 z-(--z-chrome) px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 sm:px-5 print:hidden"
+				className="@container/site-header pointer-events-none fixed inset-x-0 top-0 z-(--z-chrome) bg-background px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 sm:px-5 print:hidden"
 			>
 				<header
 					ref={headerRef}
 					data-site-header
-					className="pointer-events-auto relative mx-auto flex min-h-13 w-full max-w-2xl @max-[16rem]/site-header:flex-wrap items-center justify-between @max-[16rem]/site-header:gap-2 gap-3 rounded-lg border border-border bg-card px-2.5 shadow-(--header-shadow-panel)"
+					className="pointer-events-auto relative mx-auto flex min-h-13 w-full max-w-[71.25rem] @max-[16rem]/site-header:flex-wrap items-center justify-between @max-[16rem]/site-header:gap-2 gap-3 rounded-lg border border-border bg-card px-2.5 shadow-(--header-shadow-panel)"
 				>
 					<Link
 						href="/"
@@ -94,24 +94,27 @@ export function NavDock({
 						<Image
 							src="/icon.png"
 							alt=""
-							width={22}
-							height={22}
+							width={36}
+							height={36}
 							unoptimized
-							className="size-5.5 shrink-0 object-contain"
+							loading="eager"
+							className="size-9 shrink-0 rounded-full object-contain"
 						/>
 						<span className="@max-[16rem]/site-header:sr-only grid min-w-0 gap-[0.05rem] leading-[1.15]">
 							<span className="whitespace-nowrap font-medium text-copy-13 leading-[1.15] tracking-[-0.03em]">
 								Byron Wade
 							</span>
 							<span className="hidden truncate font-medium text-copy-12 text-muted-foreground leading-[1.15] tracking-[-0.015em] sm:inline">
-								Design & engineering
+								Leaks & Logic
 							</span>
 						</span>
 					</Link>
 					<nav
 						aria-label="Primary"
-						className="@min-[40rem]/site-header:flex hidden items-center gap-0.5"
+						className="@min-[65rem]/site-header:flex hidden items-center gap-0.5"
 					>
+						<a href="/#videos">Videos</a>
+						<a href="/#book">The book</a>
 						{navItems.map((item) => (
 							<Link
 								key={item.href}
@@ -130,6 +133,13 @@ export function NavDock({
 						))}
 					</nav>
 					<div className="flex @max-[16rem]/site-header:contents shrink-0 items-center">
+						<Link
+							prefetch={false}
+							href="/contact"
+							className="channel-contact @min-[65rem]/site-header:inline-flex hidden"
+						>
+							Contact ↗
+						</Link>
 						{tools}
 						<HeaderPopover
 							kind="navigation"
@@ -148,7 +158,7 @@ export function NavDock({
 									data-site-menu
 									aria-expanded={open}
 									aria-label={open ? "Close menu" : "Open menu"}
-									className="group inline-flex @min-[40rem]/site-header:hidden size-11 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+									className="group inline-flex @min-[65rem]/site-header:hidden size-11 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
 								>
 									<span
 										aria-hidden="true"
@@ -209,6 +219,15 @@ export function NavDock({
 								>
 									Contact
 								</Link>
+								<a
+									href="/#videos"
+									className="inline-flex min-h-11 items-center px-2.5 text-copy-13"
+								>
+									Videos
+								</a>
+								<a href="/#book" className="inline-flex min-h-11 items-center px-2.5 text-copy-13">
+									The book
+								</a>
 								{publicProfiles.map((profile) => (
 									<a
 										key={profile.href}

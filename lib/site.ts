@@ -22,6 +22,7 @@ const xUrl = "https://x.com/byron_c_wade";
  * Add a profile only after Byron confirms the URL.
  */
 export const publicProfiles = [
+	{ name: "YouTube", href: "https://www.youtube.com/@LeaksAndLogic" },
 	{ name: "GitHub", href: "https://github.com/byronwade" },
 	{ name: "X", href: xUrl },
 ] as const;

@@ -12,9 +12,10 @@ export const metadata: Metadata = generateSEOMetadata({
 	canonical: `${siteUrl}/privacy`,
 });
 
-const LAST_UPDATED = "October 23, 2026";
+const LAST_UPDATED = "December 14, 2026";
 
 export default function PrivacyPage() {
+	const cloudflare = process.env.DEPLOY_TARGET === "cloudflare";
 	return (
 		<SiteShell profile="evidence">
 			<PageHeader lede={`Last updated ${LAST_UPDATED}`} title="Privacy policy" />
@@ -33,12 +34,22 @@ export default function PrivacyPage() {
 						form, we collect your name, email address, the topic you choose, and your message.
 					</li>
 					<li>
-						<strong>Usage data.</strong> Vercel Web Analytics and Vercel Speed Insights record
-						anonymous page views and page-speed measurements: the address of the page you visit
-						(without any words you type into site search), the referring site, your approximate
-						location, and your browser and device type. The site also records a few anonymous
-						events, such as viewing a project or post and downloading the résumé. Vercel Web
-						Analytics does not use third-party cookies.
+						{cloudflare ? (
+							<>
+								{" "}
+								<strong>Request data.</strong> Cloudflare processes requests to deliver the site.
+								Logs may include the requested page, your IP address, browser details and errors.
+							</>
+						) : (
+							<>
+								<strong>Usage data.</strong> Vercel Web Analytics and Vercel Speed Insights record
+								anonymous page views and page-speed measurements: the address of the page you visit
+								(without any words you type into site search), the referring site, your approximate
+								location, and your browser and device type. The site also records a few anonymous
+								events, such as viewing a project or post and downloading the résumé. Vercel Web
+								Analytics does not use third-party cookies.
+							</>
+						)}
 					</li>
 					<li>
 						<strong>Saved preferences.</strong> If you pick a light or dark theme, that choice is
@@ -57,8 +68,11 @@ export default function PrivacyPage() {
 				<p>
 					We do not sell your personal information. We share data only with service providers that
 					help us operate the site, and only as needed to deliver the service, or when required by
-					law. Vercel hosts the site and provides its analytics. Resend delivers contact form
-					messages to us by email.
+					law.{" "}
+					{cloudflare
+						? "Cloudflare hosts the site."
+						: "Vercel hosts the site and provides its analytics."}{" "}
+					Resend delivers contact form messages to us by email.
 				</p>
 
 				<h2>Data retention</h2>

@@ -27,9 +27,13 @@ const imageRemotePatterns = [
 // @sparticuz/chromium reads its compressed browser from bin/ at runtime by a
 // computed path, so file tracing misses it. Without these files the deployed
 // resume PDF route fails before it can launch a browser.
-const routeFileTracingIncludes = Object.fromEntries([
-	["/api/resume-pdf", ["./node_modules/@sparticuz/chromium/bin/**"]],
-]);
+// Cloudflare builds print through the Browser Rendering binding instead, so they
+// leave the Chromium binary (and its packages) out entirely.
+const deployTarget = process.env.DEPLOY_TARGET ?? "";
+const onCloudflare = deployTarget === "cloudflare";
+const routeFileTracingIncludes = onCloudflare
+	? {}
+	: Object.fromEntries([["/api/resume-pdf", ["./node_modules/@sparticuz/chromium/bin/**"]]]);
 
 const retiredPortfolioPages = [
 	"/portfolio/thorbis",
@@ -49,6 +53,8 @@ const parentPaths = [
 const nextConfig = {
 	cacheComponents: false,
 	compress: true,
+	// Inlined so each build keeps only its own deployment branch (app/api/resume-pdf).
+	env: { DEPLOY_TARGET: deployTarget },
 
 	experimental: {
 		// Resolve pure facades to each consumer's actual server/client dependencies.
@@ -80,6 +86,14 @@ const nextConfig = {
 				source,
 			})),
 			...parentPaths.map(([source, destination]) => ({ destination, permanent: false, source })),
+			// www is canonical (lib/site.ts). Vercel used to do this at its edge; doing it
+			// here keeps it true on any host, Cloudflare included.
+			{
+				destination: "https://www.byronwade.com/:path*",
+				has: [{ type: "host", value: "byronwade.com" }],
+				permanent: true,
+				source: "/:path*",
+			},
 		];
 	},
 
@@ -98,7 +112,11 @@ const nextConfig = {
 			...config,
 			resolve: {
 				...config.resolve,
-				alias: { ...config.resolve.alias, "react-scan": false },
+				alias: {
+					...config.resolve.alias,
+					"react-scan": false,
+					...(onCloudflare ? { "@sparticuz/chromium": false, "puppeteer-core": false } : {}),
+				},
 			},
 		};
 		if (isServer) {

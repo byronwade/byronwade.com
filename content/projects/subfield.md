@@ -1,6 +1,5 @@
 ---
 title: "Subfield"
-featured: true
 status: "Active"
 tagline: "write-up in progress"
 order: 2

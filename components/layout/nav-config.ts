@@ -8,11 +8,11 @@ interface NavItem {
 }
 
 export const navItems = [
-	{ label: "Home", href: "/", description: "Who I am and what I do", match: (p) => p === "/" },
+	{ label: "Home", href: "/", description: "Leaks & Logic and the book", match: (p) => p === "/" },
 	{ label: "Projects", href: "/projects", description: "Work and case studies" },
 	{ label: "Portfolio", href: "/portfolio", description: "Code, design and experiments" },
-	{ label: "Blog", href: "/blog", description: "Writing on products and business" },
-	{ label: "Resume", href: "/resume", description: "Experience and background" },
+	{ label: "Writing", href: "/blog", description: "Writing on products and business" },
+	{ label: "Résumé", href: "/resume", description: "Experience and background" },
 ] as const satisfies readonly NavItem[];
 
 export function isActive(item: NavItem, pathname: string): boolean {

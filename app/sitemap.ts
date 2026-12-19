@@ -6,6 +6,7 @@ import { siteUrl } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	// Only authored content below has a recorded date; deployments are not page edits.
 	const staticPages: MetadataRoute.Sitemap = [
+		{ url: `${siteUrl}/work`, changeFrequency: "monthly", priority: 0.6 },
 		{ url: siteUrl, changeFrequency: "daily", priority: 1.0 },
 		{
 			url: `${siteUrl}/projects`,

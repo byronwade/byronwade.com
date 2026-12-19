@@ -68,7 +68,8 @@ function githubHeaders(): Record<string, string> {
  */
 export const getDribbbleShots = unstable_cache(
 	async (): Promise<DribbbleShot[]> => {
-		const token = process.env.DRIBBBLE_TOKEN?.trim();
+		// The Cloudflare Worker stores this secret as DRIBBBLE_ACCESS_TOKEN.
+		const token = (process.env.DRIBBBLE_TOKEN || process.env.DRIBBBLE_ACCESS_TOKEN)?.trim();
 		if (!token) {
 			return [];
 		}
