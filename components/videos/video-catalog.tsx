@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, type RefObject, useId, useRef, useState } from "react";
 import { sectionHeadingClass } from "@/components/layout/type-roles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,6 +94,7 @@ function VideoCard({
 function CatalogSearch({
 	clearIcon,
 	id,
+	inputRef,
 	onChange,
 	onClear,
 	searchIcon,
@@ -101,6 +102,7 @@ function CatalogSearch({
 }: {
 	clearIcon: ReactNode;
 	id: string;
+	inputRef: RefObject<HTMLInputElement | null>;
 	onChange: (next: string) => void;
 	onClear: () => void;
 	searchIcon: ReactNode;
@@ -115,6 +117,7 @@ function CatalogSearch({
 				Search videos
 			</label>
 			<Input
+				ref={inputRef}
 				autoComplete="off"
 				className="video-search"
 				id={id}
@@ -127,7 +130,10 @@ function CatalogSearch({
 				<button
 					aria-label="Clear search"
 					className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center text-muted-foreground"
-					onClick={onClear}
+					onClick={() => {
+						onClear();
+						inputRef.current?.focus();
+					}}
 					type="button"
 				>
 					{clearIcon}
@@ -149,13 +155,13 @@ function FilterRail({
 	return (
 		<div
 			aria-label="Filter videos"
-			className="video-filter-rail -mx-1 flex min-w-0 flex-nowrap gap-2 overflow-x-auto px-1 pb-1 md:min-w-0 md:flex-1"
+			className="video-filter-rail -m-1.5 flex min-w-0 flex-nowrap gap-2 overflow-x-auto p-1.5 md:min-w-0 md:flex-1"
 			role="toolbar"
 		>
 			{tabs.map((tab) => (
 				<button
 					aria-pressed={filter === tab.filter}
-					className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 font-medium text-copy-13 transition-colors duration-(--motion-fast) ease-(--ease-out)"
+					className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 font-medium text-copy-13 outline-none transition-colors duration-(--motion-fast) ease-(--ease-out) focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
 					key={tab.filter}
 					onClick={() => onSelect(tab.filter)}
 					type="button"
@@ -214,6 +220,7 @@ export function VideoCatalog({
 	videos: YoutubeVideo[];
 }) {
 	const searchId = useId();
+	const searchRef = useRef<HTMLInputElement>(null);
 	const [filter, setFilter] = useState<VideoFilter>("all");
 	const [query, setQuery] = useState("");
 	const [page, setPage] = useState(1);
@@ -236,6 +243,7 @@ export function VideoCatalog({
 				<CatalogSearch
 					clearIcon={clearIcon}
 					id={searchId}
+					inputRef={searchRef}
 					onChange={(next) => {
 						setQuery(next);
 						setPage(1);
@@ -267,6 +275,7 @@ export function VideoCatalog({
 							setFilter("all");
 							setQuery("");
 							setPage(1);
+							searchRef.current?.focus();
 						}}
 						type="button"
 					>

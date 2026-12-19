@@ -18,6 +18,10 @@ test("the videos catalog drops duplicate labels and uses a compact search rail",
 	assert.equal(catalog.includes("sr-only"), true);
 	assert.equal(catalog.includes("Search episodes & shorts..."), true);
 	assert.equal(catalog.includes("video-filter-rail"), true);
+	assert.equal(catalog.includes("-m-1.5"), true);
+	assert.equal(catalog.includes("p-1.5"), true);
+	assert.equal(catalog.includes("inputRef.current?.focus()"), true);
+	assert.equal(catalog.includes("searchRef.current?.focus()"), true);
 	assert.equal(catalog.includes("video-card"), true);
 	assert.equal(catalog.includes("videoFormatLabel"), false);
 	assert.equal(detail.includes("kicker="), false);
