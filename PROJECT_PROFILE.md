@@ -9,8 +9,8 @@ Every entry below was verified against the repository, not assumed.
 ## Identity
 
 - **Project name:** byronwade.com
-- **One-sentence purpose:** Byron Wade's personal site, the work, the writing,
-  and a way to get in touch.
+- **One-sentence purpose:** Byron Wade's personal site for day-to-day plumbing,
+  *Leaks & Logic*, two upcoming books, field notes, a résumé, and contact.
 - **Product maturity:** pre-production, single owner. Internal backward
   compatibility is not a default requirement.
 - **Primary platforms:** web
@@ -24,10 +24,11 @@ Every entry below was verified against the repository, not assumed.
 
 | User or role | Core job | Frequency | Environment | Main risk or failure cost |
 | --- | --- | --- | --- | --- |
-| Prospective client or employer | Decide within a couple of minutes whether Byron can solve their problem | Once, maybe twice | Desktop or phone, often mid-scan of several candidates | They leave without seeing evidence of real shipped work |
-| Engineer or designer peer | Read a specific post or look at how something was built | Occasional, often deep-linked from social | Desktop, reading at length | Article body is slow, cramped, or hard to scan |
-| Recruiter | Pull role, stack, and dates quickly, often to PDF | Once | Desktop, skimming, frequently printing | Resume is unreadable in print or hides the summary |
-| Byron | Publish a post or project by adding Markdown | Weekly-ish | Local editor | Publishing requires touching component code |
+| Homeowner or trades viewer | Watch a Leaks & Logic episode, then find the matching field note or ask a question | Once, maybe twice | Phone more often than desktop | They never find Subscribe, the catalog, or contact |
+| Book or education reader | Understand *Plumbing Code Playbook* and *The Trust Sale* without invented prices or dates | Occasional | Desktop or phone | Commerce claims that are not true |
+| Press, sponsor, or speaking contact | Reach Byron for an episode, partnership, or plumbing inquiry | Rare | Desktop, often from YouTube | Wrong topics or leftover software positioning |
+| Recruiter or licensing contact | Pull licenses, field skills, and dates quickly, often to PDF | Once | Desktop, skimming, frequently printing | Resume still reads as a software hire |
+| Byron | Publish a field note or sync the YouTube catalog | Weekly-ish | Local editor or Vercel cron | Publishing requires touching component code |
 
 The site has no repeat operational user. That single fact removes Workbench
 from the profile and makes first-visit clarity the dominant design concern.
@@ -59,17 +60,15 @@ from the profile and makes first-visit clarity the dominant design concern.
 | --- | --- | --- | --- |
 | Workbench | No | - | No authenticated or repeat-use operational surface exists |
 | Guided | Yes | `/contact`, `/search`, the inline contact sheet | Single focused task, interruption- and failure-aware |
-| Evidence | Yes | `/resume`, `/projects/[slug]`, `/blog/[slug]`, `/portfolio/figma/[key]`, `/privacy`, `/terms` | Reader has a specific question; supports an executive and an audit read |
-| Showcase | Yes | `/work`, `/projects`, `/portfolio`, `/blog`, `/videos`, `/books` | The dominant profile for this site |
+| Evidence | Yes | `/resume`, `/blog/[slug]`, `/books/[slug]`, `/privacy`, `/terms` | Reader has a specific question; supports an executive and an audit read |
+| Showcase | Yes | `/blog`, `/videos`, `/books` | The dominant profile for this site |
 | Shared | Yes | 404, route error, `components/ui/`, `app/globals.css` | System pages, plus one token system and one primitive set across all profiles |
 
 Every route declares its profile through `SiteShell`'s required `profile` prop,
 which renders `data-profile` on the page container. `tests/design-system.test.mjs`
 fails when a route entry does not declare one. Header and footer use the
 channel chrome (`max-w-[71.25rem]`); `SiteShell` keeps the 42rem reading
-measure and the step between a page's regions. `width="wide"` is reserved for
-pages with a live artifact (project preview, Figma file), where only the
-artifact spans and the text stays on `measureClass`. `/` is the static channel
+measure and the step between a page's regions. `/` is the static channel
 page, not a `SiteShell` route.
 
 ## Repository ownership
@@ -84,7 +83,7 @@ page, not a `SiteShell` route.
   hex values; `tests/share-card.test.mjs` fails when they drift from these tokens.
 - **Component/primitives owner:** `components/ui/`
 - **Recipes/patterns owner:** feature folders, `components/home/`, `blog/`,
-  `project/`, `portfolio/`, `layout/`, `common/`. Each folder's `index.ts` is its
+  `books/`, `videos/`, `layout/`, `common/`. Each folder's `index.ts` is its
   public interface.
 - **Icon owner and approved family:** `@phosphor-icons/react`, duotone by default
   and source regular weight in the shared Thorbis header, reached only
@@ -103,8 +102,8 @@ page, not a `SiteShell` route.
   adopting this standard; before that the curve was copy-pasted in four files.
 - **Theme owner:** `next-themes`, dark (deep space) default, system aware, toggled from the
   header through `hooks/use-theme-toggle.ts`.
-- **Content/terminology owner:** `content/blog/*.md`, `content/projects/*.md`,
-  `content/youtube/videos.json`, read through `lib/blog.ts`, `lib/projects.ts`,
+- **Content/terminology owner:** `content/blog/*.md`,
+  `content/youtube/videos.json`, read through `lib/blog.ts`,
   `lib/youtube.ts`, and `lib/books.ts`.
 - **Accessibility owner:** `docs/UI_GUIDELINES.md`
 - **Performance budget owner:** `lighthouse-budget.json`
@@ -145,16 +144,13 @@ page, not a `SiteShell` route.
   index built by `lib/search-index.ts`
 - **Filters and saved views:** none, no surface needs them yet
 - **Tables/lists:** none, no tabular data on this site
-- **Cards/panels:** `components/layout/sheet.tsx`, the Thorbis specimen frame for
-  real work (a live artifact, a product outline). There is no card primitive: counts
+- **Cards/panels:** `components/layout/sheet.tsx`. There is no card primitive: counts
   and sections are type and space, never boxes
-- **Dialogs/sheets/popovers/tooltips:** `components/ui/popover.tsx`. There is no dialog primitive; the one modal
-  (fullscreen preview) is a portal in `full-width-project-preview-client.tsx`.
-- **Inspectors:** `components/common/page-toc.tsx` (case studies and posts)
+- **Dialogs/sheets/popovers/tooltips:** `components/ui/popover.tsx`. There is no dialog primitive.
+- **Inspectors:** `components/common/page-toc.tsx` (field notes)
 - **Charts/data visualization:** none installed
 - **Toasts/notifications:** `sonner` via `components/ui/sonner.tsx`
-- **Drag and drop:** `hooks/use-drag-resize.ts`, the preview width handle. Has a
-  keyboard path (arrows, Home), which WCAG 2.2 requires.
+- **Drag and drop:** none
 - **Virtualization:** none. No list is long enough to justify it.
 - **AI surfaces:** none
 - **Empty/loading/error patterns:** `components/common/empty-state.tsx`,
@@ -174,7 +170,7 @@ page, not a `SiteShell` route.
 | State management | React and URL/search params | platform | No query-state consumer exists; unused nuqs provider removed | Use nuqs when a real URL-state surface requires it; no global store |
 | Class/variant composition | `clsx` + `tailwind-merge` (`cn`) + `class-variance-authority` | - | `cn()` in `lib/utils.ts` is canonical | Never hand-concatenate class strings |
 | Theme management | `next-themes` | ^0.4.6 | Dark default, system aware | - |
-| Server/client boundary | `server-only` | 0.0.1 | Next.js compiler marker rejects client imports of portfolio API code | Use the marker on the API module; keep static catalog data separate |
+| Server/client boundary | Server Components by default | platform | Secrets and data loaders stay in server files; `"use client"` only on leaves that need it | Do not add the `server-only` package unless a client import risk needs the compiler marker |
 | Content front matter | `gray-matter` and `js-yaml` 3.15.2 | 3.15.2 | gray-matter already parses Markdown with js-yaml 3. The direct pin exposes that schema so impossible calendar days are rejected before they become Dates | Do not add js-yaml 4 for app code, and do not hand-roll a YAML parser |
 
 ## Design tokens and defaults
@@ -199,8 +195,7 @@ use them correctly.
   code, `--font-signature` for the resume signature only.
 - **Motion curve:** Thorbis `--ease-out`, aliased by the existing motion names.
 - **Motion duration scale:** `--motion-fast` (120ms), `--motion-overlay` (180ms); other duration names alias the overlay budget.
-- **Spring defaults:** none. Nothing on this site is gesture-driven except the
-  preview width handle, which tracks the pointer one-to-one with no easing.
+- **Spring defaults:** none. Nothing on this site is gesture-driven.
 - **Reduced-motion behavior:** a global `prefers-reduced-motion` block in
   `globals.css` reduces every animation and transition to ~0ms. Motion is
   therefore never load-bearing for comprehension.
@@ -214,14 +209,6 @@ use them correctly.
   overrides Vercel's retired Node 20 project default without a dashboard change.
 - **Development:** `npm run dev` (Turbopack); production uses Next webpack to
   keep requests within the existing Lighthouse budget.
-- **Local preview development:** `npm run dev:preview -- --port 3407` uses
-  `scripts/preview-fixture.mjs` as a Node preload in the CLI and its development
-  workers. It replaces the capture credential and intercepts ScreenshotOne with
-  labeled images at the canonical viewport sizes. `--fixture-state=retry` fails
-  once per target URL/size; `error` keeps failing. The preload refuses build/start,
-  is not imported by application code and adds no production switch. Normal
-  development remains keyless unless a real key is configured. See README for
-  cache/reset instructions; native subprocess checks cover routes and isolation.
 - **Development diagnostics:** React Scan highlights renders without its upstream
   toolbar, whose 0.5.7 controls include an unnamed button. With your dev server
   running, set `DEVELOPMENT_ORIGIN` to its URL and run `npm run test:development`:
@@ -230,19 +217,13 @@ use them correctly.
   client checks reject React Scan's runtime symbols. The hidden toolbar's
   inspector and pause controls are deliberately unavailable; previously saved
   React Scan enabled/paused preferences still apply.
-- **Affected tests:** `npm test`, contact-action/cache-refresh regressions with
-  fixture operations, content-date regressions across five timezones, and Thorbis
+- **Affected tests:** `npm test`, contact-action regressions, YouTube catalog
+  invariants, content-date regressions across five timezones, and Thorbis
   class merging/token/favicon contracts
-- **Preview configuration:** `tests/project-preview-server.test.mjs` renders the real
-  server wrapper, client and glyphs with React's static renderer. Missing, empty or
-  whitespace-only keys produce no markup; synthetic keys preserve the preview,
-  project link and caption without starting a capture or exposing the key. This
-  native check covers keyless omission without a second Next build; the rendered
-  suite below covers browser behavior on the placeholder-key build.
 - **Rendered contracts:** `npm run test:rendered` after
-  `SCREENSHOTONE_ACCESS_KEY=rendered-checks npm run build`, native
-  submit semantics on `/contact` and exclusion of portfolio API/cache code from
-  production client chunks, plus visible writing dates matching their machine dates,
+  `npm run build`, native
+  submit semantics on `/contact` and exclusion of client-only analytics from
+  prerendered pages, plus visible writing dates matching their machine dates,
   resume print/PDF contracts, header browser checks, axe on navigation, a
   post and the contact form, and the Showcase visual baseline.
   `tests/rendered/contact.test.mjs` also opens the home form by keyboard and pointer,
@@ -258,7 +239,7 @@ use them correctly.
   deadline. Native filesystem regressions preserve failures for corrupt entries,
   incorrect counts and read errors; a browser regression covers a background tab's
   frame-delayed title and preserves the hidden-title timeout.
-- **Native deadline fixtures:** contact delivery and screenshot resolution share
+- **Native deadline fixtures:** contact delivery shares
   `tests/fixtures/request-deadline.mjs`. It holds the first deadline until the
   local server receives the request, and for body stalls until the client starts
   reading JSON, then propagates a native timeout reason through real sockets.
@@ -277,7 +258,7 @@ use them correctly.
 - **Accessibility:** `node scripts/verify-a11y-perf.mjs --lighthouse` is the
   full-route audit: every visual route template at 390/768/1280 in both themes with
   axe, Lighthouse, keyboard, target, overflow and reduced-motion checks. Fixtures
-  cover Figma and email transport. Header browser regressions in `test:rendered`
+  cover email transport. Header browser regressions in `test:rendered`
   cover keyboard operation, focus, touch targets and layout at 100%/200% text, and
   `tests/rendered/accessibility.test.mjs` runs axe in both themes on navigation,
   a post and the contact form's error and sent states, using Lighthouse's own
@@ -300,12 +281,11 @@ use them correctly.
 - **Dead code:** `npm run knip`, currently at zero
 - **Bundle/performance:** `npm run build:analyze`, `npm run perf:budget`
 - **Visual regression:** `tests/rendered/showcase-visual.test.mjs` (in `test:rendered`)
-  compares resolved styles and layout-decided geometry on `/`, `/projects`,
-  `/portfolio` and `/blog` (390 and 1280, light and dark) with
+  compares resolved styles and layout-decided geometry on Showcase routes
+  (390 and 1280, light and dark) with
   `tests/fixtures/showcase-visual.json`, after the delayed footer contact control
   is visible. Not pixels: images are compared by box and
-  aspect ratio only, `/portfolio` uses fixed repositories instead of live GitHub, and
-  Evidence/Guided routes are not covered.
+  aspect ratio only. Evidence/Guided routes are not covered.
 - **Marketing SEO/Core Web Vitals:** `npm run perf:budget` against
   `lighthouse-budget.json`; field data via `@vercel/speed-insights`
 - **Repository diff check:** `git diff --check`
@@ -346,7 +326,7 @@ the user's instruction each time.
 
 | Area | Current baseline | New violations blocked? | Reduction rule | Tracking location |
 | --- | --- | --- | --- | --- |
-| Automated tests | Native regressions and rendered contracts, including header interaction, responsive geometry, enlarged search text and axe on navigation, a post and the contact form; the full-route accessibility audit is `scripts/verify-a11y-perf.mjs` | Contact, cache-refresh, and date changes require `npm test` locally; rendered checks require a build and local Chrome | Add focused regressions when changing behavior | `tests/`, `tests/rendered/`, `scripts/audit-geometry.mjs` |
+| Automated tests | Native regressions and rendered contracts, including header interaction, responsive geometry, enlarged search text and axe on navigation, a post and the contact form; the full-route accessibility audit is `scripts/verify-a11y-perf.mjs` | Contact, YouTube catalog, and date changes require `npm test` locally; rendered checks require a build and local Chrome | Add focused regressions when changing behavior | `tests/`, `tests/rendered/`, `scripts/audit-geometry.mjs` |
 | Automatic CodeQL setup | GitHub default setup triggers dynamic Actions runs despite the manual-only workflow file | Source cannot disable this repository setting | Owner must move scanning off Actions; agents cannot change GitHub settings | PR #41 / hobby job result |
 | Visual regression | The four Showcase routes, as resolved styles and layout geometry (not pixels) | Yes, on those routes | Regenerate the baseline only for an intended change and review its diff; extend to Evidence routes if they drift | `tests/fixtures/showcase-visual.json` |
 | Reduced transparency / high contrast | Not implemented | No | Implement when a surface depends on translucency for legibility | This table |

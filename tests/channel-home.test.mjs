@@ -10,13 +10,13 @@ const ROOT = new URL("../", import.meta.url);
 const CHANNEL = new URL("public/channel/", ROOT);
 const HTTP_URL = /https?:\/\/[^\s"'`<>\\]+/g;
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
-const JSON_LD = /<script type="application\/ld\+json">\s*(\{[\s\S]*?\})\s*<\/script>/;
+const JSON_LD = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/;
 const TITLE = /<h1[^>]*>\s*Leaks/;
 const SITE_CSS = /href="\/channel\/site\.css"/;
 const SITE_JS = /src="\/channel\/site\.js"/;
 const INTER_FONT = /href="\/channel\/inter\.woff2"/;
 const HERO_ART = /src="\/channel\/leaks-and-logic\.webp"/;
-const STORY_LINK = /href="\/work"/;
+const FIELD_SECTION = /id="field"/;
 const CANONICAL = /rel="canonical" href="https:\/\/www\.byronwade\.com\/"/;
 const CLOUDFLARE_ONLY = [
 	"open-next.config.ts",
@@ -28,6 +28,8 @@ const CLOUDFLARE_ONLY = [
 const CHANNEL_ASSETS = ["index.html", "site.css", "site.js", "inter.woff2", "leaks-and-logic.webp"];
 const UI_EMOJI = /\p{Extended_Pictographic}|[↗↓↑×✅🚧]/u;
 const CHANNEL_CONTACT_RULE = /\.channel-contact \{[\s\S]*?\n {2}\}/;
+const VIDEO_COUNT_LABEL =
+	/Browse all <!-- YOUTUBE_COUNT_START -->\d+<!-- YOUTUBE_COUNT_END --> videos/;
 const DISPLAY_DECLARATION = /\bdisplay\s*:/;
 
 function isFacebookHost(hostname) {
@@ -91,7 +93,9 @@ test("channel HTML names Leaks & Logic, the PEX episode, and the playlist", asyn
 	assert.equal(html.includes(leaksAndLogic.featuredVideo.watchUrl), true);
 	assert.equal(html.includes(`data-id="${leaksAndLogic.featuredVideo.id}"`), true);
 	assert.equal(html.includes(leaksAndLogic.playlist.url), true);
-	assert.match(html, STORY_LINK);
+	assert.match(html, FIELD_SECTION);
+	assert.ok(html.includes("/contact?topic=episode-question"));
+	assert.ok(html.includes("Subscribe on YouTube"));
 	assert.match(html, CANONICAL);
 	assert.equal(EMAIL.test(html), false, "channel HTML must not ship a raw email");
 	assert.equal(sourceHasFacebookHost(html), false);
@@ -109,19 +113,20 @@ test("channel JSON-LD sameAs is GitHub, X, LinkedIn, and YouTube, with featured 
 	assert.ok(person);
 	assert.ok(organization);
 	assert.equal(organization.name, leaksAndLogic.name);
-	assert.equal(videos.length, 3);
+	assert.ok(videos.length >= 1);
 	assert.ok(pex);
 	assert.deepEqual(person.sameAs, [
+		youtubeChannelUrl,
+		"https://www.instagram.com/byronwade",
+		"https://www.linkedin.com/in/byronwade1",
 		"https://github.com/byronwade",
 		"https://x.com/byron_c_wade",
-		"https://www.linkedin.com/in/byronwade1",
-		youtubeChannelUrl,
 	]);
 	assert.equal(
 		person.sameAs.some((href) => isFacebookHost(new URL(href).hostname)),
 		false
 	);
-	assert.equal(pex.alternateName, leaksAndLogic.featuredVideo.label);
+	assert.equal(pex.name, leaksAndLogic.featuredVideo.title);
 	assert.equal(
 		pex.embedUrl,
 		`https://www.youtube-nocookie.com/embed/${leaksAndLogic.featuredVideo.id}`
@@ -130,7 +135,7 @@ test("channel JSON-LD sameAs is GitHub, X, LinkedIn, and YouTube, with featured 
 	assert.equal(new URL(String(pex.embedUrl)).hostname, "www.youtube-nocookie.com");
 	assert.equal(books.length, 2);
 	assert.ok(html.includes("/videos"));
-	assert.ok(html.includes("Browse all 21 videos"));
+	assert.match(html, VIDEO_COUNT_LABEL);
 });
 
 test("mobile channel links wrap as a strip, Contact lives in More, and covers sit above copy", async () => {
@@ -160,16 +165,9 @@ test("channel chrome uses inline SVGs instead of emoji or Unicode arrows", async
 	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
 	const dock = await readFile(new URL("components/layout/nav-dock.tsx", ROOT), "utf8");
 	const header = await readFile(new URL("components/layout/site-header.tsx", ROOT), "utf8");
-	const cms = await readFile(
-		new URL("content/projects/content-management-system.md", ROOT),
-		"utf8"
-	);
-	const reactpress = await readFile(new URL("content/projects/reactpress.md", ROOT), "utf8");
 	for (const [name, source] of [
 		["channel HTML", html],
 		["nav-dock", dock],
-		["cms project", cms],
-		["reactpress project", reactpress],
 	]) {
 		assert.equal(UI_EMOJI.test(source), false, `${name} still has an emoji or UI arrow glyph`);
 	}

@@ -2,16 +2,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
-import { withPortfolioFixture } from "../fixtures/portfolio-browser.mjs";
 
 // A page downloads its own page chunk and the layout, error, loading and not-found
 // chunks of its own segments, never another route's chunk. Next builds each page's client manifest
 // by merging its parent segments' manifests, and the last entry written wins for a
 // module several entries reference. A client module that a root-layout server
 // component renders, and a page entry also imports, therefore resolves to that
-// page's chunk: a server-rendered `next/link` in the header made every project page
-// download the /projects chunk and contact, the résumé and the legal pages the
-// homepage chunk. See docs/PERFORMANCE.md.
+// page's chunk. See docs/PERFORMANCE.md.
 const APP = new URL("../../.next/server/app/", import.meta.url);
 // Initial script tags and the RSC payload's client references both name chunks. A
 // streamed page lists only its bootstrap scripts as tags; the browser fetches the
@@ -20,12 +17,8 @@ const APP_CHUNK = /static\/chunks\/(app\/[^"\\?]+?\.js)/g;
 const ROOT_LAYOUT = /^app\/layout-[\w-]+\.js$/;
 // A page may load its own segments' boundary files, from the root down.
 const BOUNDARY = /^(?:layout|template|loading|error|not-found)-[\w-]+\.js$/;
-// Rendered on request, so the prerender manifest cannot list them. The unknown URL
-// renders the not-found entry; the Figma key has no token, so it shows its fallback.
 const DYNAMIC_ROUTES = [
-	{ path: "/portfolio", entry: "/portfolio" },
-	{ path: "/portfolio/figma/ExampleKey", entry: "/portfolio/figma/[key]" },
-	{ path: "/search?q=thorbis", entry: "/search" },
+	{ path: "/search?q=plumbing", entry: "/search" },
 	{ path: "/this-route-does-not-exist", entry: "/_not-found" },
 ];
 
@@ -72,21 +65,16 @@ test("prerendered pages load no other route's page chunk", () => {
 });
 
 test("request-time pages load no other route's page chunk", { timeout: 120_000 }, async () => {
-	const borrowed = await withPortfolioFixture((fixture) =>
-		withProductionServer(
-			async (origin) => {
-				const pages = await Promise.all(
-					DYNAMIC_ROUTES.map(async ({ path, entry }) => {
-						const response = await fetch(`${origin}${path}`, {
-							signal: AbortSignal.timeout(30_000),
-						});
-						return [path, foreignPageChunks(await response.text(), entry)];
-					})
-				);
-				return Object.fromEntries(pages.filter(([, foreign]) => foreign.length > 0));
-			},
-			{ env: { ...fixture.env, FIGMA_ACCESS_TOKEN: "" } }
-		)
-	);
+	const borrowed = await withProductionServer(async (origin) => {
+		const pages = await Promise.all(
+			DYNAMIC_ROUTES.map(async ({ path, entry }) => {
+				const response = await fetch(`${origin}${path}`, {
+					signal: AbortSignal.timeout(30_000),
+				});
+				return [path, foreignPageChunks(await response.text(), entry)];
+			})
+		);
+		return Object.fromEntries(pages.filter(([, foreign]) => foreign.length > 0));
+	});
 	assert.deepEqual(borrowed, {}, "Pages downloaded another route's page chunk");
 });

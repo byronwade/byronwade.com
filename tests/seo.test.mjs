@@ -20,9 +20,9 @@ test("root and page metadata share the site's current description and keywords",
 	const page = generateMetadata({ title: "Example" });
 	assert.equal(root.description, page.description);
 	assert.deepEqual(root.keywords, page.keywords);
-	assert.ok(page.keywords.includes("Thorbis"));
+	assert.ok(page.keywords.includes("Master Plumber"));
 	assert.ok(page.keywords.includes("Leaks & Logic"));
-	assert.ok(page.keywords.includes("Service Business Software"));
+	assert.ok(page.keywords.includes("Plumbing Code Playbook"));
 	for (const stale of ["California Developer", "JavaScript Expert", "SEO Optimization"]) {
 		assert.equal(page.keywords.includes(stale), false, stale);
 	}
@@ -39,9 +39,9 @@ test("the home description reaches social metadata and the share card", () => {
 test("page keywords add context without repeating the shared keywords", () => {
 	const page = generateMetadata({
 		title: "Case studies",
-		keywords: ["Thorbis", "Case Studies", "Case Studies"],
+		keywords: ["Plumbing", "Case Studies", "Case Studies"],
 	});
-	assert.ok(page.keywords.includes("Thorbis"));
+	assert.ok(page.keywords.includes("Plumbing"));
 	assert.ok(page.keywords.includes("Case Studies"));
 	assert.equal(page.keywords.length, new Set(page.keywords).size);
 });
@@ -73,7 +73,9 @@ test("Person sameAs includes the Leaks & Logic YouTube channel and no Facebook U
 		true
 	);
 	assert.equal(person["@id"], `${siteUrl}/#person`);
-	assert.ok(person.knowsAbout.includes("International Plumbing Code"));
+	assert.ok(person.knowsAbout.includes("Plumbing codes (IPC/UPC)"));
+	assert.equal(person.jobTitle, "Master Plumber, Plumbing Educator & Author");
+	assert.equal(person.worksFor.name, "Grassroots Plumbing");
 	assert.equal(
 		person.sameAs.some((href) => isFacebookHost(new URL(href).hostname)),
 		false
@@ -83,8 +85,8 @@ test("Person sameAs includes the Leaks & Logic YouTube channel and no Facebook U
 test("the featured episode is a VideoObject on the privacy-enhanced embed", () => {
 	const video = generateVideoObjectStructuredData();
 	assert.equal(video["@type"], "VideoObject");
-	assert.equal(video.contentUrl, "https://www.youtube.com/watch?v=UlqhvQU4y0o");
-	assert.equal(video.embedUrl, "https://www.youtube-nocookie.com/embed/UlqhvQU4y0o");
-	assert.equal(video.uploadDate, "2026-12-13T20:38:00Z");
+	assert.equal(video.contentUrl, "https://www.youtube.com/watch?v=LNaVrshPBxU");
+	assert.equal(video.embedUrl, "https://www.youtube-nocookie.com/embed/LNaVrshPBxU");
+	assert.equal(video.uploadDate, "2026-12-19T14:00:33Z");
 	assert.equal(new URL(String(video.embedUrl)).hostname, "www.youtube-nocookie.com");
 });

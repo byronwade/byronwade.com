@@ -35,7 +35,7 @@ const fontPaths = [...source.matchAll(FILE_PATH)]
 function cardText() {
 	const strings = [...source.matchAll(JSX_TEXT)].map((match) => match[1]);
 	strings.push(...MONTHS, "0123456789 ·,…");
-	for (const folder of ["content/blog", "content/projects"]) {
+	for (const folder of ["content/blog"]) {
 		for (const file of readdirSync(folder).filter((name) => name.endsWith(".md"))) {
 			const { data } = matter(readFileSync(join(folder, file), "utf8"));
 			strings.push(String(data.title ?? ""), String(data.excerpt ?? ""));

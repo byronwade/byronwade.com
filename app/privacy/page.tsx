@@ -37,7 +37,7 @@ export default function PrivacyPage() {
 						anonymous page views and page-speed measurements: the address of the page you visit
 						(without any words you type into site search), the referring site, your approximate
 						location, and your browser and device type. The site also records a few anonymous
-						events, such as viewing a project or post and downloading the résumé. Vercel Web
+						events, such as viewing a field note or post and downloading the résumé. Vercel Web
 						Analytics does not use third-party cookies.
 					</li>
 					<li>

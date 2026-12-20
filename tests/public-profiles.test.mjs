@@ -36,17 +36,18 @@ test("public profiles are the verified GitHub, X, LinkedIn, and YouTube accounts
 	assert.deepEqual(
 		publicProfiles.map((profile) => [profile.name, profile.href]),
 		[
+			["YouTube", youtubeChannelUrl],
+			["Instagram", "https://www.instagram.com/byronwade"],
+			["LinkedIn", "https://www.linkedin.com/in/byronwade1"],
 			["GitHub", "https://github.com/byronwade"],
 			["X", "https://x.com/byron_c_wade"],
-			["LinkedIn", "https://www.linkedin.com/in/byronwade1"],
-			["YouTube", youtubeChannelUrl],
 		]
 	);
 });
 
 test("Leaks & Logic is the YouTube channel, with no Facebook URL", () => {
 	assert.equal(leaksAndLogic.channelUrl, "https://www.youtube.com/@LeaksAndLogic");
-	assert.equal(leaksAndLogic.featuredVideo.id, "UlqhvQU4y0o");
+	assert.equal(leaksAndLogic.featuredVideo.id, "LNaVrshPBxU");
 	assert.equal(leaksAndLogic.playlist.id, "PLKemtKJnHNoQ");
 	assert.equal(
 		[...publicProfiles.map((profile) => profile.href), leaksAndLogic.channelUrl].some(
@@ -63,7 +64,6 @@ test("Leaks & Logic source never names a Facebook URL", async () => {
 		"components/home/home-leaks-and-logic.tsx",
 		"components/home/youtube-embed.tsx",
 		"app/page.tsx",
-		"app/work/page.tsx",
 		"public/channel/index.html",
 		"public/channel/site.js",
 		"components/layout/footer.tsx",

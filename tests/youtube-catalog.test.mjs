@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 
@@ -21,47 +22,61 @@ const {
 	videoPageUrl,
 } = await import("../lib/youtube.ts");
 
-test("the catalog holds 21 public videos, 3 long-form, and 3 playlists", () => {
+const VIDEO_ID = /^[\w-]{11}$/;
+const PRUNED = new Set([
+	"QiTK1oCUnjQ",
+	"HL_CQUKALz0",
+	"CNwXNtBrNt4",
+	"KTtQ2xMpWOU",
+	"awtPOi3ilHI",
+	"cfJo4uyYe98",
+]);
+
+test("the catalog holds public long-form and Shorts with unique valid ids", () => {
 	const catalog = getYoutubeCatalog();
 	const videos = getYoutubeVideos();
-	assert.equal(videos.length, 21);
-	assert.equal(getLongFormVideos().length, 3);
-	assert.equal(catalog.playlists.length, 3);
+	const longs = getLongFormVideos();
+	const shorts = videos.filter((video) => video.format === "short");
+	assert.ok(longs.length >= 1, "at least one long-form episode");
+	assert.ok(shorts.length >= 1, "at least one Short");
 	assert.equal(catalog.channel.id, "UCF9VyM1_XVkYiZ0eK-QRd5Q");
-	assert.deepEqual(
-		videos.filter((video) => video.format === "short").map((video) => video.id),
-		[
-			"2tti5OUZqI4",
-			"HL_CQUKALz0",
-			"j_suWgQXNMU",
-			"nYF3mO-rh4s",
-			"cfJo4uyYe98",
-			"SfRJHjvyQAw",
-			"STNXRWtqYks",
-			"KTtQ2xMpWOU",
-			"3dv7vZCyhzQ",
-			"dmDzwSLeHPc",
-			"CNwXNtBrNt4",
-			"Wczqj3_qGQ0",
-			"F2iPtZVYYOY",
-			"awtPOi3ilHI",
-			"MiN6kTN_Qcw",
-			"HMX5fatGUv8",
-			"8TpwmH0DZ10",
-			"_c6KCfH2_Vw",
-		]
-	);
+	assert.ok(catalog.playlists.length >= 1);
+	const ids = videos.map((video) => video.id);
+	assert.equal(new Set(ids).size, ids.length);
+	for (const video of videos) {
+		assert.match(video.id, VIDEO_ID);
+		assert.ok(video.title.trim());
+		assert.ok(video.overview.trim());
+		assert.ok(video.publishedAt);
+		assert.equal(PRUNED.has(video.id), false, video.id);
+	}
+	assert.ok(ids.includes("LNaVrshPBxU"));
+	assert.ok(ids.includes("6vpSebms0B0"));
 });
 
 test("pagination and search stay usable as the catalog grows", () => {
 	const videos = getYoutubeVideos();
 	assert.equal(VIDEO_PAGE_SIZE, 24);
-	assert.equal(paginateVideos(videos, 1).length, videos.length);
+	assert.equal(paginateVideos(videos, 1).length, Math.min(videos.length, VIDEO_PAGE_SIZE));
 	const pex = filterVideos(videos, "all", "hot-water PEX");
 	assert.equal(
 		pex.some((video) => video.id === "UlqhvQU4y0o"),
 		true
 	);
-	assert.equal(filterVideos(videos, "long", "").length, 3);
-	assert.ok(videoPageUrl("QiTK1oCUnjQ").endsWith("/videos/QiTK1oCUnjQ"));
+	assert.equal(filterVideos(videos, "long", "").length, getLongFormVideos().length);
+	assert.ok(videoPageUrl("LNaVrshPBxU").endsWith("/videos/LNaVrshPBxU"));
+});
+
+test("the channel homepage lists the current catalog", async () => {
+	const html = await readFile(new URL("../public/channel/index.html", import.meta.url), "utf8");
+	const videos = getYoutubeVideos();
+	const longs = getLongFormVideos();
+	assert.ok(
+		html.includes(`<!-- YOUTUBE_COUNT_START -->${videos.length}<!-- YOUTUBE_COUNT_END -->`)
+	);
+	for (const video of longs) {
+		assert.ok(html.includes(`data-id="${video.id}"`), video.id);
+	}
+	assert.equal(html.includes("QiTK1oCUnjQ"), false);
+	assert.equal(html.includes("HL_CQUKALz0"), false);
 });

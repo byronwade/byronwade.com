@@ -23,7 +23,7 @@ export default function NotFound() {
 					This page has drifted out of orbit. The URL doesn&rsquo;t exist, or the page that lived
 					here has moved. The rest of the site is fine: start at the homepage, read the{" "}
 					<Link className="link-underline" href="/blog">
-						writing
+						field notes
 					</Link>
 					, or{" "}
 					<Link className="link-underline" href="/search">
@@ -32,14 +32,13 @@ export default function NotFound() {
 					.
 				</p>
 				<div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-3">
-					{/* The commit recipe on the shared link, not the Base UI Button: Next sends
-					    this boundary in every page's payload, so a Button here made the Figma
-					    file page download the /portfolio page chunk (docs/PERFORMANCE.md). */}
+					{/* Native Link, not Base UI Button: this boundary ships in every page
+					    payload (docs/PERFORMANCE.md "Route chunk ownership"). */}
 					<Link className={cn(buttonVariants())} href="/">
 						Return home
 					</Link>
-					<Link className="link-action" href="/projects">
-						See selected work
+					<Link className="link-action" href="/videos">
+						Watch the videos
 					</Link>
 				</div>
 			</div>

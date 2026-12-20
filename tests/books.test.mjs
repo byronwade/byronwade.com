@@ -23,7 +23,7 @@ test("both upcoming books are coming soon, with contact CTAs and no invented com
 	);
 	for (const book of books) {
 		assert.equal(book.status, BOOKS_STATUS);
-		assert.equal(book.ctaHref, "/contact");
+		assert.equal(book.ctaHref, "/contact?topic=books");
 		assert.equal("price" in book, false);
 		assert.equal(book.statusNote.includes("No price"), true);
 	}
@@ -41,8 +41,13 @@ test("the books page uses illustrated covers and 48px FAQ targets", async () => 
 	);
 	assert.equal(page.includes('kicker="Books"'), false);
 	assert.equal(page.includes("catalog-page"), true);
-	assert.equal(page.includes("book-card"), true);
-	assert.equal(page.includes("<BookCover slug={book.slug} title={book.title} />"), true);
+	const article = await readFile(
+		new URL("../components/books/book-article.tsx", import.meta.url),
+		"utf8"
+	);
+	assert.equal(page.includes("<BookArticle"), true);
+	assert.equal(article.includes("book-card"), true);
+	assert.equal(article.includes("<BookCover slug={book.slug} title={book.title} />"), true);
 	assert.equal(page.includes('import { CaretDown } from "@/lib/icons"'), true);
 	assert.equal(page.includes("flex min-h-12 cursor-pointer list-none"), true);
 	assert.equal(page.includes("[&::-webkit-details-marker]:hidden"), true);

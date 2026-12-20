@@ -3,7 +3,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { siteUrl } from "../../lib/site.ts";
 import { withProductionServer } from "../../scripts/production-session.mjs";
-import { withPortfolioFixture } from "../fixtures/portfolio-browser.mjs";
 
 // Search engines and share previews take a page's address from its canonical
 // link, og:url, structured data, the sitemap and the feed. Each one must name the
@@ -106,36 +105,32 @@ test("request-time sitemap pages and the feed use the site origin and name thems
 	const outputs = prerendered();
 	const rendered = new Set(outputs.filter(({ html }) => html).map(({ route }) => route));
 	const requestTime = sitemapRoutes(outputs).filter((route) => !rendered.has(route));
-	assert.ok(requestTime.includes("/portfolio"), `request-time entries: ${requestTime}`);
-	const found = await withPortfolioFixture((fixture) =>
-		withProductionServer(
-			async (origin) => {
-				const read = async (path) => {
-					const response = await fetch(`${origin}${path}`, {
-						signal: AbortSignal.timeout(30_000),
-					});
-					assert.equal(response.status, 200, path);
-					return response.text();
-				};
-				const feed = await read("/feed.xml");
-				const items = [...feed.matchAll(FEED_ITEM)].map(([, link]) => link);
-				assert.ok(items.length > 0, "the feed lists posts");
-				const problems = [
-					...offOrigin("/feed.xml", feed),
-					...items
-						.filter((link) => !link.startsWith(`${siteUrl}/blog/`))
-						.map((link) => `/feed.xml item: ${link}`),
-				];
-				const pages = await Promise.all(
-					requestTime.map(async (route) => {
-						const html = await read(route);
-						return [...offOrigin(route, html), ...notSelf(route, html)];
-					})
-				);
-				return [...problems, ...pages.flat()];
-			},
-			{ env: { ...fixture.env, FIGMA_ACCESS_TOKEN: "" } }
-		)
-	);
+	const found = await withProductionServer(async (origin) => {
+		const read = async (path) => {
+			const response = await fetch(`${origin}${path}`, {
+				signal: AbortSignal.timeout(30_000),
+			});
+			assert.equal(response.status, 200, path);
+			return response.text();
+		};
+		const feed = await read("/feed.xml");
+		const items = [...feed.matchAll(FEED_ITEM)].map(([, link]) => link);
+		assert.ok(items.length > 0, "the feed lists posts");
+		const problems = [
+			...offOrigin("/feed.xml", feed),
+			...items
+				.filter(
+					(link) => !(link.startsWith(`${siteUrl}/blog/`) || link.startsWith(`${siteUrl}/videos/`))
+				)
+				.map((link) => `/feed.xml item: ${link}`),
+		];
+		const pages = await Promise.all(
+			requestTime.map(async (route) => {
+				const html = await read(route);
+				return [...offOrigin(route, html), ...notSelf(route, html)];
+			})
+		);
+		return [...problems, ...pages.flat()];
+	});
 	assert.deepEqual(found, []);
 });

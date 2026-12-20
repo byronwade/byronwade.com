@@ -1,26 +1,51 @@
 #!/usr/bin/env node
 /**
- * Refresh `content/youtube/videos.json` from YouTube's public feeds and oEmbed.
- * No API key. Private, deleted, and 403 videos are skipped. Authored fields
- * (overview, duration, format, playlists) on existing ids are preserved.
+ * Refresh `content/youtube/videos.json` from YouTube Data API v3 when
+ * `YOUTUBE_API_KEY` is set, otherwise from public channel pages, Atom feeds,
+ * and oEmbed. Private, unlisted, and deleted videos are pruned. Episode field
+ * notes and the static homepage video sections are regenerated from the catalog.
  */
-import { readFile, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const ROOT = new URL("../", import.meta.url);
+function repoRoot() {
+	const here = fileURLToPath(new URL(".", import.meta.url)).replaceAll("\\", "/");
+	if (here.endsWith("/scripts/")) {
+		return new URL("../", import.meta.url);
+	}
+	return pathToFileURL(`${process.cwd()}/`);
+}
+
+const ROOT = repoRoot();
 const CATALOG_URL = new URL("content/youtube/videos.json", ROOT);
+const HOMEPAGE_URL = new URL("public/channel/index.html", ROOT);
+const BLOG_DIR = new URL("content/blog/", ROOT);
 const CHANNEL_ID = "UCF9VyM1_XVkYiZ0eK-QRd5Q";
-const VIDEO_ID = /[\w-]{11}/;
+const VIDEO_ID = /^[\w-]{11}$/;
 const FETCH_TIMEOUT_MS = 12_000;
 const FEED_HOST = "https://www.youtube.com";
-const OEMBED_HOST = "https://www.youtube.com";
-
+const API_HOST = "https://www.googleapis.com";
+const SITE_ORIGIN = "https://www.byronwade.com";
 const SHORTS_PLAYLIST_ID = "PLaEGJt1i4UiY";
 const PLAYLISTS = [
 	{ id: "PLKemtKJnHNoQ", title: "How Plumbing Works" },
 	{ id: "PLAFOHOB9fu_o", title: "Winter Plumbing" },
 	{ id: SHORTS_PLAYLIST_ID, title: "Plumbing Shorts" },
 ];
+const MARKERS = {
+	episodes: ["<!-- YOUTUBE_EPISODES_START -->", "<!-- YOUTUBE_EPISODES_END -->"],
+	shorts: ["<!-- YOUTUBE_SHORTS_START -->", "<!-- YOUTUBE_SHORTS_END -->"],
+	jsonld: ["<!-- YOUTUBE_JSONLD_START -->", "<!-- YOUTUBE_JSONLD_END -->"],
+	count: ["<!-- YOUTUBE_COUNT_START -->", "<!-- YOUTUBE_COUNT_END -->"],
+};
+const HOMEPAGE_LONG_FORM = 4;
+const HOMEPAGE_SHORTS = 4;
+const NON_SLUG = /[^a-z0-9]+/g;
+const EDGE_DASHES = /^-+|-+$/g;
+const CHAPTER_LINE = /^(?:(?:\[)?(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\])?)\s+(.+)$/;
+const PARAGRAPH_BREAK = /\n\s*\n/;
+const EPISODE_FILE = /^episode-.+\.md$/;
+const UPLOADS_PLAYLIST_ID = `UU${CHANNEL_ID.slice(2)}`;
 
 function feedUrl(kind, id) {
 	const url = new URL("/feeds/videos.xml", FEED_HOST);
@@ -41,18 +66,37 @@ function playlistUrl(id) {
 }
 
 function oembedUrl(id) {
-	const url = new URL("/oembed", OEMBED_HOST);
+	const url = new URL("/oembed", FEED_HOST);
 	url.searchParams.set("url", watchUrl(id).href);
 	url.searchParams.set("format", "json");
 	return url;
 }
 
-async function fetchText(url) {
-	const response = await fetch(url, {
-		headers: { accept: "application/atom+xml, application/json, text/xml" },
+function apiUrl(path, params) {
+	const url = new URL(path, API_HOST);
+	for (const [key, value] of Object.entries(params)) {
+		if (value !== undefined && value !== null) {
+			url.searchParams.set(key, String(value));
+		}
+	}
+	return url;
+}
+
+function fetchResponse(url, init = {}) {
+	return fetch(url, {
+		...init,
+		headers: {
+			accept: "application/atom+xml, application/json, text/html, text/xml",
+			"user-agent": "byronwade.com youtube-sync",
+			...init.headers,
+		},
 		redirect: "follow",
 		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
 	});
+}
+
+async function fetchText(url, init) {
+	const response = await fetchResponse(url, init);
 	if (response.status === 401 || response.status === 403 || response.status === 404) {
 		return { status: response.status, text: null };
 	}
@@ -86,35 +130,198 @@ function parseFeed(xml) {
 		}
 		const title = decodeXml(xmlTag(block, "title"));
 		const publishedAt = xmlTag(block, "published");
+		const description = decodeXml(
+			xmlTag(block, "media:description") || xmlTag(block, "media\\:description")
+		);
 		if (title) {
-			videos.push({ id, title, publishedAt });
+			videos.push({ id, title, publishedAt, description });
 		}
 	}
 	return videos;
 }
 
-async function readCatalog() {
-	return JSON.parse(await readFile(CATALOG_URL, "utf8"));
+function collectVideoIds(source) {
+	const ids = new Set();
+	for (const match of source.matchAll(/"videoId":"([\w-]{11})"/g)) {
+		ids.add(match[1]);
+	}
+	for (const match of source.matchAll(/\/shorts\/([\w-]{11})/g)) {
+		ids.add(match[1]);
+	}
+	for (const match of source.matchAll(/[?&]v=([\w-]{11})/g)) {
+		ids.add(match[1]);
+	}
+	return ids;
 }
 
-async function oembedTitle(id) {
-	const { status, text } = await fetchText(oembedUrl(id));
-	if (text === null) {
-		console.warn(`skip ${id}: oEmbed ${status}`);
-		return null;
+function episodeSlug(title) {
+	return title
+		.toLowerCase()
+		.replace(/&/g, " and ")
+		.replace(NON_SLUG, "-")
+		.replace(EDGE_DASHES, "")
+		.slice(0, 80);
+}
+
+function parseChapters(description) {
+	if (!description) {
+		return [];
 	}
-	try {
-		const payload = JSON.parse(text);
-		return typeof payload.title === "string" ? payload.title : null;
-	} catch {
-		console.warn(`skip ${id}: oEmbed was not JSON`);
-		return null;
+	const chapters = [];
+	for (const raw of description.split("\n")) {
+		const line = raw.trim();
+		const match = CHAPTER_LINE.exec(line);
+		if (!match) {
+			continue;
+		}
+		const hours = match[3] === undefined ? 0 : Number(match[1]);
+		const minutes = match[3] === undefined ? Number(match[1]) : Number(match[2]);
+		const seconds = match[3] === undefined ? Number(match[2]) : Number(match[3]);
+		const label = match[4].trim();
+		if (!(Number.isFinite(minutes) && Number.isFinite(seconds)) || label.length === 0) {
+			continue;
+		}
+		const total = hours * 3600 + minutes * 60 + seconds;
+		const start =
+			hours > 0
+				? `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
+				: `${minutes}:${String(seconds).padStart(2, "0")}`;
+		chapters.push({ start, label, seconds: total });
 	}
+	return chapters.length >= 2 ? chapters : [];
+}
+
+function firstParagraph(description, fallback) {
+	if (!description) {
+		return fallback;
+	}
+	const paragraph = description
+		.split(PARAGRAPH_BREAK)
+		.map((block) => block.trim())
+		.find((block) => block.length > 0 && !CHAPTER_LINE.test(block.split("\n")[0] ?? ""));
+	return paragraph || fallback;
+}
+
+function inferFormat(playlists, title = "", description = "", durationSeconds) {
+	if (playlists.includes(SHORTS_PLAYLIST_ID)) {
+		return "short";
+	}
+	const haystack = `${title} ${description}`.toLowerCase();
+	if (haystack.includes("#shorts") || haystack.includes("#short")) {
+		return "short";
+	}
+	if (typeof durationSeconds === "number" && durationSeconds > 0 && durationSeconds < 60) {
+		return "short";
+	}
+	return "long";
+}
+
+function parseIsoDurationSeconds(value) {
+	if (typeof value !== "string") {
+		return;
+	}
+	const match = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(value);
+	if (!match) {
+		return;
+	}
+	return Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0);
+}
+
+function isoDuration(seconds) {
+	const total = Math.max(0, Math.floor(seconds));
+	const hours = Math.floor(total / 3600);
+	const minutes = Math.floor((total % 3600) / 60);
+	const remainder = total % 60;
+	if (hours > 0) {
+		return `PT${hours}H${minutes}M${remainder}S`;
+	}
+	if (minutes > 0) {
+		return `PT${minutes}M${remainder}S`;
+	}
+	return `PT${remainder}S`;
+}
+
+function durationLabel(seconds) {
+	const total = Math.max(0, Math.floor(seconds));
+	const hours = Math.floor(total / 3600);
+	const minutes = Math.floor((total % 3600) / 60);
+	const remainder = total % 60;
+	if (hours > 0) {
+		return `${hours}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+	}
+	return `${minutes}:${String(remainder).padStart(2, "0")}`;
 }
 
 function byPublishedThenId(a, b) {
 	const time = Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
 	return time === 0 ? a.id.localeCompare(b.id) : time;
+}
+
+function keepPublicVideos(videos, publicIds) {
+	const allowed = new Set(publicIds);
+	return videos.filter((video) => allowed.has(video.id));
+}
+
+function mergeVideo(existing, incoming, playlists) {
+	const title = incoming.title || existing?.title || incoming.id;
+	const description =
+		incoming.description ||
+		existing?.description ||
+		incoming.overview ||
+		existing?.overview ||
+		title;
+	const durationSeconds =
+		incoming.durationSeconds ??
+		parseIsoDurationSeconds(incoming.duration) ??
+		parseIsoDurationSeconds(existing?.duration);
+	const format = incoming.format || inferFormat(playlists, title, description, durationSeconds);
+	const chapters = incoming.chapters?.length ? incoming.chapters : parseChapters(description);
+	const tags = incoming.tags?.length ? incoming.tags : existing?.tags;
+	const next = {
+		id: incoming.id,
+		title,
+		publishedAt: incoming.publishedAt || existing?.publishedAt,
+		format,
+		playlists,
+		overview: firstParagraph(description, title),
+		episodeSlug: episodeSlug(title),
+	};
+	if (description && description !== title) {
+		next.description = publicEpisodeText(description);
+	}
+	if (typeof durationSeconds === "number" && durationSeconds > 0) {
+		next.duration = isoDuration(durationSeconds);
+		next.durationLabel = durationLabel(durationSeconds);
+	} else if (existing?.duration) {
+		next.duration = existing.duration;
+		if (existing.durationLabel) {
+			next.durationLabel = existing.durationLabel;
+		}
+	}
+	if (tags?.length) {
+		next.tags = tags;
+	}
+	if (chapters.length > 0) {
+		next.chapters = chapters;
+	}
+	return next;
+}
+
+async function readCatalog() {
+	try {
+		return JSON.parse(await readFile(CATALOG_URL, "utf8"));
+	} catch {
+		return {
+			channel: {
+				id: CHANNEL_ID,
+				name: "Leaks & Logic",
+				handle: "@LeaksAndLogic",
+				url: "https://www.youtube.com/@LeaksAndLogic",
+			},
+			playlists: PLAYLISTS.map((playlist) => ({ ...playlist, url: playlistUrl(playlist.id) })),
+			videos: [],
+		};
+	}
 }
 
 async function collectFeedVideos() {
@@ -153,58 +360,190 @@ async function collectFeedVideos() {
 	return { found, playlistMembership };
 }
 
-function inferFormat(playlists) {
-	return playlists.includes(SHORTS_PLAYLIST_ID) ? "short" : "long";
-}
-
-function mergeVideo(existing, incoming, playlists) {
-	if (existing) {
-		return {
-			...existing,
-			title: incoming.title || existing.title,
-			publishedAt: incoming.publishedAt || existing.publishedAt,
-			playlists: existing.playlists.length > 0 ? existing.playlists : playlists,
-		};
-	}
-	return {
-		id: incoming.id,
-		title: incoming.title,
-		publishedAt: incoming.publishedAt,
-		format: inferFormat(playlists),
-		playlists,
-		overview: incoming.title,
-	};
-}
-
-function keepExistingVideos(feedVideos, existingVideos) {
-	const seen = new Set(feedVideos.map((video) => video.id));
-	return [...feedVideos, ...existingVideos.filter((video) => !seen.has(video.id))];
-}
-
-async function main() {
-	const catalog = await readCatalog();
-	const existingById = new Map(catalog.videos.map((video) => [video.id, video]));
-	const { found, playlistMembership } = await collectFeedVideos();
-	const missing = [...found.entries()].filter(([id]) => !existingById.has(id));
-	const discoveredTitles = new Map(
-		await Promise.all(missing.map(async ([id]) => [id, await oembedTitle(id)]))
+async function collectPublicPageIds() {
+	const ids = new Set();
+	const pages = [
+		"https://www.youtube.com/@LeaksAndLogic/videos",
+		"https://www.youtube.com/@LeaksAndLogic/shorts",
+	];
+	const results = await Promise.all(
+		pages.map(async (url) => {
+			const { status, text } = await fetchText(url);
+			return { url, status, text };
+		})
 	);
-	const videos = [];
-	for (const [id, incoming] of found) {
-		const existing = existingById.get(id);
-		if (!existing) {
-			const title = discoveredTitles.get(id);
-			if (!title) {
+	let fetched = 0;
+	for (const { url, status, text } of results) {
+		if (text === null) {
+			console.warn(`skip public page ${url}: ${status}`);
+			continue;
+		}
+		fetched += 1;
+		for (const id of collectVideoIds(text)) {
+			ids.add(id);
+		}
+	}
+	return { ids, ok: fetched > 0 };
+}
+
+async function oembedTitle(id) {
+	const { status, text } = await fetchText(oembedUrl(id));
+	if (text === null) {
+		console.warn(`skip ${id}: oEmbed ${status}`);
+		return null;
+	}
+	try {
+		const payload = JSON.parse(text);
+		return typeof payload.title === "string" ? payload.title : null;
+	} catch {
+		console.warn(`skip ${id}: oEmbed was not JSON`);
+		return null;
+	}
+}
+
+async function watchDetails(id) {
+	const { text } = await fetchText(watchUrl(id));
+	if (text === null) {
+		return null;
+	}
+	const match = text.match(/ytInitialPlayerResponse\s*=\s*(\{[\s\S]*?\});/);
+	if (!match?.[1]) {
+		return null;
+	}
+	try {
+		const payload = JSON.parse(match[1]);
+		const details = payload.videoDetails;
+		if (!details || details.videoId !== id) {
+			return null;
+		}
+		if (details.isPrivate === true) {
+			return null;
+		}
+		const seconds = Number(details.lengthSeconds);
+		const fallback = Number((text.match(/"lengthSeconds":"(\d+)"/) ?? [])[1]);
+		const durationSeconds =
+			Number.isFinite(seconds) && seconds > 0
+				? seconds
+				: Number.isFinite(fallback) && fallback > 0
+					? fallback
+					: undefined;
+		return {
+			title: typeof details.title === "string" ? details.title : undefined,
+			description:
+				typeof details.shortDescription === "string" ? details.shortDescription : undefined,
+			durationSeconds,
+			tags: Array.isArray(details.keywords)
+				? details.keywords.filter((tag) => typeof tag === "string")
+				: undefined,
+		};
+	} catch {
+		return null;
+	}
+}
+
+async function youtubeApiJson(path, params, key) {
+	const url = apiUrl(path, { ...params, key });
+	const { status, text } = await fetchText(url);
+	if (text === null) {
+		throw new Error(`YouTube API ${path} answered ${status}`);
+	}
+	return JSON.parse(text);
+}
+
+async function collectApiVideos(key) {
+	const found = new Map();
+	const playlistMembership = new Map();
+	let pageToken;
+	do {
+		const page = await youtubeApiJson(
+			"/youtube/v3/playlistItems",
+			{
+				part: "snippet,status",
+				playlistId: UPLOADS_PLAYLIST_ID,
+				maxResults: 50,
+				pageToken,
+			},
+			key
+		);
+		for (const item of page.items ?? []) {
+			const id = item.snippet?.resourceId?.videoId;
+			const privacy = item.status?.privacyStatus;
+			if (!VIDEO_ID.test(id) || privacy !== "public") {
 				continue;
 			}
-			incoming.title = title;
+			found.set(id, {
+				id,
+				title: item.snippet?.title ?? id,
+				publishedAt: item.snippet?.publishedAt,
+				description: item.snippet?.description ?? "",
+			});
 		}
-		videos.push(
-			mergeVideo(existing, incoming, playlistMembership.get(id) ?? existing?.playlists ?? [])
+		pageToken = page.nextPageToken;
+	} while (pageToken);
+
+	const ids = [...found.keys()];
+	for (let index = 0; index < ids.length; index += 50) {
+		const batch = ids.slice(index, index + 50);
+		const page = await youtubeApiJson(
+			"/youtube/v3/videos",
+			{
+				part: "snippet,contentDetails,status",
+				id: batch.join(","),
+			},
+			key
 		);
+		for (const item of page.items ?? []) {
+			if (item.status?.privacyStatus !== "public" || item.status?.uploadStatus !== "processed") {
+				found.delete(item.id);
+				continue;
+			}
+			const incoming = found.get(item.id);
+			if (!incoming) {
+				continue;
+			}
+			incoming.title = item.snippet?.title || incoming.title;
+			incoming.description = item.snippet?.description || incoming.description;
+			incoming.publishedAt = item.snippet?.publishedAt || incoming.publishedAt;
+			incoming.tags = item.snippet?.tags;
+			incoming.duration = item.contentDetails?.duration;
+			incoming.durationSeconds = parseIsoDurationSeconds(incoming.duration);
+			found.set(item.id, incoming);
+		}
 	}
-	const nextVideos = keepExistingVideos(videos, catalog.videos).sort(byPublishedThenId);
-	const next = {
+
+	for (const playlist of PLAYLISTS) {
+		let token;
+		do {
+			const page = await youtubeApiJson(
+				"/youtube/v3/playlistItems",
+				{
+					part: "snippet,status",
+					playlistId: playlist.id,
+					maxResults: 50,
+					pageToken: token,
+				},
+				key
+			);
+			for (const item of page.items ?? []) {
+				const id = item.snippet?.resourceId?.videoId;
+				if (!found.has(id) || item.status?.privacyStatus !== "public") {
+					continue;
+				}
+				const list = playlistMembership.get(id) ?? [];
+				if (!list.includes(playlist.id)) {
+					list.push(playlist.id);
+				}
+				playlistMembership.set(id, list);
+			}
+			token = page.nextPageToken;
+		} while (token);
+	}
+
+	return { found, playlistMembership, publicIds: [...found.keys()] };
+}
+
+function catalogShape(videos) {
+	return {
 		channel: {
 			id: CHANNEL_ID,
 			name: "Leaks & Logic",
@@ -215,11 +554,553 @@ async function main() {
 			...playlist,
 			url: playlistUrl(playlist.id),
 		})),
-		videos: nextVideos,
+		videos,
 	};
-	const serialized = `${JSON.stringify(next, null, "\t")}\n`;
-	await writeFile(CATALOG_URL, serialized);
-	console.log(`Wrote ${nextVideos.length} videos to ${fileURLToPath(CATALOG_URL)}`);
+}
+
+function serializeCatalog(catalog) {
+	return `${JSON.stringify(catalog, null, "\t")}\n`;
+}
+
+function yamlQuote(value) {
+	return JSON.stringify(value);
+}
+
+const HARVESTABLE_EMAIL = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+
+function publicEpisodeText(text) {
+	return text.replace(HARVESTABLE_EMAIL, "").replace(/Contact:\s*$/gm, "Contact: /contact");
+}
+
+function episodeMarkdown(video) {
+	const watch = watchUrl(video.id).href;
+	const page = `/videos/${video.id}`;
+	const description = publicEpisodeText(video.description || video.overview);
+	const chapters = video.chapters ?? [];
+	const body = [
+		description,
+		"",
+		`Watch on the site: ${page}`,
+		`Watch on YouTube: ${watch}`,
+		chapters.length > 0
+			? `\n## Chapters\n\n${chapters.map((chapter) => `- ${chapter.start} ${chapter.label}`).join("\n")}`
+			: null,
+	]
+		.filter((part) => part !== null)
+		.join("\n");
+	return `---
+title: ${yamlQuote(video.title)}
+date: ${yamlQuote(video.publishedAt)}
+excerpt: ${yamlQuote(video.overview)}
+tags:
+  - Plumbing
+  - Leaks & Logic
+  - Field notes
+autoGenerated: true
+youtubeId: ${yamlQuote(video.id)}
+---
+
+${body}
+`;
+}
+
+function episodeFileName(video) {
+	return `episode-${video.episodeSlug || episodeSlug(video.title)}.md`;
+}
+
+async function syncEpisodePosts(videos, { write }) {
+	await mkdir(BLOG_DIR, { recursive: true });
+	const files = await readdir(fileURLToPath(BLOG_DIR));
+	const existing = new Map();
+	for (const name of files) {
+		if (!EPISODE_FILE.test(name)) {
+			continue;
+		}
+		const source = await readFile(new URL(name, BLOG_DIR), "utf8");
+		const idMatch = source.match(/^youtubeId:\s*["']?([\w-]{11})["']?/m);
+		const auto = /^autoGenerated:\s*true\s*$/m.test(source);
+		if (auto && idMatch) {
+			existing.set(idMatch[1], name);
+		}
+	}
+	const longForm = videos.filter((video) => video.format === "long");
+	const keep = new Set(longForm.map((video) => video.id));
+	const removed = [];
+	const written = [];
+	for (const [id, name] of existing) {
+		if (!keep.has(id)) {
+			removed.push(name);
+			if (write) {
+				await unlink(new URL(name, BLOG_DIR));
+			}
+		}
+	}
+	for (const video of longForm) {
+		const name = episodeFileName(video);
+		const previous = existing.get(video.id);
+		if (previous && previous !== name && write) {
+			await unlink(new URL(previous, BLOG_DIR));
+			removed.push(previous);
+		}
+		const content = episodeMarkdown(video);
+		written.push({ path: `content/blog/${name}`, content });
+		if (write) {
+			await writeFile(new URL(name, BLOG_DIR), content);
+		}
+	}
+	return { written, removed };
+}
+
+function escapeHtml(value) {
+	return value
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;");
+}
+
+function formatCardDate(iso) {
+	const stamp = Date.parse(iso);
+	if (!Number.isFinite(stamp)) {
+		return "";
+	}
+	return new Intl.DateTimeFormat("en-US", {
+		month: "short",
+		day: "numeric",
+		year: "numeric",
+		timeZone: "UTC",
+	}).format(new Date(stamp));
+}
+
+function videoCard(video, { lazy }) {
+	const watch = watchUrl(video.id).href;
+	const date = formatCardDate(video.publishedAt);
+	const kind = video.format === "short" ? "Short" : "Long-form";
+	const duration =
+		video.format === "long" && video.durationLabel
+			? `<span class="duration">${escapeHtml(video.durationLabel)}</span>`
+			: "";
+	const loading = lazy ? `\n                loading="lazy"` : "";
+	return `<a
+            class="video"
+            data-id="${escapeHtml(video.id)}"
+            href="${escapeHtml(watch)}"
+            ><div class="still">
+              <img
+                alt=""
+                width="480"
+                height="360"${loading}
+                src="https://i.ytimg.com/vi/${escapeHtml(video.id)}/hqdefault.jpg"
+              /><span class="play" aria-hidden="true"
+                ><svg class="play-mark"><use href="#icon-play" /></svg></span
+              >${duration}
+            </div>
+            <p class="meta">${kind}${date ? ` · ${escapeHtml(date)}` : ""}</p>
+            <h3>${escapeHtml(video.title)}</h3></a>`;
+}
+
+function replaceMarked(html, [start, end], inner) {
+	const from = html.indexOf(start);
+	const to = html.indexOf(end);
+	if (from === -1 || to === -1 || to < from) {
+		throw new Error(`Homepage is missing ${start} / ${end} markers`);
+	}
+	return `${html.slice(0, from + start.length)}\n${inner}\n            ${html.slice(to)}`;
+}
+
+function replaceAllCounts(html, total) {
+	const [start, end] = MARKERS.count;
+	const label = String(total);
+	let next = html;
+	let from = 0;
+	while (true) {
+		const open = next.indexOf(start, from);
+		if (open === -1) {
+			break;
+		}
+		const close = next.indexOf(end, open);
+		if (close === -1) {
+			break;
+		}
+		next = `${next.slice(0, open + start.length)}${label}${next.slice(close)}`;
+		from = open + start.length + label.length + end.length;
+	}
+	return next;
+}
+
+function jsonLdVideos(videos, playlists) {
+	return videos.map((video, index) => {
+		const series = playlists.filter((playlist) => video.playlists.includes(playlist.id));
+		const item = {
+			"@type": "VideoObject",
+			name: video.title,
+			description: video.overview,
+			thumbnailUrl: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+			uploadDate: video.publishedAt,
+			contentUrl: watchUrl(video.id).href,
+			embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
+			url: `${SITE_ORIGIN}/videos/${video.id}`,
+		};
+		if (video.duration) {
+			item.duration = video.duration;
+		}
+		if (series.length === 1) {
+			item.isPartOf = { "@type": "CreativeWorkSeries", name: series[0].title, url: series[0].url };
+		} else if (series.length > 1) {
+			item.isPartOf = series.map((playlist) => ({
+				"@type": "CreativeWorkSeries",
+				name: playlist.title,
+				url: playlist.url,
+			}));
+		}
+		return { "@type": "ListItem", position: index + 1, item };
+	});
+}
+
+function renderJsonLd(catalog) {
+	const longForm = catalog.videos
+		.filter((video) => video.format === "long")
+		.slice(0, HOMEPAGE_LONG_FORM);
+	const payload = {
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "Person",
+				"@id": `${SITE_ORIGIN}/#person`,
+				name: "Byron Wade",
+				url: SITE_ORIGIN,
+				jobTitle: "Master Plumber, Plumbing Educator & Author",
+				worksFor: { "@type": "Organization", name: "Grassroots Plumbing" },
+				hasCredential: [
+					{
+						"@type": "EducationalOccupationalCredential",
+						credentialCategory: "license",
+						name: "Georgia Master Plumber",
+						recognizedBy: { "@type": "GovernmentOrganization", name: "State of Georgia" },
+					},
+					{
+						"@type": "EducationalOccupationalCredential",
+						credentialCategory: "license",
+						name: "California C-36 Plumbing Contractor",
+						recognizedBy: { "@type": "GovernmentOrganization", name: "State of California" },
+					},
+				],
+				knowsAbout: [
+					"Residential plumbing diagnostics",
+					"Plumbing codes (IPC/UPC)",
+					"PEX piping",
+					"Water pressure & PRVs",
+					"Drains & P-traps",
+					"Venting",
+					"Frozen pipes",
+					"Water heaters",
+					"Polybutylene",
+					"Sewer gas",
+					"Septic systems",
+					"Plumbing education",
+				],
+				sameAs: [
+					"https://www.youtube.com/@LeaksAndLogic",
+					"https://www.instagram.com/byronwade",
+					"https://www.linkedin.com/in/byronwade1",
+					"https://github.com/byronwade",
+					"https://x.com/byron_c_wade",
+				],
+			},
+			{
+				"@type": "Organization",
+				"@id": `${SITE_ORIGIN}/#leaks-and-logic`,
+				name: "Leaks & Logic",
+				url: "https://www.youtube.com/@LeaksAndLogic",
+				logo: `${SITE_ORIGIN}/leaks-and-logic.avif`,
+				founder: { "@id": `${SITE_ORIGIN}/#person` },
+				sameAs: [
+					"https://www.youtube.com/@LeaksAndLogic",
+					`https://www.youtube.com/channel/${CHANNEL_ID}`,
+				],
+			},
+			{
+				"@type": "WebSite",
+				name: "Byron Wade",
+				url: SITE_ORIGIN,
+				publisher: { "@id": `${SITE_ORIGIN}/#person` },
+			},
+			{
+				"@type": "ItemList",
+				name: "Featured Leaks & Logic episodes",
+				itemListElement: jsonLdVideos(longForm, catalog.playlists),
+			},
+			{
+				"@type": "Book",
+				"@id": `${SITE_ORIGIN}/books/plumbing-code-playbook`,
+				name: "Plumbing Code Playbook",
+				description:
+					"An illustrated plumbing and code field guide. The drawing sits next to the rule.",
+				inLanguage: "en",
+				author: { "@id": `${SITE_ORIGIN}/#person` },
+				creativeWorkStatus: "Forthcoming",
+				url: `${SITE_ORIGIN}/books/plumbing-code-playbook`,
+			},
+			{
+				"@type": "Book",
+				"@id": `${SITE_ORIGIN}/books/the-trust-sale`,
+				name: "The Trust Sale",
+				alternativeHeadline:
+					"How High-Pressure Selling Is Breaking the Trades and Why Human Honesty Will Win the AI Era",
+				description: "A field book on selling home-service work without the pressure script.",
+				inLanguage: "en",
+				author: { "@id": `${SITE_ORIGIN}/#person` },
+				creativeWorkStatus: "Forthcoming",
+				bookFormat: ["Paperback", "EPUB", "Audio"],
+				url: `${SITE_ORIGIN}/books/the-trust-sale`,
+			},
+		],
+	};
+	const json = JSON.stringify(payload, null, 2).replace(/^/gm, "      ");
+	return `    <script type="application/ld+json">\n${json}\n    </script>`;
+}
+
+function patchHomepage(html, catalog) {
+	const longForm = catalog.videos
+		.filter((video) => video.format === "long")
+		.slice(0, HOMEPAGE_LONG_FORM);
+	const shorts = catalog.videos
+		.filter((video) => video.format === "short")
+		.slice(0, HOMEPAGE_SHORTS);
+	const episodes = longForm
+		.map((video, index) => videoCard(video, { lazy: index > 0 }))
+		.join("\n          ");
+	const shortCards = shorts.map((video) => videoCard(video, { lazy: true })).join("\n          ");
+	let next = replaceMarked(html, MARKERS.episodes, `          ${episodes}`);
+	next = replaceMarked(next, MARKERS.shorts, `          ${shortCards}`);
+	next = replaceMarked(next, MARKERS.jsonld, renderJsonLd(catalog).trimEnd());
+	return replaceAllCounts(next, catalog.videos.length);
+}
+
+async function collectLiveCatalog(existing) {
+	const apiKey = process.env.YOUTUBE_API_KEY?.trim();
+	let found;
+	let playlistMembership;
+	let publicIds;
+	let source = "feeds";
+	if (apiKey) {
+		const api = await collectApiVideos(apiKey);
+		found = api.found;
+		playlistMembership = api.playlistMembership;
+		publicIds = api.publicIds;
+		source = "api";
+	} else {
+		const feeds = await collectFeedVideos();
+		found = feeds.found;
+		playlistMembership = feeds.playlistMembership;
+		const pages = await collectPublicPageIds();
+		if (pages.ok) {
+			publicIds = [...pages.ids];
+			source = "public-pages";
+		} else {
+			console.warn("public channel pages failed; leaving the existing catalog unpruned");
+			publicIds = [...new Set([...found.keys(), ...existing.videos.map((video) => video.id)])];
+			source = "feeds-unpruned";
+		}
+		for (const id of publicIds) {
+			if (!found.has(id)) {
+				found.set(id, { id, title: "", publishedAt: "", description: "" });
+			}
+		}
+	}
+
+	const existingById = new Map(existing.videos.map((video) => [video.id, video]));
+	const allowed = new Set(publicIds);
+	const videos = [];
+	for (const [id, incoming] of found) {
+		if (!allowed.has(id)) {
+			continue;
+		}
+		const previous = existingById.get(id);
+		if (!incoming.title) {
+			incoming.title = previous?.title || (await oembedTitle(id));
+			if (!incoming.title) {
+				continue;
+			}
+		}
+		if (!incoming.description && previous?.description) {
+			incoming.description = previous.description;
+		}
+		if (!incoming.publishedAt) {
+			incoming.publishedAt = previous?.publishedAt;
+		}
+		if (!incoming.durationSeconds && incoming.format !== "short") {
+			const watched = await watchDetails(id);
+			if (watched?.durationSeconds) {
+				incoming.durationSeconds = watched.durationSeconds;
+			}
+			if (watched?.description && !incoming.description) {
+				incoming.description = watched.description;
+			}
+			if (watched?.tags?.length) {
+				incoming.tags = watched.tags;
+			}
+		}
+		const playlists = playlistMembership.get(id) ?? previous?.playlists ?? [];
+		videos.push(mergeVideo(previous, incoming, playlists));
+	}
+	videos.sort(byPublishedThenId);
+	return { catalog: catalogShape(videos), source, publicIds };
+}
+
+function catalogDiff(previous, next) {
+	const before = new Set(previous.videos.map((video) => video.id));
+	const after = new Set(next.videos.map((video) => video.id));
+	const added = [...after].filter((id) => !before.has(id));
+	const removed = [...before].filter((id) => !after.has(id));
+	return { added, removed, total: next.videos.length };
+}
+
+async function githubJson(url, token, init = {}) {
+	const response = await fetchResponse(url, {
+		...init,
+		headers: {
+			accept: "application/vnd.github+json",
+			authorization: `Bearer ${token}`,
+			"x-github-api-version": "2022-11-28",
+			"user-agent": "byronwade.com youtube-sync",
+			...init.headers,
+		},
+	});
+	const text = await response.text();
+	if (!response.ok) {
+		throw new Error(`GitHub ${url} answered ${response.status}: ${text.slice(0, 240)}`);
+	}
+	return text ? JSON.parse(text) : {};
+}
+
+/**
+ * @param {{
+ *   deleted?: string[];
+ *   files: { content: string; path: string }[];
+ *   message: string;
+ *   token: string;
+ * }} params
+ */
+async function commitCatalogToGithub({ files, deleted = [], message, token }) {
+	const owner = process.env.GITHUB_SYNC_OWNER || "byronwade";
+	const repo = process.env.GITHUB_SYNC_REPO || "byronwade.com";
+	const branch = process.env.GITHUB_SYNC_BRANCH || "main";
+	const api = `https://api.github.com/repos/${owner}/${repo}`;
+	const ref = await githubJson(`${api}/git/ref/heads/${branch}`, token);
+	const sha = ref.object?.sha;
+	if (typeof sha !== "string") {
+		throw new Error("GitHub ref is missing a commit SHA");
+	}
+	const commit = await githubJson(`${api}/git/commits/${sha}`, token);
+	const blobs = await Promise.all(
+		files.map(async (file) => {
+			const blob = await githubJson(`${api}/git/blobs`, token, {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({ content: file.content, encoding: "utf-8" }),
+			});
+			return { path: file.path, sha: blob.sha, mode: "100644", type: "blob" };
+		})
+	);
+	const removals = deleted.map((path) => ({
+		path,
+		sha: null,
+		mode: "100644",
+		type: "blob",
+	}));
+	const tree = await githubJson(`${api}/git/trees`, token, {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ base_tree: commit.tree.sha, tree: [...blobs, ...removals] }),
+	});
+	const created = await githubJson(`${api}/git/commits`, token, {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ message, tree: tree.sha, parents: [sha] }),
+	});
+	await githubJson(`${api}/git/refs/heads/${branch}`, token, {
+		method: "PATCH",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ sha: created.sha }),
+	});
+	return created.sha;
+}
+
+async function runSync({ write = true, fromCatalog = false } = {}) {
+	const existing = await readCatalog();
+	const live = fromCatalog
+		? { catalog: existing, source: "catalog", publicIds: existing.videos.map((video) => video.id) }
+		: await collectLiveCatalog(existing);
+	const nextVideos = live.catalog.videos.map((video) => mergeVideo(video, video, video.playlists));
+	const catalog = catalogShape(nextVideos);
+	const homepage = patchHomepage(await readFile(HOMEPAGE_URL, "utf8"), catalog);
+	const posts = await syncEpisodePosts(catalog.videos, { write });
+	const files = [
+		{ path: "content/youtube/videos.json", content: serializeCatalog(catalog) },
+		{ path: "public/channel/index.html", content: homepage },
+		...posts.written,
+	];
+	if (write) {
+		await writeFile(CATALOG_URL, serializeCatalog(catalog));
+		await writeFile(HOMEPAGE_URL, homepage);
+	}
+	const diff = catalogDiff(existing, catalog);
+	return {
+		...diff,
+		catalog,
+		files,
+		removedPosts: posts.removed,
+		source: live.source,
+		changed: serializeCatalog(existing) !== serializeCatalog(catalog) || posts.removed.length > 0,
+	};
+}
+
+async function runCron() {
+	const result = await runSync({ write: false });
+	let committed = false;
+	if (result.changed) {
+		const token = process.env.GITHUB_SYNC_TOKEN?.trim();
+		const hook = process.env.VERCEL_DEPLOY_HOOK_URL?.trim();
+		const message = `chore(youtube): sync public catalog (${result.total} videos)`;
+		if (token) {
+			await commitCatalogToGithub({
+				files: result.files,
+				deleted: result.removedPosts.map((name) => `content/blog/${name}`),
+				message,
+				token,
+			});
+			committed = true;
+		} else if (hook) {
+			const response = await fetch(hook, { method: "POST" });
+			if (!response.ok) {
+				throw new Error(`Deploy hook answered ${response.status}`);
+			}
+			committed = true;
+		}
+	}
+	return {
+		added: result.added,
+		removed: result.removed,
+		total: result.total,
+		committed,
+		source: result.source,
+	};
+}
+
+async function main() {
+	if (process.argv.includes("--cron")) {
+		process.stdout.write(`${JSON.stringify(await runCron())}\n`);
+		return;
+	}
+	const fromCatalog = process.argv.includes("--from-catalog");
+	const result = await runSync({ write: true, fromCatalog });
+	console.log(
+		`Wrote ${result.total} videos (${result.source}). added=${result.added.length} removed=${result.removed.length}`
+	);
+	if (result.removedPosts.length > 0) {
+		console.log(`Pruned episode posts: ${result.removedPosts.join(", ")}`);
+	}
 }
 
 const isDirectRun = process.argv[1] === fileURLToPath(import.meta.url);
@@ -230,4 +1111,14 @@ if (isDirectRun) {
 	});
 }
 
-export { inferFormat, keepExistingVideos, mergeVideo };
+export {
+	commitCatalogToGithub,
+	episodeSlug,
+	inferFormat,
+	keepPublicVideos,
+	mergeVideo,
+	parseChapters,
+	patchHomepage,
+	runSync,
+	serializeCatalog,
+};

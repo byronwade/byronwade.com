@@ -15,20 +15,17 @@ function dedupe(crumbs: Crumb[]): Crumb[] {
 }
 
 /**
- * Leaves named by server data the header doesn't load, keyed by parent path. A
- * plain noun beats title-casing an opaque identifier like a Figma file key.
+ * Leaves named by server data the header doesn't load, keyed by parent path.
  */
-const LEAF_LABELS: Record<string, string> = {
-	"/portfolio/figma": "Design file",
-};
+const LEAF_LABELS: Record<string, string> = {};
 
 /**
  * Breadcrumb trail derived purely from the pathname so it's stable from SSR (no
  * hydration pop). A root "Home" crumb, a crumb per parent segment that is a real
  * page, and the current page. Labels come from the supplied map (built
  * server-side from the search index, which lists every page, so dynamic `[slug]`
- * leaves get real titles). Parents missing from it, like `/portfolio/figma`, have
- * no page to link to and are skipped.
+ * leaves get real titles). Parents missing from it have no page to link to
+ * and are skipped.
  *
  * An unknown leaf is not a page, so it gets the bare root (which hides the trail).
  * The static 404 is prerendered at `/_not-found` but hydrates at the visitor's

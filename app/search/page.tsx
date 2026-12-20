@@ -18,7 +18,7 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = generateSEOMetadata({
 	title: "Search",
 	description:
-		"Search pages, projects, and writing on Byron Wade's site, including the text of each article.",
+		"Search pages, videos, books, and field notes on Byron Wade's site, including the text of each article.",
 	canonical: `${siteUrl}/search`,
 	noindex: true,
 	type: "website",
@@ -41,7 +41,7 @@ export default async function SearchPage({
 	return (
 		<SiteShell profile="guided">
 			<PageHeader
-				lede="Pages, plus the titles, summaries, tags, and text of the projects and writing."
+				lede="Pages, videos, books, and the titles, summaries, and text of the field notes."
 				title="Search"
 			/>
 			<search>
@@ -60,7 +60,7 @@ export default async function SearchPage({
 							id="site-search"
 							maxLength={SEARCH_QUERY_MAX}
 							name="q"
-							placeholder="Thorbis, dispatch, design systems…"
+							placeholder="PRV, frozen pipes, plumbing code…"
 							type="search"
 						/>
 					</div>
@@ -119,12 +119,12 @@ export default async function SearchPage({
 			) : (
 				<p className="text-copy-14 text-muted-foreground">
 					Type a name, then search. You can also{" "}
-					<Link className="link-underline" href="/projects" prefetch={false}>
-						browse projects
+					<Link className="link-underline" href="/videos" prefetch={false}>
+						browse videos
 					</Link>{" "}
 					or{" "}
 					<Link className="link-underline" href="/blog" prefetch={false}>
-						read the writing
+						read the field notes
 					</Link>
 					.
 				</p>
@@ -159,8 +159,12 @@ function NoMatches({ query }: { query: string }) {
 	return (
 		<p className="wrap-anywhere text-copy-14 text-muted-foreground" data-search-summary>
 			No matches for “{query}”. Try a shorter name, or{" "}
-			<Link className="link-underline" href="/projects" prefetch={false}>
-				browse projects
+			<Link className="link-underline" href="/videos" prefetch={false}>
+				browse videos
+			</Link>
+			{" / "}
+			<Link className="link-underline" href="/blog" prefetch={false}>
+				read the field notes
 			</Link>
 			.
 		</p>

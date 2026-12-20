@@ -1,4 +1,4 @@
-import { HomeBlog, HomeHero, HomeLeaksAndLogic, HomeProjects } from "@/components/home";
+import { HomeBlog, HomeHero, HomeLeaksAndLogic } from "@/components/home";
 import { SiteShell } from "@/components/layout/site-shell";
 
 export default function HomePage() {
@@ -6,7 +6,6 @@ export default function HomePage() {
 		<SiteShell profile="showcase">
 			<HomeHero />
 			<HomeLeaksAndLogic />
-			<HomeProjects />
 			<HomeBlog />
 		</SiteShell>
 	);

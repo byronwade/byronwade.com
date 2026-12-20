@@ -1,11 +1,13 @@
 export const CONTACT_TOPICS = [
-	{ value: "product", label: "Product / engineering help" },
-	{ value: "service-software", label: "Software for a service business" },
-	{ value: "design-system", label: "Design system / UI" },
-	{ value: "conversation", label: "Just a conversation" },
+	{ value: "episode-question", label: "Question for a future episode" },
+	{ value: "sponsorship", label: "Sponsorship / brand partnership" },
+	{ value: "books", label: "Books (notify me / bulk / media)" },
+	{ value: "plumbing", label: "Plumbing question" },
+	{ value: "press", label: "Press / interview" },
+	{ value: "other", label: "Other" },
 ] as const;
 
-type ContactTopicValue = (typeof CONTACT_TOPICS)[number]["value"];
+export type ContactTopicValue = (typeof CONTACT_TOPICS)[number]["value"];
 export type ContactField = "name" | "email" | "message" | "topic";
 
 /**
@@ -17,22 +19,25 @@ export const CONTACT_FIELD_COPY = {
 	name: { label: "Name", placeholder: "Alex Rivera…" },
 	email: { label: "Email", placeholder: "you@example.com…" },
 	topic: { label: "What is this about?" },
-	message: { label: "Message", placeholder: "I’d like to talk about a project…" },
+	message: { label: "Message", placeholder: "I’d like to ask about a future episode…" },
 } as const;
 
-export const DEFAULT_CONTACT_TOPIC: ContactTopicValue = "conversation";
+export const DEFAULT_CONTACT_TOPIC: ContactTopicValue = "other";
 export const CONTACT_DELIVERY_ERROR =
 	"Couldn't confirm your message was sent. Your draft is still here. Try again, or email me directly.";
 
 const CONTACT_LIMITS = { name: 120, email: 254, message: 10_000 } as const;
 
-// Match the browser's email input syntax, including plus-addressing and subdomains.
 const EMAIL_PATTERN =
 	/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/;
 const SINGLE_LINE_BREAK_PATTERN = /[\p{Cc}\p{Zl}\p{Zp}]/u;
 
 function trimContactText(value: unknown): string {
 	return typeof value === "string" ? value.trim() : "";
+}
+
+export function isContactTopic(value: unknown): value is ContactTopicValue {
+	return CONTACT_TOPICS.some((item) => item.value === value);
 }
 
 export function validateContactSubmission(input: unknown) {
@@ -68,6 +73,5 @@ export function validateContactSubmission(input: unknown) {
 			error: `Enter a message of 1–${CONTACT_LIMITS.message.toLocaleString("en-US")} characters.`,
 		} as const;
 	}
-	// Pick supported fields explicitly. Legacy attachment and recipient fields never reach delivery.
 	return { success: true, data: { name, email, message, topicLabel: topic.label } } as const;
 }

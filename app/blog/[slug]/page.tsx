@@ -64,9 +64,8 @@ export async function generateMetadata({
 	return generateSEOMetadata({
 		title: post.title,
 		description:
-			post.excerpt ||
-			`Read ${post.title} by Byron Wade, with lessons from plumbing, field service, product, and software.`,
-		keywords: ["Blog", "Byron Wade", ...(post.tags ?? [])],
+			post.excerpt || `Read ${post.title} by Byron Wade, a field note from plumbing work.`,
+		keywords: ["Field Notes", "Plumbing", "Byron Wade", "Leaks & Logic", ...(post.tags ?? [])],
 		image: ogImage,
 		type: "article",
 		author: "Byron Wade",
@@ -109,7 +108,7 @@ async function BlogPostContent({ slug }: { slug: string }) {
 
 	const breadcrumbStructuredData = generateBreadcrumbStructuredData([
 		{ name: "Home", url: siteUrl },
-		{ name: "Blog", url: `${siteUrl}/blog` },
+		{ name: "Field Notes", url: `${siteUrl}/blog` },
 		{ name: post.title, url },
 	]);
 	const toc = extractToc(post.content);
@@ -180,7 +179,7 @@ async function BlogPostContent({ slug }: { slug: string }) {
 
 				<Link className="link-action w-fit" href="/blog">
 					<ArrowLeft aria-hidden="true" className="size-4" />
-					Back to writing
+					Back to field notes
 				</Link>
 			</div>
 		</>

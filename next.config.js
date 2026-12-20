@@ -6,7 +6,7 @@ const sharedPrimitivePackages =
 	/[\\/]node_modules[\\/](?:@base-ui|@floating-ui|@phosphor-icons|class-variance-authority|clsx|next|tailwind-merge|react-compiler-runtime)[\\/]/;
 const sharedPrimitiveSources =
 	/[\\/](?:lib[\\/](?:utils|motion|contact|icons[\\/]create-icon)|components[\\/]ui[\\/]button)\.tsx?$/;
-const sharedRootEntries = new Set(["app/page", "app/work/page", "app/layout", "app/not-found"]);
+const sharedRootEntries = new Set(["app/page", "app/layout", "app/not-found"]);
 // Every page loads the root layout and error boundary chunks, so a script
 // module they share with any other chunk can move to shared-primitives without
 // adding a byte to any route. Stylesheets stay out: a CSS module here would
@@ -14,36 +14,33 @@ const sharedRootEntries = new Set(["app/page", "app/work/page", "app/layout", "a
 const everyPageEntries = new Set(["app/layout", "app/error"]);
 const scriptResource = /\.(?:[cm]?js|tsx?)$/;
 
-const imageRemotePatterns = [
-	{ hostname: "cdn.dribbble.com", protocol: "https" },
-	{ hostname: "figma-alpha-api.s3.us-west-2.amazonaws.com", protocol: "https" },
-	{ hostname: "s3-alpha.figma.com", protocol: "https" },
-	{ hostname: "res.cloudinary.com", protocol: "https" },
-	{ hostname: "images.unsplash.com", protocol: "https" },
-	{ hostname: "opengraph.githubassets.com", protocol: "https" },
-	{ hostname: "image.thum.io", protocol: "https" },
-];
+const imageRemotePatterns = [{ hostname: "i.ytimg.com", protocol: "https" }];
 
 // @sparticuz/chromium reads its compressed browser from bin/ at runtime by a
 // computed path, so file tracing misses it. Without these files the deployed
 // resume PDF route fails before it can launch a browser.
 const routeFileTracingIncludes = Object.fromEntries([
 	["/api/resume-pdf", ["./node_modules/@sparticuz/chromium/bin/**"]],
+	[
+		"/api/cron/sync-youtube",
+		[
+			"./scripts/sync-youtube.mjs",
+			"./content/youtube/videos.json",
+			"./public/channel/index.html",
+			"./content/blog/**",
+		],
+	],
 ]);
 
-const retiredPortfolioPages = [
-	"/portfolio/thorbis",
-	"/portfolio/thorbis-ai",
-	"/portfolio/thorbis-mobile",
+const retiredDevPosts = [
+	"/blog/building-thorbis",
+	"/blog/design-systems-that-earn-their-keep",
+	"/blog/lessons-building-service-software",
+	"/blog/what-service-businesses-actually-need",
+	"/blog/leading-work-with-ai-agents",
 ];
 
-// Folders that hold pages but are not pages themselves. Someone trimming a
-// topic or design-file URL back one level lands on the list it belongs to,
-// not a 404. Temporary, so a real index page can take the path later.
-const parentPaths = [
-	["/blog/topic", "/blog"],
-	["/portfolio/figma", "/portfolio"],
-];
+const parentPaths = [["/blog/topic", "/blog"]];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -52,12 +49,7 @@ const nextConfig = {
 
 	experimental: {
 		// Resolve pure facades to each consumer's actual server/client dependencies.
-		optimizePackageImports: [
-			"date-fns",
-			"@/lib/icons",
-			"@/components/common",
-			"@/components/project",
-		],
+		optimizePackageImports: ["date-fns", "@/lib/icons", "@/components/common"],
 	},
 
 	images: {
@@ -70,20 +62,32 @@ const nextConfig = {
 	outputFileTracingIncludes: routeFileTracingIncludes,
 	poweredByHeader: false,
 
-	// The 2024 Thorbis pitch pages were retired; their links land on the current case study.
-	// Exact sources only: a /portfolio pattern would shadow /portfolio/figma/[key].
 	async redirects() {
 		return [
-			...retiredPortfolioPages.map((source) => ({
-				destination: "/projects/thorbis",
+			{
+				destination: "/books/plumbing-code-playbook",
+				permanent: true,
+				source: "/projects/plumbing-code-playbook",
+			},
+			{
+				destination: "/books/plumbing-code-playbook",
+				permanent: true,
+				source: "/projects/plumbing-code-playbook/:path*",
+			},
+			{ destination: "/", permanent: true, source: "/projects" },
+			{ destination: "/", permanent: true, source: "/projects/:path*" },
+			{ destination: "/", permanent: true, source: "/portfolio" },
+			{ destination: "/", permanent: true, source: "/portfolio/:path*" },
+			{ destination: "/", permanent: true, source: "/work" },
+			{ destination: "/", permanent: true, source: "/work/:path*" },
+			...retiredDevPosts.map((source) => ({
+				destination: "/blog",
 				permanent: true,
 				source,
 			})),
 			...parentPaths.map(([source, destination]) => ({ destination, permanent: false, source })),
-			// Canonical book index. Keep /book working after the hash-section URL retired.
 			{ destination: "/books", permanent: true, source: "/book" },
 			{ destination: "/books", permanent: true, source: "/book/" },
-			// www is canonical (lib/site.ts). Keep it true even if the domain mapping changes.
 			{
 				destination: "https://www.byronwade.com/:path*",
 				has: [{ type: "host", value: "byronwade.com" }],

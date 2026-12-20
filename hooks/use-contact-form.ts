@@ -5,7 +5,9 @@ import { sendEmail } from "@/lib/actions/send-email";
 import {
 	CONTACT_DELIVERY_ERROR,
 	type ContactField,
+	type ContactTopicValue,
 	DEFAULT_CONTACT_TOPIC,
+	isContactTopic,
 	validateContactSubmission,
 } from "@/lib/contact-form";
 
@@ -15,15 +17,25 @@ interface FieldError {
 	reason: string;
 }
 
-const EMPTY_FORM: Record<ContactField, string> = {
+interface ContactFormState {
+	email: string;
+	message: string;
+	name: string;
+	topic: ContactTopicValue;
+}
+
+const EMPTY_FORM: ContactFormState = {
 	name: "",
 	email: "",
 	topic: DEFAULT_CONTACT_TOPIC,
 	message: "",
 };
 
-export function useContactForm() {
-	const [formData, setFormData] = useState(EMPTY_FORM);
+export function useContactForm(initialTopic?: string) {
+	const [formData, setFormData] = useState(() => ({
+		...EMPTY_FORM,
+		topic: isContactTopic(initialTopic) ? initialTopic : DEFAULT_CONTACT_TOPIC,
+	}));
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [status, setStatus] = useState<Status>({ kind: "idle" });
 	const [fieldError, setFieldError] = useState<FieldError | null>(null);
@@ -44,7 +56,12 @@ export function useContactForm() {
 	}, [fieldError]);
 
 	const handleChange = useCallback((field: ContactField, value: string) => {
-		setFormData((previous) => ({ ...previous, [field]: value }));
+		setFormData((previous) => {
+			if (field === "topic") {
+				return { ...previous, topic: isContactTopic(value) ? value : previous.topic };
+			}
+			return { ...previous, [field]: value };
+		});
 		setFieldError((previous) => (previous?.field === field ? null : previous));
 		setStatus({ kind: "idle" });
 	}, []);

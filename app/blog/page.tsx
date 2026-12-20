@@ -17,23 +17,22 @@ import { siteUrl } from "@/lib/site";
 
 export async function generateMetadata() {
 	const ogImage = generateOGImageUrl({
-		title: "Writing",
-		description: "Notes on building products, design systems, and software for service businesses.",
+		title: "Field Notes",
+		description:
+			"Real plumbing stories, day-to-day field diagnostics, trade honesty, and Leaks & Logic episode breakdowns.",
 		type: "blog",
 	});
 
 	return generateSEOMetadata({
-		title: "Writing",
+		title: "Field Notes",
 		description:
-			"Notes on building products, design systems, and software for service businesses, from field operations to modern Next.js apps.",
+			"Real plumbing stories, day-to-day field diagnostics, trade honesty, and Leaks & Logic episode breakdowns.",
 		keywords: [
-			"Blog",
-			"Writing",
-			"Field Service",
-			"Design Systems",
-			"Next.js",
-			"Product Engineering",
-			"Service Business Software",
+			"Field Notes",
+			"Plumbing",
+			"Leaks & Logic",
+			"Plumbing diagnostics",
+			"Plumbing code",
 			"Byron Wade",
 		],
 		image: ogImage,
@@ -42,31 +41,21 @@ export async function generateMetadata() {
 	});
 }
 
-/**
- * Writing index: Showcase profile.
- *
- * The organizing move for /blog (DESIGN.md §7.1) is chronology with the lede
- * visible, so scanning is reading. Posts group by year and every row keeps its
- * excerpt. Rows are separated by space, not rules or cards (Thorbis D-017),
- * and use the same PostRow as the home preview and related posts: one writing
- * index pattern for the site.
- */
 async function BlogList() {
 	const posts = await getBlogPosts();
 
 	if (posts.length === 0) {
 		return (
 			<p className="text-body text-copy-16 leading-relaxed">
-				Nothing is published yet. The first post is in progress; until then, the{" "}
-				<Link className="link-underline" href="/projects" prefetch={false}>
-					project write-ups
-				</Link>{" "}
-				cover the same ground.
+				Nothing is published yet. Until then,{" "}
+				<Link className="link-underline" href="/videos" prefetch={false}>
+					watch the videos
+				</Link>
+				.
 			</p>
 		);
 	}
 
-	// Posts arrive newest-first; grouping preserves that order inside each year.
 	const byYear = new Map<string, typeof posts>();
 	for (const post of posts) {
 		const year = safeFormatDate(post.date, "yyyy") || "Undated";
@@ -82,7 +71,6 @@ async function BlogList() {
 		<div className="flex flex-col gap-10">
 			{[...byYear.entries()].map(([year, yearPosts]) => (
 				<section aria-labelledby={`year-${year}`} className="flex flex-col gap-2" key={year}>
-					{/* The year is the only thing that needs saying between groups. */}
 					<h2 className="text-copy-12 text-muted-foreground tabular-nums" id={`year-${year}`}>
 						{year}
 					</h2>
@@ -99,27 +87,22 @@ async function BlogList() {
 
 export default async function BlogPage() {
 	const topics = await getBlogTopics();
-
-	// Generate structured data
 	const websiteStructuredData = generateWebSiteStructuredData();
 	const breadcrumbStructuredData = generateBreadcrumbStructuredData([
 		{ name: "Home", url: siteUrl },
-		{ name: "Blog", url: `${siteUrl}/blog` },
+		{ name: "Field Notes", url: `${siteUrl}/blog` },
 	]);
 
 	return (
 		<>
-			{/* Structured Data */}
 			<JsonLd data={websiteStructuredData} />
 			<JsonLd data={breadcrumbStructuredData} />
 
 			<SiteShell profile="showcase">
 				<PageHeader
-					lede="Notes from building products and running a service business. Design systems, field ops, and the software that has to work out in the truck."
-					title="Writing"
+					lede="Real plumbing stories, day-to-day field diagnostics, trade honesty, and Leaks & Logic episode breakdowns."
+					title="Field Notes"
 				/>
-				{/* Topics sit between the header and the chronology so a reader who came
-				    for one subject can narrow before scanning. */}
 				<TopicNav topics={topics} />
 				<BlogList />
 			</SiteShell>

@@ -53,9 +53,6 @@ const { quietPressClass, indexRowLinkClass } = await import("../components/commo
 const { PageHeader, ledeClass, pageTitleClass, sectionHeadingClass } = await import(
 	"../components/layout/page.tsx"
 );
-const { PreviewFallback } = await import(
-	"../components/project/full-width-project-preview-client.tsx"
-);
 
 const topic = {
 	label: "Product engineering",
@@ -73,8 +70,6 @@ const topicHeadingPattern = /<h2[^>]*id="post-topics"[^>]*>More on these topics<
 const currentChipPattern = /aria-current="page"[^>]*bg-muted/;
 const selectedCountPattern = /text-foreground">2</;
 const writingHeadingPattern = /<h2[^>]*id="more-writing"[^>]*>More writing<\/h2>/;
-const previewStartPattern = /^<div class="[^"]*\bw-full\b[^"]*\bitems-start\b[^"]*\btext-left\b/;
-const previewCenterPattern = /^<div class="[^"]*\btext-center\b/;
 
 function markup(element) {
 	return renderToStaticMarkup(element);
@@ -115,7 +110,7 @@ test("the writing pager names itself and reuses the index row", () => {
 
 test("page titles, ledes and failure copy are one role each", () => {
 	const header = markup(
-		createElement(PageHeader, { title: "Projects", lede: "What is shipping." })
+		createElement(PageHeader, { title: "Field Notes", lede: "Stories from the truck." })
 	);
 	const empty = markup(
 		createElement(EmptyState, { title: "Nothing here", description: "Check back later." })
@@ -125,24 +120,4 @@ test("page titles, ledes and failure copy are one role each", () => {
 	assert.ok(empty.includes(failureTitleClass));
 	assert.ok(empty.includes(failureCopyClass));
 	assert.ok(empty.includes("items-start"));
-});
-
-test("preview recovery uses the failure roles and starts on the reading edge", () => {
-	const html = markup(
-		createElement(PreviewFallback, {
-			href: "https://thorbis.com",
-			icons: { retry: null, open: null },
-			onRetry: () => undefined,
-			reason: "off",
-			url: "thorbis.com",
-		})
-	);
-	assert.ok(html.includes("Live preview is off"));
-	assert.ok(html.includes("itself is unaffected"));
-	assert.ok(html.includes(failureTitleClass));
-	assert.ok(html.includes(failureCopyClass));
-	assert.match(html, previewStartPattern);
-	assert.doesNotMatch(html, previewCenterPattern);
-	assert.equal(html.includes(">Retry<"), false);
-	assert.ok(html.includes(">Open site<"));
 });

@@ -493,9 +493,10 @@ it deliberately makes no timing assertion on a shared machine.
 
 ## Current ownership
 
-- Server Components own content loading and static homepage composition. External
-  data/cache rules remain in `lib/cache.ts` and their server-side callers.
-- Writing and project indexes and detail pages render local Markdown without a
+- Server Components own content loading and static homepage composition. The
+  YouTube catalog is committed JSON (`content/youtube/videos.json`), refreshed
+  by `scripts/sync-youtube.mjs` and `/api/cron/sync-youtube`.
+- Field-note indexes and detail pages render local Markdown without a
   streaming Suspense fallback. Their previous skeletons remained on screen with
   JavaScript disabled. The browser matrix checks visible reading content with
   scripts disabled after each route's normal interaction checks.
@@ -536,8 +537,8 @@ it deliberately makes no timing assertion on a shared machine.
   Asset-loading failures return `no-store` so a later request can recover.
   `tests/rendered/share-cards.test.mjs` checks the actual production HTTP
   policy for every page's card, distinct/repeated queries, and recovery after
-  a child-server-only simulated font failure. No application cache or extra
-  cache tag is needed for these binary responses, as with project screenshots.
+  a child-server-only simulated font failure. No application cache tag is
+  needed for these binary responses.
 - With the earlier italic blockquotes, Inter, Geist Mono and the full
   Latin italic face together measured 103,933 bytes on a post with a quote,
   over the 100KiB font limit. `public/fonts/inter-italic-latin-core.woff2` is a
@@ -549,15 +550,16 @@ it deliberately makes no timing assertion on a shared machine.
   and keep the face's `unicode-range` equal to that list.
 - Every page preloads upright Latin Inter before its first paint, and Lighthouse
   counts it in every route's simulated LCP. The pinned file is 49,620 bytes.
-  `public/fonts/inter-latin-core.woff2` is a 31,824-byte subset of it: the italic
-  core's characters plus the § © · × é ↑ ↓ the site prints, with both axes,
+  `public/fonts/inter-latin-core.woff2` is a 32,072-byte subset of it: the italic
+  core's characters plus the § © · × á ä è é í ü ý ↑ ↓ the site prints (including
+  Wikimedia credit names on Leaks & Logic field notes), with both axes,
   kerning and every layout feature. Two faces (400 and 500, matching the
   generated pair) follow the generated block, and the root layout preloads the
   subset instead of the full file. The full face still loads for any other Latin
   character, such as an accented name typed into search. Content or source that
   adds another such character fails `tests/design-contract.test.mjs`; add it here,
   regenerate with
-  `python -m fontTools.subset public/fonts/UcCo3FwrK3iLTcviYwY.woff2 --unicodes="U+0020-007E,U+00A0,U+00A7,U+00A9,U+00AB,U+00B7,U+00BB,U+00D7,U+00E9,U+2010-2014,U+2018-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2191,U+2193" --layout-features='*' --flavor=woff2 --output-file=public/fonts/inter-latin-core.woff2`
+  `python -m fontTools.subset public/fonts/UcCo3FwrK3iLTcviYwY.woff2 --unicodes="U+0020-007E,U+00A0,U+00A7,U+00A9,U+00AB,U+00B7,U+00BB,U+00D7,U+00E1,U+00E4,U+00E8,U+00E9,U+00ED,U+00FC,U+00FD,U+2010-2014,U+2018-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2191,U+2193" --layout-features='*' --flavor=woff2 --output-file=public/fonts/inter-latin-core.woff2`
   and keep both faces' `unicode-range` equal to that list.
   `tests/rendered/font-subset.test.mjs` loads every prerendered page and checks
   that only the subset is requested.
@@ -619,10 +621,8 @@ it deliberately makes no timing assertion on a shared machine.
   the root used it. No-JS defaults and measured focus clearance are retained.
 - The site header and toolbar render static SVGs on the server and pass them as
   ReactNode slots to their client interaction leaves, so glyph-definition
-  JavaScript stays out of the client bundle. The project site preview does the
-  same (`components/project/full-width-project-preview.tsx` wraps the client
-  file). Each Phosphor icon module carries path data for all six weights; the
-  preview's twelve glyphs were 29,405 bytes of the project page chunk.
+  JavaScript stays out of the client bundle. Each Phosphor icon module carries
+  path data for all six weights.
   Measured against `4b1202f`, moving them cut that chunk from 92,188 to 59,880
   bytes (29,997 to 21,773 gzipped) and added the rendered SVG to the page
   payload instead (`/projects/dits` HTML 62,389 to 64,471 bytes gzipped). Lighthouse's script transfer for a

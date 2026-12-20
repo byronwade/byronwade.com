@@ -24,25 +24,18 @@ registerHooks({
 
 const document = "---\ntitle: Local evidence\ndate: 2026-10-23\n---\nFixture body.\n";
 const names = ["ordinary-post", "release.v2", "under_score", "café", "two words", "..prefixed"];
+await mkdir(join(directory, "content", "blog"), { recursive: true });
+await mkdir(join(directory, "content", "blog", "nested"));
+await writeFile(join(directory, "content", "blog", "nested", "child.md"), document);
 await Promise.all(
-	["blog", "projects"].map(async (collection) => {
-		const destination = join(directory, "content", collection);
-		await mkdir(destination, { recursive: true });
-		await mkdir(join(destination, "nested"));
-		await writeFile(join(destination, "nested", "child.md"), document);
-		await Promise.all(names.map((name) => writeFile(join(destination, `${name}.md`), document)));
-	})
+	names.map((name) => writeFile(join(directory, "content", "blog", `${name}.md`), document))
 );
 await writeFile(join(directory, "content", "outside.md"), document);
 await writeFile(join(directory, "outside.md"), document);
 
 const { getBlogPost } = await import("../lib/blog.ts");
-const { getProject } = await import("../lib/projects.ts");
 
-for (const [collection, load] of [
-	["blog", getBlogPost],
-	["projects", getProject],
-]) {
+for (const [collection, load] of [["blog", getBlogPost]]) {
 	for (const slug of [
 		"../outside",
 		"../../outside",
@@ -55,9 +48,8 @@ for (const [collection, load] of [
 			assert.equal(await load(slug), null);
 		});
 	}
-	const sibling = collection === "blog" ? "projects" : "blog";
-	test(`${collection} cannot read a sibling collection`, async () => {
-		assert.equal(await load(`../${sibling}/ordinary-post`), null);
+	test(`${collection} cannot read a path outside the collection`, async () => {
+		assert.equal(await load("../outside"), null);
 	});
 
 	test(`${collection} accepts ordinary single filenames unchanged`, async () => {

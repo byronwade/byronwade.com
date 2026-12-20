@@ -21,19 +21,25 @@ const ContactSentToast = dynamic(
 // Guided profile: one focused task, with persistent feedback and recoverable drafts.
 // The page renders the submit glyphs, so their definitions stay out of this form's JavaScript.
 export default function ContactClient({
+	channelUrl,
+	handle,
 	icons,
+	initialTopic,
 }: {
+	channelUrl: string;
+	handle: string;
 	icons: { send: ReactNode; sending: ReactNode };
+	initialTopic?: string;
 }) {
 	const { formData, isSubmitting, status, fieldError, handleChange, handleSubmit } =
-		useContactForm();
+		useContactForm(initialTopic);
 
 	return (
 		// Narrow, not wide. A single form has no business spanning a five-column
 		// shell; the measure is the point on a page with one task.
 		<SiteShell profile="guided">
 			<PageHeader
-				lede="Product engineering, software for service businesses, and design systems that have to ship. Tell me what you’re working on and I usually reply within a day or two."
+				lede="Episode questions, sponsorships, books, plumbing, or press. I usually reply within a day or two."
 				title="Get in touch"
 			/>
 
@@ -169,6 +175,16 @@ export default function ContactClient({
 				Prefer email? <ObfuscatedEmail className="text-foreground" variant="link" />
 				{" · "}
 				Jasper, GA
+				{" · "}
+				<a
+					className="link-underline text-foreground"
+					href={channelUrl}
+					rel="noopener noreferrer"
+					target="_blank"
+				>
+					{handle} on YouTube
+					<span className="sr-only"> (opens in a new tab)</span>
+				</a>
 			</p>
 			{/* Last, so the toaster's empty region never pushes the page down. */}
 			{status.kind === "sent" ? <ContactSentToast /> : null}

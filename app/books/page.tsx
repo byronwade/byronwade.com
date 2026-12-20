@@ -1,9 +1,7 @@
-import { BookCover } from "@/components/books/book-cover";
+import { BookArticle } from "@/components/books/book-article";
 import { JsonLd } from "@/components/common/json-ld";
 import { PageHeader, Section } from "@/components/layout/page";
 import { SiteShell } from "@/components/layout/site-shell";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
 import { booksFaq, getBooks } from "@/lib/books";
 import { CaretDown } from "@/lib/icons";
 import {
@@ -60,73 +58,7 @@ export default function BooksPage() {
 				/>
 				<div className="flex flex-col gap-8">
 					{upcoming.map((book) => (
-						<article
-							className="book-card flex flex-col gap-6 rounded-2xl p-5 sm:p-6"
-							id={book.slug}
-							key={book.slug}
-						>
-							<div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-								<BookCover slug={book.slug} title={book.title} />
-								<div className="flex min-w-0 flex-col gap-3">
-									<p className="text-copy-12 text-muted-foreground">{book.status}</p>
-									<h2 className="font-heading font-medium text-foreground text-heading-20 tracking-tight">
-										{book.title}
-									</h2>
-									{book.subtitle ? (
-										<p className="text-body text-copy-14 text-muted-foreground">{book.subtitle}</p>
-									) : null}
-									<p className="text-body text-copy-16 leading-relaxed">{book.lede}</p>
-									<p className="text-body text-copy-14">
-										<span className="font-medium text-foreground">Who it is for. </span>
-										{book.audience}
-									</p>
-									<p className="text-copy-13 text-muted-foreground">{book.statusNote}</p>
-									<Button className="w-full sm:w-fit" render={<Link href={book.ctaHref} />}>
-										{book.ctaLabel}
-									</Button>
-								</div>
-							</div>
-							{book.parts.length > 0 ? (
-								<div className="flex flex-col gap-3">
-									<h3 className="font-heading font-medium text-copy-16 text-foreground">Outline</h3>
-									<ol className="flex flex-col gap-4">
-										{book.parts.map((part, partIndex) => (
-											<li
-												className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1"
-												key={part.title}
-											>
-												<span className="font-medium font-mono text-copy-12 text-muted-foreground tabular-nums">
-													{String(partIndex + 1).padStart(2, "0")}
-												</span>
-												<p className="font-medium text-copy-14 text-foreground">{part.title}</p>
-												<p className="col-start-2 text-body text-copy-13">{part.summary}</p>
-											</li>
-										))}
-									</ol>
-								</div>
-							) : null}
-							{book.supplements && book.supplements.length > 0 ? (
-								<div className="flex flex-col gap-2">
-									<h3 className="font-heading font-medium text-copy-16 text-foreground">
-										Also in the book
-									</h3>
-									<ul className="flex list-disc flex-col gap-1 pl-5 text-copy-14">
-										{book.supplements.map((item) => (
-											<li key={item}>{item}</li>
-										))}
-									</ul>
-								</div>
-							) : null}
-							{book.formats.length > 0 ? (
-								<p className="text-copy-13 text-muted-foreground">
-									Planned formats: {book.formats.join(", ")}.
-								</p>
-							) : (
-								<p className="text-copy-13 text-muted-foreground">
-									Formats will be announced with the release.
-								</p>
-							)}
-						</article>
+						<BookArticle book={book} key={book.slug} linked />
 					))}
 				</div>
 				<Section title="Questions">

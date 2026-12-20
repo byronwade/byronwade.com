@@ -20,7 +20,15 @@
   "files": {
     "ignoreUnknown": false,
     // public/ holds static assets, not source; Biome should not lint or format them.
-    "includes": ["!node_modules", "!.next", "!.turbo", "!public", "!**/*.css"]
+    // videos.json is written by scripts/sync-youtube.mjs; formatting it fights the writer.
+    "includes": [
+      "!node_modules",
+      "!.next",
+      "!.turbo",
+      "!public",
+      "!**/*.css",
+      "!content/youtube/videos.json"
+    ]
   },
   // House style. Ultracite's core preset defaults to 2-space indent at 80
   // columns; this repository is tabs at 100 throughout, and reformatting every
@@ -114,6 +122,26 @@
     }
   },
   "overrides": [
+    {
+      // YouTube pagination is sequential by token, and the sync merges API,
+      // public pages, and feeds. Extracting that into Promise.all would change
+      // quota use and prune order. Keep format on; leave those rules off here.
+      "includes": ["scripts/sync-youtube.mjs"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": "off"
+          },
+          "performance": {
+            "noAwaitInLoops": "off",
+            "useTopLevelRegex": "off"
+          },
+          "style": {
+            "useDefaultParameterLast": "off"
+          }
+        }
+      }
+    },
     {
       // Base UI primitives are thin wrappers that forward props, so the
       // control an a11y rule looks for lives at the call site, not here.

@@ -18,12 +18,13 @@ const TURNED_AWAY = [
 
 const PAGES = [
 	"/",
-	"/blog/building-thorbis",
-	"/projects/thorbis",
-	"/resume",
-	"/sitemap.xml",
+	"/blog/scaling-plumbing-business",
 	"/videos",
 	"/books",
+	"/books/plumbing-code-playbook",
+	"/resume",
+	"/contact",
+	"/sitemap.xml",
 	"/llms.txt",
 	"/llms-full.txt",
 ];
@@ -32,13 +33,7 @@ const LINE_BREAK = /\r?\n/;
 const COMMENT = /#.*/;
 const REGEX_SPECIAL = /[.+?^${}()|[\]\\]/g;
 
-const SERVER_WORK = [
-	"/api/resume-pdf",
-	"/api/screenshot?url=https%3A%2F%2Fthorbis.com%2F",
-	"/api/screenshot/image?url=https%3A%2F%2Fthorbis.com%2F",
-	"/api/portfolio",
-	"/api/github/stats",
-];
+const SERVER_WORK = ["/api/resume-pdf", "/api/cron/sync-youtube"];
 
 /** Groups from robots.txt text: consecutive User-agent lines share the rules below them. */
 export function parseRobots(text) {

@@ -5,12 +5,13 @@ export const SEARCH_QUERY_MAX = 120;
 
 const WHITESPACE = /\s+/g;
 
-const SEARCH_KIND_ORDER: readonly SearchKind[] = ["Page", "Project", "Writing"];
+const SEARCH_KIND_ORDER: readonly SearchKind[] = ["Page", "Video", "Book", "Writing"];
 
 const SEARCH_KIND_LABEL: Record<SearchKind, string> = {
 	Page: "Pages",
-	Project: "Projects",
-	Writing: "Writing",
+	Video: "Videos",
+	Book: "Books",
+	Writing: "Field notes",
 };
 
 interface SearchGroup {

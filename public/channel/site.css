@@ -252,6 +252,20 @@ h2 {
   padding: 40px 0 94px;
 }
 
+.field {
+  padding: 56px 0 72px;
+  border-top: 1px solid var(--line);
+}
+
+.field h2 {
+  font-size: clamp(32px, 4vw, 48px);
+  margin-bottom: 16px;
+}
+
+.field p {
+  max-width: 36em;
+}
+
 .line {
   margin-bottom: 30px;
   align-items: flex-end;

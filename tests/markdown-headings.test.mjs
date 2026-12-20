@@ -307,7 +307,7 @@ test("rendered elements never carry react-markdown's node prop as an attribute",
 	assert.doesNotMatch(html, NODE_ATTRIBUTE);
 });
 
-for (const directory of ["blog", "projects"]) {
+for (const directory of ["blog"]) {
 	for (const filename of readdirSync(new URL(`../content/${directory}/`, import.meta.url))) {
 		if (!filename.endsWith(".md")) {
 			continue;
