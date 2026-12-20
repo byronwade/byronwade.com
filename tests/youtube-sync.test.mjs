@@ -9,6 +9,7 @@ import {
 	mergeVideo,
 	needsWatchDetails,
 	requestLabel,
+	scriptJson,
 } from "../scripts/sync-youtube.mjs";
 
 test("a Short in another playlist is still a Short", () => {
@@ -92,6 +93,14 @@ test("watch pages are skipped when duration is already known or the video is a S
 	assert.equal(needsWatchDetails({ id: "bbbbbbbbbbb" }, null, ["PLaEGJt1i4UiY"], new Set()), false);
 	assert.equal(needsWatchDetails({ id: "ccccccccccc" }, null, [], new Set(["ccccccccccc"])), false);
 	assert.equal(needsWatchDetails({ id: "ddddddddddd" }, null, ["PLKemtKJnHNoQ"], new Set()), true);
+});
+
+test("homepage JSON-LD cannot break out of its script tag", () => {
+	const payload = { name: "</script><img src=x onerror=alert(1)>" };
+	const json = scriptJson(payload);
+	assert.equal(json.includes("</script>"), false);
+	assert.equal(json.includes("<img"), false);
+	assert.equal(json.includes("\\u003c/script>"), true);
 });
 
 test("a deploy hook is not a catalog publish path", () => {

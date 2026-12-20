@@ -959,8 +959,16 @@ function renderJsonLd(catalog) {
 			},
 		],
 	};
-	const json = JSON.stringify(payload, null, 2).replace(/^/gm, "      ");
+	const json = scriptJson(payload).replace(/^/gm, "      ");
 	return `    <script type="application/ld+json">\n${json}\n    </script>`;
+}
+
+/**
+ * Same breakout escape as `components/common/json-ld.tsx`: a JSON string that
+ * contains `</script>` must not close the inline script tag.
+ */
+function scriptJson(payload) {
+	return JSON.stringify(payload, null, 2).replaceAll("<", "\\u003c");
 }
 
 function patchHomepage(html, catalog) {
@@ -1264,5 +1272,6 @@ export {
 	patchHomepage,
 	requestLabel,
 	runSync,
+	scriptJson,
 	serializeCatalog,
 };
