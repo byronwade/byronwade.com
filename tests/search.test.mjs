@@ -27,11 +27,11 @@ const { xHandle } = await import("../lib/site.ts");
 const entries = [
 	{ kind: "Page", label: "Resume", href: "/resume", keywords: "cv experience" },
 	{
-		kind: "Project",
-		label: "Thorbis",
-		href: "/projects/thorbis",
-		meta: "Active",
-		keywords: "field service",
+		kind: "Video",
+		label: "PRV Explained",
+		href: "/videos/LNaVrshPBxU",
+		meta: "Long-form",
+		keywords: "water pressure",
 	},
 	{
 		kind: "Writing",
@@ -45,20 +45,20 @@ const entries = [
 test("search queries collapse whitespace and stop at the shared limit", () => {
 	assert.equal(normalizeSearchQuery(undefined), "");
 	assert.equal(normalizeSearchQuery("   "), "");
-	assert.equal(normalizeSearchQuery("  thorbis   design "), "thorbis design");
-	assert.equal(normalizeSearchQuery("  thorbis \t design \n systems   "), "thorbis design systems");
+	assert.equal(normalizeSearchQuery("  leaks   logic "), "leaks logic");
+	assert.equal(normalizeSearchQuery("  leaks \t logic \n plumbing   "), "leaks logic plumbing");
 	assert.equal(
-		normalizeSearchQuery(`thorbis   design${" ".repeat(SEARCH_QUERY_MAX)}systems`),
-		"thorbis design systems"
+		normalizeSearchQuery(`leaks   logic${" ".repeat(SEARCH_QUERY_MAX)}plumbing`),
+		"leaks logic plumbing"
 	);
 	assert.equal(normalizeSearchQuery("a".repeat(SEARCH_QUERY_MAX + 40)).length, SEARCH_QUERY_MAX);
 });
 
 test("every word must match, and an empty query keeps the full palette", () => {
 	assert.equal(entryMatchesQuery(entries[1], ""), true);
-	assert.equal(entryMatchesQuery(entries[1], "THORBIS"), true);
-	assert.equal(entryMatchesQuery(entries[1], "field active"), true);
-	assert.equal(entryMatchesQuery(entries[1], "thorbis missing"), false);
+	assert.equal(entryMatchesQuery(entries[1], "PRV"), true);
+	assert.equal(entryMatchesQuery(entries[1], "water long-form"), true);
+	assert.equal(entryMatchesQuery(entries[1], "prv missing"), false);
 	assert.equal(entryMatchesQuery(entries[2], "invoice"), true);
 });
 
@@ -120,15 +120,15 @@ test("search matches article text without folding it into the header's keywords"
 	assert.equal(entryMatchesQuery(entry, "dispatch boards"), true);
 });
 
-test("results stay in page, project, then writing order and drop empty groups", () => {
+test("results stay in page, video, then writing order and drop empty groups", () => {
 	const groups = groupSearchResults(entries, "i");
 	assert.deepEqual(
 		groups.map((group) => group.kind),
-		["Page", "Project", "Writing"]
+		["Page", "Video", "Writing"]
 	);
 	assert.deepEqual(
 		groupSearchResults(entries, "invoice").map((group) => group.label),
-		["Writing"]
+		["Field notes"]
 	);
 	assert.equal(groupSearchResults(entries, "not-a-real-page").length, 0);
 });
@@ -147,14 +147,14 @@ test("an entry named exactly for the query leads entries that only contain it", 
 
 test("within a group, a name match leads a summary match, which leads a text-only match", () => {
 	const ranked = [
-		{ kind: "Project", label: "Ui kit", href: "/a", text: "Built for Thorbis and others." },
-		{ kind: "Project", label: "Dispatch", href: "/b", keywords: "thorbis scheduling" },
-		{ kind: "Project", label: "Thorbis Design", href: "/c" },
-		{ kind: "Project", label: "Unrelated", href: "/d", text: "Nothing here." },
-		{ kind: "Project", label: "Thorbis Network", href: "/e" },
+		{ kind: "Video", label: "Ui kit", href: "/a", text: "Built for plumbing and others." },
+		{ kind: "Video", label: "Dispatch", href: "/b", keywords: "plumbing scheduling" },
+		{ kind: "Video", label: "Plumbing Design", href: "/c" },
+		{ kind: "Video", label: "Unrelated", href: "/d", text: "Nothing here." },
+		{ kind: "Video", label: "Plumbing Network", href: "/e" },
 	];
 	assert.deepEqual(
-		groupSearchResults(ranked, "thorbis")[0].items.map((entry) => entry.href),
+		groupSearchResults(ranked, "plumbing")[0].items.map((entry) => entry.href),
 		["/c", "/e", "/b", "/a"]
 	);
 	assert.deepEqual(
@@ -263,25 +263,18 @@ test("a heading ends like a sentence, so an excerpt never runs it into the next 
 test("the header finds tags and legal pages, and the search page also finds article text", async () => {
 	const header = await buildSearchIndex();
 	const page = await buildPageSearchIndex();
+	const scalingPage = page.find((entry) => entry.href === "/blog/scaling-plumbing-business");
+	assert.ok(scalingPage?.text && scalingPage.text.length > 0);
 	const scaling = header.find((entry) => entry.href === "/blog/scaling-plumbing-business");
-	const cielHeader = header.find((entry) => entry.href === "/projects/ciel");
-	const cielPage = page.find((entry) => entry.href === "/projects/ciel");
-	const memoriaHeader = header.find((entry) => entry.href === "/projects/memoria");
-	const memoriaPage = page.find((entry) => entry.href === "/projects/memoria");
+	const prv = header.find((entry) => entry.href === "/videos/LNaVrshPBxU");
+	const playbook = header.find((entry) => entry.href === "/books/plumbing-code-playbook");
 	assert.ok(scaling);
-	assert.ok(cielHeader);
-	assert.ok(cielPage);
-	assert.ok(memoriaHeader);
-	assert.ok(memoriaPage);
+	assert.ok(prv);
+	assert.ok(playbook);
 	assert.equal(entryMatchesQuery(scaling, "entrepreneurship"), true);
-	assert.equal(entryMatchesQuery(cielHeader, "actually"), true);
-	assert.equal(cielHeader.label.startsWith("Ciel"), true);
-	assert.equal(entryMatchesQuery(cielHeader, "netlify"), false);
-	assert.equal(entryMatchesQuery(cielPage, "netlify"), true);
-	assert.equal(entryMatchesQuery(memoriaHeader, "claude_desktop_config.json"), false);
-	assert.equal(entryMatchesQuery(memoriaPage, "claude_desktop_config.json"), true);
+	assert.equal(entryMatchesQuery(prv, "water pressure"), true);
 	assert.equal(
-		header.some((entry) => entry.href === "/work"),
+		header.some((entry) => entry.href === "/videos"),
 		true
 	);
 	assert.equal(

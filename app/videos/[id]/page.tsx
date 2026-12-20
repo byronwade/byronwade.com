@@ -4,6 +4,7 @@ import { pageTitleClass, Section } from "@/components/layout/page";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Link } from "@/components/ui/link";
 import { YoutubePlayer } from "@/components/videos/youtube-player";
+import { getBlogPostByYoutubeId } from "@/lib/blog";
 import { Play } from "@/lib/icons";
 import { safeFormatDate } from "@/lib/markdown-utils";
 import {
@@ -20,6 +21,7 @@ import {
 	isYoutubeVideoId,
 	videoFormatLabel,
 	videoPageUrl,
+	youtubeWatchAt,
 	youtubeWatchUrl,
 } from "@/lib/youtube";
 
@@ -65,6 +67,8 @@ export default async function VideoPage({ params }: VideoPageProps) {
 	const series = playlists.filter((playlist) => video.playlists.includes(playlist.id));
 	const related = getRelatedVideos(video);
 	const published = safeFormatDate(video.publishedAt);
+	const fieldNote = await getBlogPostByYoutubeId(video.id);
+	const description = video.description || video.overview;
 	const jsonLd = generateVideoObjectStructuredData(video, playlists);
 	const breadcrumbs = generateBreadcrumbStructuredData([
 		{ name: "Home", url: siteUrl },
@@ -99,7 +103,37 @@ export default async function VideoPage({ params }: VideoPageProps) {
 					title={video.title}
 					videoId={video.id}
 				/>
-				<p className="text-body text-copy-16 leading-relaxed">{video.overview}</p>
+				<p className="whitespace-pre-wrap text-body text-copy-16 leading-relaxed">{description}</p>
+				{video.chapters && video.chapters.length > 0 ? (
+					<Section title="Chapters">
+						<ol className="flex flex-col gap-2">
+							{video.chapters.map((chapter) => (
+								<li key={`${chapter.seconds}-${chapter.label}`}>
+									<a
+										className="link-action"
+										href={youtubeWatchAt(video.id, chapter.seconds)}
+										rel="noopener noreferrer"
+										target="_blank"
+									>
+										<span className="font-mono text-copy-12 text-muted-foreground tabular-nums">
+											{chapter.start}
+										</span>{" "}
+										{chapter.label}
+										<span className="sr-only"> (opens in a new tab)</span>
+									</a>
+								</li>
+							))}
+						</ol>
+					</Section>
+				) : null}
+				{fieldNote ? (
+					<p className="text-body text-copy-14">
+						Field note:{" "}
+						<Link className="link-underline" href={`/blog/${fieldNote.slug}`}>
+							{fieldNote.title}
+						</Link>
+					</p>
+				) : null}
 				{series.length > 0 ? (
 					<p className="text-body text-copy-14">
 						In{" "}

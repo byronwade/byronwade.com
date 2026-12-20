@@ -252,17 +252,15 @@ The first sale matters. The second call, referral, and reputation matter more th
 
 Growth feels exciting. Repeatability often feels boring. I would wait until scheduling, estimating, job costing, collections, supervision, and callbacks were controlled before adding another layer of volume.
 
-## Why this failure still shapes what I build
+## Why this failure still shapes how I work
 
 Wade's Plumbing & Septic closed because technical ability and demand were not enough to overcome weak business infrastructure.
 
 That sentence still hurts, but it is useful.
 
-It shapes how I think about plumbing companies. It shapes how I judge sales systems. It shapes how I lead. It also shapes [Thorbis](https://thorbis.com), the field-service platform I am building.
+It shapes how I think about plumbing companies. It shapes how I judge sales systems. It shapes how I lead. It also shapes what I teach on Leaks & Logic: job-level cost, cash movement, open commitments, customer history, team ownership, schedule capacity, communication, and the decisions that create or destroy margin.
 
-I am not interested in software that only shows a larger revenue number. I want software that makes the underlying operation harder to lie about: job-level cost, cash movement, open commitments, customer history, team ownership, schedule capacity, communication, and the decisions that create or destroy margin.
-
-Software cannot make an owner disciplined. It can make the truth visible early enough to act on it.
+A bigger revenue number is not the same as a healthier company. The truth has to be visible early enough to act on it.
 
 ## The lesson I paid for
 

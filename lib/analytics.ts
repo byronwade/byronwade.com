@@ -2,11 +2,7 @@
 
 import { track } from "@vercel/analytics";
 
-/**
- * Portfolio-specific event types for analytics tracking
- */
 type AnalyticsEvent =
-	| { name: "project_view"; properties: { projectSlug: string; projectTitle: string } }
 	| { name: "blog_post_view"; properties: { postSlug: string; postTitle: string } }
 	| { name: "resume_download"; properties: { format?: string } };
 
@@ -29,20 +25,7 @@ function trackEvent(event: AnalyticsEvent): void {
 	}
 }
 
-/**
- * Convenience functions for common portfolio events
- */
 export const analytics = {
-	/**
-	 * Track when a user views a project
-	 */
-	projectView: (slug: string, title: string) => {
-		trackEvent({ name: "project_view", properties: { projectSlug: slug, projectTitle: title } });
-	},
-
-	/**
-	 * Track when a user views a blog post
-	 */
 	blogPostView: (slug: string, title: string) => {
 		trackEvent({ name: "blog_post_view", properties: { postSlug: slug, postTitle: title } });
 	},

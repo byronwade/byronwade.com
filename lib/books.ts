@@ -1,3 +1,5 @@
+import { siteUrl } from "@/lib/site";
+
 export const BOOKS_STATUS = "Coming soon" as const;
 
 interface BookPart {
@@ -14,7 +16,7 @@ export type BookSlug = "plumbing-code-playbook" | "the-trust-sale";
 
 export interface UpcomingBook {
 	audience: string;
-	ctaHref: "/contact";
+	ctaHref: "/contact?topic=books";
 	ctaLabel: "Get notified";
 	formats: string[];
 	id: string;
@@ -28,7 +30,7 @@ export interface UpcomingBook {
 	title: string;
 }
 
-const contactPath = "/contact" as const;
+const contactPath = "/contact?topic=books" as const;
 
 const books: readonly UpcomingBook[] = [
 	{
@@ -125,4 +127,16 @@ export const booksFaq: readonly BookFaq[] = [
 
 export function getBooks(): readonly UpcomingBook[] {
 	return books;
+}
+
+export function getBook(slug: string): UpcomingBook | undefined {
+	return books.find((book) => book.slug === slug);
+}
+
+export function bookPagePath(slug: BookSlug): `/books/${BookSlug}` {
+	return `/books/${slug}`;
+}
+
+export function bookPageUrl(slug: BookSlug): string {
+	return `${siteUrl}${bookPagePath(slug)}`;
 }

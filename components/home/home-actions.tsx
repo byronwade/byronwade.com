@@ -5,14 +5,13 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRevealedEmail } from "@/hooks/use-revealed-email";
+import { youtubeSubscribeUrl } from "@/lib/youtube";
 
 const InlineContact = dynamic(
 	() => import("@/components/home/inline-contact").then((module) => module.InlineContact),
 	{ loading: () => <p role="status">Opening contact form…</p> }
 );
 
-// Existing contact flow retained within the Thorbis Showcase opening. The arrow is
-// rendered by the server parent so its glyph definition stays out of home's JavaScript.
 export function HomeActions({ arrow }: { arrow: ReactNode }) {
 	const [contactState, setContactState] = useState<"idle" | "open" | "closed">("idle");
 	const contactOpen = contactState === "open";
@@ -42,8 +41,17 @@ export function HomeActions({ arrow }: { arrow: ReactNode }) {
 						Start a conversation
 						{arrow}
 					</Button>
-					<Link prefetch={false} className="link-action" href="/projects">
-						View projects
+					<a
+						className="link-action"
+						href={youtubeSubscribeUrl()}
+						rel="noopener noreferrer"
+						target="_blank"
+					>
+						Subscribe on YouTube
+						<span className="sr-only"> (opens in a new tab)</span>
+					</a>
+					<Link prefetch={false} className="link-action" href="/videos">
+						Watch the videos
 					</Link>
 					<noscript>
 						<Link prefetch={false} className="link-action" href="/contact">

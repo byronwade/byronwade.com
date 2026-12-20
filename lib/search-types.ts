@@ -2,7 +2,7 @@
 // node:fs via the content loaders) so the client nav dock can import the types
 // without pulling server-only modules into the browser bundle.
 
-export type SearchKind = "Page" | "Project" | "Writing";
+export type SearchKind = "Page" | "Video" | "Writing" | "Book";
 
 export interface SearchEntry {
 	href: string;

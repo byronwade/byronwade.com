@@ -39,11 +39,11 @@ export async function generateMetadata({
 	if (!topic) {
 		return {};
 	}
-	const description = `Byron Wade's writing tagged ${topic.label}: ${topic.posts.length} posts from building products and running a service business.`;
+	const description = `Byron Wade's field notes tagged ${topic.label}: ${topic.posts.length} posts from plumbing work and Leaks & Logic.`;
 	return generateSEOMetadata({
-		title: `${topic.label} · Writing`,
+		title: `${topic.label} · Field Notes`,
 		description,
-		keywords: ["Blog", "Writing", topic.label, "Byron Wade"],
+		keywords: ["Field Notes", "Plumbing", topic.label, "Byron Wade"],
 		image: generateOGImageUrl({ title: topic.label, description, type: "blog" }),
 		type: "website",
 		canonical: `${siteUrl}/blog/topic/${topic.slug}`,
@@ -69,7 +69,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
 			<JsonLd
 				data={generateBreadcrumbStructuredData([
 					{ name: "Home", url: siteUrl },
-					{ name: "Blog", url: `${siteUrl}/blog` },
+					{ name: "Field Notes", url: `${siteUrl}/blog` },
 					{ name: topic.label, url },
 				])}
 			/>
@@ -96,7 +96,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
 				    (docs/PERFORMANCE.md, route chunk ownership). */}
 				<Link className="link-action w-fit" href="/blog">
 					<ArrowLeft aria-hidden="true" className="size-4" />
-					Back to writing
+					Back to field notes
 				</Link>
 			</SiteShell>
 		</>

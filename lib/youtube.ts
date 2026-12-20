@@ -17,14 +17,24 @@ export interface YoutubePlaylist {
 	url: string;
 }
 
+interface YoutubeChapter {
+	label: string;
+	seconds: number;
+	start: string;
+}
+
 export interface YoutubeVideo {
+	chapters?: YoutubeChapter[];
+	description?: string;
 	duration?: string;
 	durationLabel?: string;
+	episodeSlug?: string;
 	format: VideoFormat;
 	id: string;
 	overview: string;
 	playlists: string[];
 	publishedAt: string;
+	tags?: string[];
 	title: string;
 }
 
@@ -129,6 +139,9 @@ function readVideo(value: unknown, index: number): YoutubeVideo {
 	}
 	const duration = record.duration;
 	const durationLabel = record.durationLabel;
+	const description = record.description;
+	const episodeSlug = record.episodeSlug;
+	const tags = record.tags;
 	return {
 		id: requireId(record.id, VIDEO_ID, `video ${index} id`),
 		title: requireText(record.title, `video ${index} title`),
@@ -140,7 +153,35 @@ function readVideo(value: unknown, index: number): YoutubeVideo {
 		overview: requireText(record.overview, `video ${index} overview`),
 		...(typeof duration === "string" ? { duration } : {}),
 		...(typeof durationLabel === "string" ? { durationLabel } : {}),
+		...(typeof description === "string" ? { description } : {}),
+		...(typeof episodeSlug === "string" ? { episodeSlug } : {}),
+		...(Array.isArray(tags) && tags.every((tag) => typeof tag === "string") ? { tags } : {}),
+		...readChapters(record.chapters, index),
 	};
+}
+
+function readChapters(value: unknown, index: number): { chapters?: YoutubeChapter[] } {
+	if (value === undefined || value === null) {
+		return {};
+	}
+	if (!Array.isArray(value)) {
+		throw new Error(`YouTube video ${index} chapters must be a list`);
+	}
+	const chapters: YoutubeChapter[] = [];
+	for (const item of value) {
+		if (typeof item !== "object" || item === null) {
+			continue;
+		}
+		const record = item as Record<string, unknown>;
+		if (
+			typeof record.start === "string" &&
+			typeof record.label === "string" &&
+			typeof record.seconds === "number"
+		) {
+			chapters.push({ start: record.start, label: record.label, seconds: record.seconds });
+		}
+	}
+	return chapters.length > 0 ? { chapters } : {};
 }
 
 const youtubeCatalog = asCatalog(catalog);
@@ -204,6 +245,12 @@ export function isYoutubeVideoId(value: string): boolean {
 export function youtubeWatchUrl(id: string): string {
 	const url = new URL("/watch", YOUTUBE_WATCH_HOST);
 	url.searchParams.set("v", requireId(id, VIDEO_ID, "video id"));
+	return url.href;
+}
+
+export function youtubeWatchAt(id: string, seconds: number): string {
+	const url = new URL(youtubeWatchUrl(id));
+	url.searchParams.set("t", `${Math.max(0, Math.floor(seconds))}s`);
 	return url.href;
 }
 

@@ -1,11 +1,10 @@
-export { BlogPostViewTracker, ProjectViewTracker } from "./analytics-tracker";
+export { BlogPostViewTracker } from "./analytics-tracker";
 export { default as ErrorBoundary } from "./error-boundary";
 export {
 	IndexList,
 	IndexRow,
 	indexRowAccentClass,
 	indexRowLinkClass,
-	indexRowMarkerClass,
 } from "./index-list";
 export { Markdown } from "./markdown";
 export { MetaLine } from "./meta-line";

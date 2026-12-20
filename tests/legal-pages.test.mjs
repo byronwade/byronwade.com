@@ -47,7 +47,6 @@ const DATA_SENDING_DEPENDENCY =
 
 /** How the privacy page describes each custom analytics event. */
 const EVENT_WORDING = {
-	project_view: "viewing a project",
 	blog_post_view: "or post",
 	resume_download: "downloading the résumé",
 };

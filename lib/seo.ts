@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { UpcomingBook } from "@/lib/books";
+import { bookPageUrl, type UpcomingBook } from "@/lib/books";
 import { getContactForStructuredData } from "@/lib/contact";
 import { leaksAndLogic, publicProfiles, siteUrl, xHandle } from "@/lib/site";
 import {
@@ -15,18 +15,18 @@ import {
 const siteName = "Byron Wade";
 const profileLinks = publicProfiles.map((profile) => profile.href);
 export const defaultDescription =
-	"Byron Wade builds Thorbis, software for service businesses, drawing on experience running a plumbing company.";
+	"Byron Wade is a Georgia and California licensed master plumber. On Leaks & Logic he explains real plumbing failures and code logic, and he is writing Plumbing Code Playbook and The Trust Sale.";
 export const defaultKeywords = [
 	"Byron Wade",
-	"Thorbis",
 	"Leaks & Logic",
-	"Service Business Software",
-	"Field Service Software",
-	"Product Engineering",
-	"Web Development",
-	"TypeScript",
-	"React",
-	"Next.js",
+	"Master Plumber",
+	"Plumbing YouTube",
+	"Plumbing Code Playbook",
+	"The Trust Sale",
+	"Residential plumbing",
+	"Plumbing codes",
+	"IPC",
+	"UPC",
 ];
 const defaultAuthor = "Byron Wade";
 
@@ -84,9 +84,8 @@ export function generateMetadata(config: SEOConfig): Metadata {
 		creator: author,
 		publisher: author,
 		applicationName: siteName,
-		generator: "Next.js",
 		referrer: "origin-when-cross-origin",
-		category: "technology",
+		category: "education",
 		formatDetection: {
 			email: false,
 			address: false,
@@ -320,27 +319,38 @@ export function generatePersonStructuredData(): Record<string, unknown> {
 		url: siteUrl,
 		image: `${siteUrl}/avatar.avif`,
 		sameAs: [...profileLinks],
-		jobTitle: "Master plumber, product engineer, and Thorbis founder",
+		jobTitle: "Master Plumber, Plumbing Educator & Author",
 		worksFor: {
 			"@type": "Organization",
-			name: "Thorbis",
+			name: "Grassroots Plumbing",
 		},
+		hasCredential: [
+			{
+				"@type": "EducationalOccupationalCredential",
+				credentialCategory: "license",
+				name: "Georgia Master Plumber",
+				recognizedBy: { "@type": "GovernmentOrganization", name: "State of Georgia" },
+			},
+			{
+				"@type": "EducationalOccupationalCredential",
+				credentialCategory: "license",
+				name: "California C-36 Plumbing Contractor",
+				recognizedBy: { "@type": "GovernmentOrganization", name: "State of California" },
+			},
+		],
 		knowsAbout: [
-			"Plumbing",
-			"International Plumbing Code",
-			"PEX Piping",
-			"Drain-Waste-Vent Systems",
-			"Home Service Sales",
-			"Contractor Software",
-			"Web Development",
-			"JavaScript",
-			"React",
-			"Next.js",
-			"Node.js",
-			"TypeScript",
-			"Performance Optimization",
-			"SEO",
-			"Accessibility",
+			"Residential plumbing diagnostics",
+			"Plumbing codes (IPC/UPC)",
+			"PEX piping",
+			"Water pressure & PRVs",
+			"Drains & P-traps",
+			"Venting",
+			"Frozen pipes",
+			"Water heaters",
+			"Polybutylene",
+			"Sewer gas",
+			"Septic systems",
+			"Plumbing education",
 		],
 		description: defaultDescription,
 		address: {
@@ -352,14 +362,29 @@ export function generatePersonStructuredData(): Record<string, unknown> {
 		email: getContactForStructuredData().email,
 		hasOccupation: {
 			"@type": "Occupation",
-			name: "Product engineer",
+			name: "Master plumber",
 			occupationLocation: {
 				"@type": "City",
 				name: "Jasper, GA",
 			},
 			skills:
-				"JavaScript, TypeScript, React, Next.js, Node.js, Python, Web Performance, SEO, Accessibility",
+				"Residential plumbing diagnostics, plumbing codes, PEX, water pressure, drains, venting, water heaters, septic systems",
 		},
+	};
+}
+
+export function generateLeaksAndLogicSeriesStructuredData(): Record<string, unknown> {
+	return {
+		"@context": "https://schema.org",
+		"@type": "CreativeWorkSeries",
+		"@id": `${siteUrl}/#leaks-and-logic-series`,
+		name: leaksAndLogic.name,
+		url: `${siteUrl}/videos`,
+		description:
+			"Leaks & Logic is Byron Wade’s YouTube channel on real plumbing failures, residential diagnostics, and plumbing code explained from the field.",
+		author: { "@id": `${siteUrl}/#person` },
+		publisher: { "@id": `${siteUrl}/#leaks-and-logic` },
+		sameAs: [leaksAndLogic.channelUrl],
 	};
 }
 
@@ -395,7 +420,7 @@ function playlistSeries(playlist: YoutubePlaylist): Record<string, unknown> {
 }
 
 /**
- * Featured Leaks & Logic episode when called with no argument (used on `/work`).
+ * Featured Leaks & Logic episode when called with no argument (homepage, videos).
  * Catalog pages pass a `YoutubeVideo` so JSON-LD stays in lockstep with
  * `content/youtube/videos.json`.
  */
@@ -411,7 +436,7 @@ export function generateVideoObjectStructuredData(
 			name: featuredVideo.title,
 			alternateName: featuredVideo.label,
 			description: featuredVideo.description,
-			thumbnailUrl: `${siteUrl}${featuredVideo.thumbnailPath}`,
+			thumbnailUrl: youtubeThumbnailUrl(featuredVideo.id),
 			uploadDate: featuredVideo.uploadDate,
 			contentUrl: featuredVideo.watchUrl,
 			embedUrl: new URL(`/embed/${featuredVideo.id}`, "https://www.youtube-nocookie.com/").href,
@@ -459,19 +484,18 @@ export function generateVideoObjectStructuredData(
 }
 
 export function generateBookStructuredData(book: UpcomingBook): Record<string, unknown> {
-	const url = new URL("/books", `${siteUrl}/`);
-	url.hash = book.slug;
+	const url = bookPageUrl(book.slug);
 	return {
 		"@context": "https://schema.org",
 		"@type": "Book",
-		"@id": url.href,
+		"@id": url,
 		name: book.title,
 		...(book.subtitle ? { alternativeHeadline: book.subtitle } : {}),
 		description: book.lede,
 		inLanguage: "en",
 		author: personRef(),
 		creativeWorkStatus: "Forthcoming",
-		url: url.href,
+		url,
 		...(book.formats.length > 0 ? { bookFormat: book.formats } : {}),
 	};
 }
@@ -521,68 +545,5 @@ export function generateCollectionPageStructuredData(params: {
 				})),
 			},
 		],
-	};
-}
-
-/**
- * Generate Project structured data
- */
-export function generateProjectStructuredData(params: {
-	title: string;
-	description: string;
-	url?: string;
-	image?: string;
-	datePublished?: string;
-	category?: string;
-}): Record<string, unknown> {
-	const { title, description, url, image, datePublished, category } = params;
-	return {
-		"@context": "https://schema.org",
-		"@type": "CreativeWork",
-		name: title,
-		description,
-		author: {
-			"@type": "Person",
-			name: defaultAuthor,
-			url: siteUrl,
-		},
-		publisher: {
-			"@type": "Organization",
-			name: siteName,
-			url: siteUrl,
-			logo: {
-				"@type": "ImageObject",
-				url: `${siteUrl}/logo.avif`,
-			},
-		},
-		...(url
-			? {
-					url,
-					mainEntityOfPage: {
-						"@type": "WebPage",
-						"@id": url,
-					},
-				}
-			: {}),
-		...(image
-			? {
-					image: {
-						"@type": "ImageObject",
-						url: image,
-						width: 1200,
-						height: 630,
-					},
-				}
-			: {}),
-		...(datePublished
-			? {
-					datePublished,
-				}
-			: {}),
-		...(category
-			? {
-					keywords: category,
-				}
-			: {}),
 	};
 }

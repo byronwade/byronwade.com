@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/cron/sync-youtube",
+      "schedule": "0 6,18 * * *"
+    }
+  ],
   "git": {
     "deploymentEnabled": {
       "cursor/*": false

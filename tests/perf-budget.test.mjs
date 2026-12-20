@@ -136,7 +136,7 @@ registerHooks({
 			"--import",
 			`data:text/javascript,${encodeURIComponent(preload)}`,
 			fileURLToPath(runner),
-			"--route=/projects/thorbis",
+			"--route=/videos",
 			...(saveAssets ? ["--save-assets"] : []),
 			...(runtime ? [`--analytics-runtime=${emptyRuntime ? "" : "pinned runtime"}`] : []),
 		],
@@ -158,7 +158,7 @@ registerHooks({
 		result,
 		closed,
 		assets,
-		report: join(output, "route-budget_projects_thorbis.json"),
+		report: join(output, "route-budget_videos.json"),
 	};
 }
 
@@ -169,7 +169,7 @@ test("budget reports retain observed paint diagnostics without using them to pas
 	assert.deepEqual(saved.diagnostics.metrics.items, [metrics]);
 	assert.equal(saved.timings[0].value, 2400);
 	assert.deepEqual(saved.failures, []);
-	assert.equal(saved.route, "/projects/thorbis");
+	assert.equal(saved.route, "/videos");
 	assert.equal(saved.buildId, "synthetic-build");
 	assert.deepEqual(saved.analytics, { mode: "unmodified-local-server" });
 	assert.equal(await readFile(closed, "utf8"), "closed");

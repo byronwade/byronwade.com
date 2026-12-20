@@ -25,7 +25,7 @@ const SUBMISSION_ID = "6a19a7fe-5504-4262-8bbf-ecad29e40522";
 const valid = {
 	name: "Test Visitor",
 	email: "visitor@example.com",
-	topic: "conversation",
+	topic: "other",
 	message: "A draft that must survive a stalled delivery.",
 };
 let sendEmail;

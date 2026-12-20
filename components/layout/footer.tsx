@@ -21,20 +21,12 @@ export default function Footer() {
 					<p className="font-medium text-heading-16">Byron Wade</p>
 					<p className="text-body text-copy-14">
 						Master plumber, creator of Leaks &amp; Logic, and author of the upcoming Plumbing Code
-						Playbook and The Trust Sale. I also build software for the service businesses I know
-						firsthand.
+						Playbook and The Trust Sale. Day-to-day residential service plumbing and estimating
+						across North Georgia.
 					</p>
 					{/* 44px targets stacked flush: the boxes already space them. */}
 					<div className="flex flex-col items-start">
 						<ObfuscatedEmail className="min-h-11 text-copy-14 text-foreground" variant="link" />
-						<a
-							className="link-underline inline-flex min-h-11 items-center text-copy-13"
-							href="https://design.thorbis.com"
-							rel="noopener noreferrer"
-							target="_blank"
-						>
-							Built with Thorbis Design<span className="sr-only"> (opens in a new tab)</span>
-						</a>
 						<details className="group site-credits text-copy-13">
 							<summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
 								Artwork credits
@@ -59,7 +51,6 @@ export default function Footer() {
 					</div>
 				</div>
 				<nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-4">
-					<a href="/work">My story</a>
 					<Link href="/search" prefetch={false}>
 						Search
 					</Link>
@@ -72,12 +63,6 @@ export default function Footer() {
 							{item.label}
 						</Link>
 					))}
-					<Link
-						className="flex min-h-11 items-center text-copy-14 text-muted-foreground transition-colors hover:text-foreground"
-						href="/contact"
-					>
-						Contact
-					</Link>
 				</nav>
 			</div>
 			<div className="mx-auto mt-8 flex max-w-[71.25rem] flex-wrap items-center justify-between gap-x-6 gap-y-3 text-copy-12 text-muted-foreground">

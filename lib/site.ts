@@ -33,13 +33,14 @@ export const leaksAndLogic = {
 	channelId: "UCF9VyM1_XVkYiZ0eK-QRd5Q",
 	logoPath: "/leaks-and-logic.avif",
 	featuredVideo: {
-		id: "UlqhvQU4y0o",
-		label: "Second Leak (PEX)",
-		title: "Why Hot-Water PEX Leaks Keep Coming Back | A Master Plumber's Investigation",
-		description: "The first leak is a repair. The second leak changes the conversation.",
-		uploadDate: "2026-12-13T20:38:00Z",
-		watchUrl: "https://www.youtube.com/watch?v=UlqhvQU4y0o",
-		thumbnailPath: "/images/leaks-and-logic/second-leak-pex.avif",
+		id: "LNaVrshPBxU",
+		label: "PRV Explained",
+		title: "High Water Pressure Is Wrecking Your Plumbing (PRV Explained)",
+		description:
+			"The water main under your street can run at 150 PSI. Nothing in your house is supposed to see more than 80.",
+		uploadDate: "2026-12-19T14:00:33Z",
+		watchUrl: "https://www.youtube.com/watch?v=LNaVrshPBxU",
+		thumbnailPath: "https://i.ytimg.com/vi/LNaVrshPBxU/hqdefault.jpg",
 	},
 	playlist: {
 		id: "PLKemtKJnHNoQ",
@@ -54,8 +55,9 @@ export const leaksAndLogic = {
  * person, a healthcare recruiter in Pittsburgh, and must not be linked.
  */
 export const publicProfiles = [
+	{ name: "YouTube", href: youtubeChannelUrl },
+	{ name: "Instagram", href: "https://www.instagram.com/byronwade" },
+	{ name: "LinkedIn", href: linkedinUrl },
 	{ name: "GitHub", href: "https://github.com/byronwade" },
 	{ name: "X", href: xUrl },
-	{ name: "LinkedIn", href: linkedinUrl },
-	{ name: "YouTube", href: youtubeChannelUrl },
 ] as const;

@@ -1,7 +1,6 @@
 # byronwade.com
 
-Personal portfolio for Byron Wade, full-stack developer. An editorial homepage,
-case-study projects, a live GitHub portfolio, a Markdown blog, and a resume.
+Personal site for Byron Wade: day-to-day plumbing, [*Leaks & Logic*](https://www.youtube.com/@LeaksAndLogic) on YouTube, two upcoming books (*Plumbing Code Playbook* and *The Trust Sale*), field notes, a résumé, and contact.
 
 ## Quick start
 
@@ -15,34 +14,19 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-For project-preview UI work without ScreenshotOne, run:
-
-```bash
-npm run dev:preview -- --port 3407
-npm run dev:preview -- --port 3407 --fixture-state=retry
-```
-
-Use an available local port. This command binds to loopback and replaces the capture
-credential with a synthetic value before Next starts. The real screenshot routes
-return clearly labeled local images in all four preset sizes; they never contact
-ScreenshotOne. `success` is the default; `retry` fails the first capture of each
-target URL at each size, then succeeds; `error` keeps failing. Restart to reset fail-once state,
-and use a fresh page with the browser cache disabled when changing modes (the real
-routes retain their normal image caching). These images test controls and layout,
-not the appearance of the project sites. Ordinary `npm run dev` is unchanged;
-the fixture refuses production builds and `next start`.
-
 ## Routes
 
 | Route | Purpose |
 | ------- | --------- |
-| `/` | Editorial homepage, intro, projects, recent posts |
-| `/projects`, `/projects/[slug]` | Case studies from Markdown (`content/projects/`) |
-| `/portfolio` | Live GitHub repositories (`/api/portfolio`) |
-| `/blog`, `/blog/[slug]` | Blog from Markdown (`content/blog/`) |
-| `/resume` | Resume (with PDF export) |
+| `/` | Static *Leaks & Logic* channel homepage (`public/channel/index.html`) |
+| `/videos`, `/videos/[id]` | Public catalog from `content/youtube/videos.json` |
+| `/books`, `/books/[slug]` | Upcoming books |
+| `/blog`, `/blog/[slug]` | Field notes from Markdown (`content/blog/`) |
+| `/resume` | Résumé (with PDF export) |
 | `/contact` | Contact form (Resend) |
 | `/privacy`, `/terms` | Legal |
+
+Retired software routes (`/projects`, `/portfolio`, `/work`) permanently redirect home. `/projects/plumbing-code-playbook` permanently redirects to `/books/plumbing-code-playbook`.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full folder map.
 
@@ -77,16 +61,15 @@ and point at the code that holds the values.
 | Command | Description |
 | --------- | ------------- |
 | `npm run dev` | Dev server |
-| `npm run dev:preview -- --port 3407` | Loopback dev server with local project-preview fixtures; optional `--fixture-state=success\|retry\|error` |
 | `npm run dev:turbo` | Dev with Turbopack |
-| `npm run build` | Production build |
+| `npm run sync:youtube` | Refresh `content/youtube/videos.json` from YouTube (Data API v3 or public feeds) |
+| `npm run build` | Production build (runs `prebuild` catalog → homepage patch) |
 | `npm run lint` / `lint:fix` | Ultracite over Biome ,  **local release gate** |
 | `npm run type-check` | `next typegen` + strict TypeScript ,  **local release gate** |
 | `npm run knip` | Unused files, exports, types, deps ,  **local release gate**, at zero |
-| `npm run build` | Production build ,  **local release gate** |
 | `npm run check` | Lint, then type-check and knip |
-| `npm test` | Contact, cache-refresh, and content-date regressions; no live services (Node 22.18+) |
-| `npm run test:rendered` | Check contact semantics, portfolio client bundles, and visible content dates after `SCREENSHOTONE_ACCESS_KEY=rendered-checks npm run build` (a placeholder key, so project pages keep their previews) |
+| `npm test` | Contact, YouTube catalog, content-date, and front-matter regressions; no live services (Node 22.18+) |
+| `npm run test:rendered` | Browser contracts after `npm run build` |
 | `npm run audit:react` | react-doctor. React codebase health |
 | `npm run audit:ui` | shadcn registry/config check |
 | `npm run audit:deploy` | `vercel build` (needs a linked project) |
@@ -94,11 +77,8 @@ and point at the code that holds the values.
 | `npm run clear` | Remove `.next` and `node_modules` |
 
 Run all four release gates locally before publishing, plus `npm test` for contact
-changes and `npm run test:rendered` after the build. The checked-in Actions workflow
-is manual-only; local checks or Depot are the release gate. GitHub's separate
-default CodeQL setup still creates automatic Actions runs and needs an owner
-settings change to comply with that policy. React Scan is wired into `npm run dev`
-and never reaches production.
+or catalog changes and `npm run test:rendered` after the build. The checked-in
+Actions workflow is manual-only; local checks or Depot are the release gate.
 
 Publication dates are calendar days. Use `safeFormatDate` / `safeISODate` from
 `lib/markdown-utils.ts` for content dates and year groups, including serialized
@@ -122,20 +102,11 @@ Create `.env.local`. All are server-only except `NEXT_PUBLIC_BASE_URL`:
 
 | Variable | Used for |
 | --- | --- |
-| `GITHUB_API_TOKEN` | GitHub repos and stats on `/portfolio` |
-| `DRIBBBLE_ACCESS_TOKEN` | Dribbble shots |
-| `FIGMA_ACCESS_TOKEN` | Figma files and the `/portfolio/figma` viewer |
 | `RESEND_API_KEY` | Contact form delivery |
-| `SCREENSHOTONE_ACCESS_KEY` | Live previews on project pages, fetched server-side by `/api/screenshot/image`. Without it, project pages leave the preview out; adding it takes a redeploy |
-| `REVALIDATION_SECRET` | Authorizes `POST /api/cache/revalidate` |
+| `YOUTUBE_API_KEY` | Optional. YouTube Data API v3 for `scripts/sync-youtube.mjs` and `/api/cron/sync-youtube`. Without it, the sync uses public channel pages, Atom feeds, and oEmbed |
+| `CRON_SECRET` | Required for `/api/cron/sync-youtube`. Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`. Unset returns 503 |
+| `GITHUB_SYNC_TOKEN` | Required for the cron to persist. GitHub REST token so it can commit catalog, homepage, and episode field-note updates to `main`. A deploy hook cannot publish the catalog: `prebuild` reads the committed `videos.json`. |
 | `NEXT_PUBLIC_BASE_URL` | Overrides the site origin in canonical URLs, the sitemap, the feed and metadata. Defaults to `https://www.byronwade.com`, the host production serves; leave it unset in production |
 
-Every external fetch degrades to a usable fallback, so the site builds and runs
-with these unset. Cache refresh is disabled when `REVALIDATION_SECRET` is unset,
-empty, or whitespace-only: `POST /api/cache/revalidate` returns `401` without
-invalidating anything. With a configured secret, the JSON body must contain that
-exact secret and a tag from `CACHE_TAGS` in `lib/cache.ts`. Malformed JSON or a
-non-object body returns `400`; an invalid secret returns `401`; an authenticated
-request with an invalid tag returns `400`. Successful refreshes retain the
-`success`, `message`, and `timestamp` response. `GET` lists usage and available
-tags without exposing the configured secret or refreshing the cache.
+Every YouTube fetch degrades to a usable fallback, so the site builds and runs
+with these unset. The twice-daily cron is a no-op until `CRON_SECRET` is set.

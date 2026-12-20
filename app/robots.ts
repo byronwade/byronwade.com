@@ -28,6 +28,7 @@ const searchAndAiBots = [
 	"PerplexityBot",
 	"Applebot-Extended",
 	"anthropic-ai",
+	"Google-Extended",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -45,7 +46,6 @@ export default function robots(): MetadataRoute.Robots {
 				disallow: publicDisallow,
 			},
 			{
-				// SEO scrapers and other crawlers this site turns away entirely.
 				userAgent: [
 					"SemrushBot",
 					"AhrefsBot",

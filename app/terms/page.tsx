@@ -35,17 +35,17 @@ export default function TermsPage() {
 
 				<h2>Intellectual property</h2>
 				<p>
-					All content on this site, including code, design, text, and images, is owned by Byron Wade
-					unless otherwise noted, and may not be reproduced without permission. Project work shown
-					in the portfolio remains the property of its respective owners.
+					All content on this site, including writing, design, video, and images, is owned by Byron
+					Wade unless otherwise noted, and may not be reproduced without permission. Leaks &amp;
+					Logic episodes remain available on YouTube under YouTube&rsquo;s terms.
 				</p>
 
 				<h2>Services and quotes</h2>
 				<p>
-					Information about web development and plumbing services is provided for general reference.
-					Quotes, timelines, and pricing are estimates until confirmed in a written agreement.
-					Plumbing services are provided in accordance with applicable state licensing and
-					regulations.
+					Information about plumbing services, books, and Leaks &amp; Logic is provided for general
+					reference. Quotes, timelines, and pricing are estimates until confirmed in a written
+					agreement. Plumbing services are provided in accordance with applicable state licensing
+					and regulations.
 				</p>
 
 				<h2>Disclaimers</h2>

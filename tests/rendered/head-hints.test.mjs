@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
-import { withPortfolioFixture } from "../fixtures/portfolio-browser.mjs";
 
 // React's server renderer turns a `<link rel="preload">` element in a server
 // component into a preload hint and still renders the element, so the root
@@ -21,13 +20,7 @@ const LINK_URL = /^<([^>]+)>/;
 const LINK_REL = /;\s*rel="?([\w-]+)"?/;
 const GLOBAL_ERROR = "/_global-error";
 // Rendered on request, so the prerender manifest cannot list them.
-// The portfolio and Figma pages stream; the Figma key has no token, so it shows its fallback.
-const DYNAMIC_ROUTES = [
-	"/portfolio",
-	"/portfolio/figma/ExampleKey",
-	"/search?q=thorbis",
-	"/this-route-does-not-exist",
-];
+const DYNAMIC_ROUTES = ["/search?q=plumbing", "/this-route-does-not-exist"];
 
 /** `Link` response header entries, which arrive before any of the document. */
 function headerHints(link) {
@@ -98,21 +91,16 @@ test("prerendered pages name each resource hint once and only for hosts the brow
 });
 
 test("request-time pages name each resource hint once", { timeout: 120_000 }, async () => {
-	const found = await withPortfolioFixture((fixture) =>
-		withProductionServer(
-			async (origin) => {
-				const pages = await Promise.all(
-					DYNAMIC_ROUTES.map(async (path) => {
-						const response = await fetch(`${origin}${path}`, {
-							signal: AbortSignal.timeout(30_000),
-						});
-						return [path, hintProblems(await response.text(), response.headers.get("link"))];
-					})
-				);
-				return Object.fromEntries(pages.filter(([, problems]) => problems.length > 0));
-			},
-			{ env: { ...fixture.env, FIGMA_ACCESS_TOKEN: "" } }
-		)
-	);
+	const found = await withProductionServer(async (origin) => {
+		const pages = await Promise.all(
+			DYNAMIC_ROUTES.map(async (path) => {
+				const response = await fetch(`${origin}${path}`, {
+					signal: AbortSignal.timeout(30_000),
+				});
+				return [path, hintProblems(await response.text(), response.headers.get("link"))];
+			})
+		);
+		return Object.fromEntries(pages.filter(([, problems]) => problems.length > 0));
+	});
 	assert.deepEqual(found, {});
 });

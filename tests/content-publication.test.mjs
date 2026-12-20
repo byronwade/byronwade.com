@@ -55,39 +55,34 @@ const validDates = [
 		"2026-01-01T23:30:00-05:00",
 	],
 ];
+const blogDirectory = join(directory, "content", "blog");
+await mkdir(blogDirectory, { recursive: true });
 await Promise.all(
-	["blog", "projects"].map(async (kind) => {
-		const destination = join(directory, "content", kind);
-		await mkdir(destination, { recursive: true });
-		await Promise.all(
-			[...invalidDates, ...validDates].map(([slug, date]) =>
-				writeFile(
-					join(destination, `${slug}.md`),
-					`---\ntitle: ${slug}\n${date}---\nLocal content fixture.\n`
-				)
-			)
-		);
-	})
+	[...invalidDates, ...validDates].map(([slug, date]) =>
+		writeFile(
+			join(blogDirectory, `${slug}.md`),
+			`---\ntitle: ${slug}\n${date}---\nLocal content fixture.\n`
+		)
+	)
 );
 await writeFile(
-	join(directory, "content/blog/updated.md"),
+	join(blogDirectory, "updated.md"),
 	"---\ntitle: Updated post\ndate: 2024-01-01\nupdated: 2026-08-07\ntags: [Revised]\n---\nUpdated body.\n"
 );
 await writeFile(
-	join(directory, "content/blog/invalid-update.md"),
+	join(blogDirectory, "invalid-update.md"),
 	'---\ntitle: Invalid update\ndate: 2024-01-01\nupdated: "2026-02-30"\ntags: [Invalid update]\n---\nBody.\n'
 );
 await writeFile(
-	join(directory, "content/blog/draft.md"),
+	join(blogDirectory, "draft.md"),
 	"---\ntitle: Draft\ndate: 2026-01-01\nupdated: 2035-01-01\ndraft: true\ntags: [Revised]\n---\nDraft body.\n"
 );
 await writeFile(
-	join(directory, "content/blog/leap.md"),
+	join(blogDirectory, "leap.md"),
 	"---\ntitle: Leap\ndate: 2024-02-29\n---\nLeap day.\n"
 );
 
 const { getBlogPost, getBlogPosts, getAllBlogSlugs } = await import("../lib/blog.ts");
-const { getProject, getProjects } = await import("../lib/projects.ts");
 const { default: sitemap } = await import("../app/sitemap.ts");
 const { GET: feed } = await import("../app/feed.xml/route.ts");
 
@@ -95,17 +90,11 @@ for (const [slug] of invalidDates) {
 	test(`a ${slug} publication date cannot publish a blog post`, async () => {
 		assert.equal(await getBlogPost(slug), null);
 	});
-	test(`a ${slug} project date stays unknown without hiding the project`, async () => {
-		const project = await getProject(slug);
-		assert.ok(project);
-		assert.equal(project.date, undefined);
-	});
 }
 
 for (const [slug, , expected] of validDates) {
 	test(`${slug} dates retain their authored calendar day or timestamp`, async () => {
 		assert.equal((await getBlogPost(slug))?.date, expected);
-		assert.equal((await getProject(slug))?.date, expected);
 	});
 }
 
@@ -115,16 +104,6 @@ test("publication lists and slugs exclude invalid dates and production drafts", 
 	assert.deepEqual((await getAllBlogSlugs()).sort(), expected);
 	assert.equal(await getBlogPost("draft"), null);
 	assert.equal((await getBlogPost("invalid-update"))?.updated, undefined);
-});
-
-test("projects sort dated work first and retain every undated project", async () => {
-	const projects = await getProjects();
-	assert.equal(projects.length, invalidDates.length + validDates.length);
-	assert.deepEqual(
-		projects.slice(0, 3).map((project) => project.slug),
-		["timestamp", "calendar", "quoted"]
-	);
-	assert.ok(projects.slice(3).every((project) => project.date === undefined));
 });
 
 test("sitemap uses authored updates and omits unknown modification dates", async () => {
@@ -138,9 +117,6 @@ test("sitemap uses authored updates and omits unknown modification dates", async
 			entries.some((entry) => entry.url.endsWith(`/blog/${slug}`)),
 			false
 		);
-		const project = entries.find((entry) => entry.url.endsWith(`/projects/${slug}`));
-		assert.ok(project);
-		assert.equal(project.lastModified, undefined);
 	}
 	assert.equal(
 		entries.some((entry) => entry.url.endsWith("/blog/draft")),
@@ -158,9 +134,8 @@ test("static sitemap pages omit modification dates and stay stable as the clock 
 	const first = await sitemap();
 	for (const path of [
 		"/",
-		"/work",
-		"/projects",
-		"/portfolio",
+		"/videos",
+		"/books",
 		"/blog",
 		"/resume",
 		"/contact",
@@ -170,6 +145,13 @@ test("static sitemap pages omit modification dates and stay stable as the clock 
 		const entry = first.find((item) => new URL(item.url).pathname === path);
 		assert.ok(entry, `${path} should remain discoverable`);
 		assert.equal(entry.lastModified, undefined, `${path} has no recorded modification date`);
+	}
+	for (const path of ["/work", "/projects", "/portfolio"]) {
+		assert.equal(
+			first.some((item) => new URL(item.url).pathname === path),
+			false,
+			`${path} must not be in the sitemap`
+		);
 	}
 	context.mock.timers.setTime(Date.UTC(2040, 0, 1));
 	assert.deepEqual(await sitemap(), first, "time alone must not change sitemap entries");
@@ -192,19 +174,13 @@ test("an unquoted leap day stays February 29", async () => {
 	assert.equal((await getBlogPost("leap"))?.date, "2024-02-29T00:00:00.000Z");
 });
 
-test("an impossible unquoted date leaves the rest of the project front matter", async () => {
-	const project = await getProject("impossible-unquoted");
-	assert.ok(project);
-	assert.equal(project.title, "impossible-unquoted");
-	assert.equal(project.date, undefined);
-	assert.equal(project.content.trim(), "Local content fixture.");
-});
-
-test("RSS includes only publishable posts with valid publication dates", async () => {
+test("RSS includes only publishable posts with valid publication dates, plus latest videos", async () => {
 	const response = await feed();
 	assert.equal(response.status, 200);
 	const xml = await response.text();
-	assert.equal([...xml.matchAll(/<item>/g)].length, 6);
+	const blogItems = [...xml.matchAll(/<link>[^<]*\/blog\//g)];
+	assert.equal(blogItems.length, 6);
+	assert.ok(xml.includes("/videos/"));
 	assert.equal(xml.includes("Invalid Date"), false);
 	for (const [slug] of invalidDates) {
 		assert.equal(xml.includes(`/blog/${slug}<`), false);

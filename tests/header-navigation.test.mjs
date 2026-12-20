@@ -6,7 +6,7 @@ import { isActive, navItems } from "../components/layout/nav-config.ts";
 test("header and footer share destinations, with descriptions for mobile navigation", () => {
 	assert.deepEqual(
 		navItems.map((item) => item.href),
-		["/", "/videos", "/books", "/projects", "/portfolio", "/blog", "/resume"]
+		["/", "/videos", "/books", "/blog", "/resume", "/contact"]
 	);
 	assert.equal(new Set(navItems.map((item) => item.href)).size, navItems.length);
 	for (const item of navItems) {
@@ -20,7 +20,7 @@ test("navigation matches nested routes without matching unrelated prefixes", () 
 	for (const item of navItems) {
 		assert.equal(isActive(item, `${item.href}/case-study`), item.href !== "/");
 		assert.equal(isActive(item, `${item.href}-elsewhere`), false);
-		assert.equal(isActive(item, "/contact"), false);
+		assert.equal(isActive(item, "/contact"), item.href === "/contact");
 	}
 });
 

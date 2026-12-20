@@ -72,11 +72,9 @@ test("every parent crumb on every route links to a page that exists", async () =
 	}
 });
 
-test("Figma design files skip the missing /portfolio/figma index and hide the raw file key", () => {
-	assert.deepEqual(resolveTrail(`/portfolio/figma/${FIGMA_KEY}`, labels), [
+test("unknown nested paths skip missing parents and match the 404 trail", () => {
+	assert.deepEqual(resolveTrail(`/videos/${FIGMA_KEY}/extra`, labels), [
 		{ label: "Home", href: "/" },
-		{ label: "Portfolio", href: "/portfolio" },
-		{ label: "Design file", href: `/portfolio/figma/${FIGMA_KEY}` },
 	]);
 });
 
@@ -85,7 +83,7 @@ test("indexed pages keep their real titles", () => {
 	assert.ok(post);
 	assert.deepEqual(resolveTrail(post, labels), [
 		{ label: "Home", href: "/" },
-		{ label: "Blog", href: "/blog" },
+		{ label: "Field Notes", href: "/blog" },
 		{ label: labels[post], href: post },
 	]);
 	assert.deepEqual(resolveTrail("/", labels), [{ label: "Home", href: "/" }]);

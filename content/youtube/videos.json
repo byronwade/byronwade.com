@@ -1,201 +1,672 @@
 {
-  "channel": {
-    "id": "UCF9VyM1_XVkYiZ0eK-QRd5Q",
-    "name": "Leaks & Logic",
-    "handle": "@LeaksAndLogic",
-    "url": "https://www.youtube.com/@LeaksAndLogic"
-  },
-  "playlists": [
-    {
-      "id": "PLKemtKJnHNoQ",
-      "title": "How Plumbing Works",
-      "url": "https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
-    },
-    {
-      "id": "PLAFOHOB9fu_o",
-      "title": "Winter Plumbing",
-      "url": "https://www.youtube.com/playlist?list=PLAFOHOB9fu_o"
-    },
-    {
-      "id": "PLaEGJt1i4UiY",
-      "title": "Plumbing Shorts",
-      "url": "https://www.youtube.com/playlist?list=PLaEGJt1i4UiY"
-    }
-  ],
-  "videos": [
-    {
-      "id": "2tti5OUZqI4",
-      "title": "Why a recirculation loop changes how hot-water pipe ages",
-      "publishedAt": "2026-12-18",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A short look at why a hot-water recirculation loop changes how that pipe ages compared with a line that only moves water when a tap opens."
-    },
-    {
-      "id": "HL_CQUKALz0",
-      "title": "Two faucets, one frozen spot: which do you leave dripping?",
-      "publishedAt": "2026-12-18",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "When two faucets share one freeze-prone stretch of pipe, which one you leave dripping is a placement question, not a superstition."
-    },
-    {
-      "id": "j_suWgQXNMU",
-      "title": "Can a Sink Drain Fine and Still Let Drain Air In?",
-      "publishedAt": "2026-12-18",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A sink can empty quickly and still let drain air into the room if the trap seal is gone."
-    },
-    {
-      "id": "nYF3mO-rh4s",
-      "title": "The $950 million polybutylene settlement, explained",
-      "publishedAt": "2026-12-17",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A short explanation of the polybutylene class-action settlement and why that piping still shows up in older houses."
-    },
-    {
-      "id": "cfJo4uyYe98",
-      "title": "A syringe shows how little water compresses",
-      "publishedAt": "2026-12-17",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A syringe demo of how little water compresses, and why that matters when ice forms in a closed pipe."
-    },
-    {
-      "id": "SfRJHjvyQAw",
-      "title": "Can One Bathtub Drain Empty a Trap on Another Floor?",
-      "publishedAt": "2026-12-17",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "Whether one tub draining can pull the trap seal on a fixture a floor away, and what the vent is doing in that moment."
-    },
-    {
-      "id": "QiTK1oCUnjQ",
-      "title": "Frozen Pipes: Why They Burst Where There's No Ice, and Leak After the Thaw",
-      "publishedAt": "2026-12-16T13:00:00Z",
-      "duration": "PT15M47S",
-      "durationLabel": "15:47",
-      "format": "long",
-      "playlists": ["PLKemtKJnHNoQ", "PLAFOHOB9fu_o"],
-      "overview": "A frozen pipe often splits away from the ice plug, then leaks after the thaw. This episode walks through why the burst shows up where there is no ice, and why the drip waits until the water can move again."
-    },
-    {
-      "id": "STNXRWtqYks",
-      "title": "Hot vs cold PEX: same age, very different history",
-      "publishedAt": "2026-12-16",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "Hot and cold PEX can be the same age and still have very different service histories."
-    },
-    {
-      "id": "KTtQ2xMpWOU",
-      "title": "Why the frozen-pipe leak shows up after the thaw",
-      "publishedAt": "2026-12-16",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "The leak from a frozen pipe often appears after the thaw because ice can hold the split closed until it melts."
-    },
-    {
-      "id": "3dv7vZCyhzQ",
-      "title": "Do Air Admittance Valves Fix Sewer Gas Smells?",
-      "publishedAt": "2026-12-16",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "What an air admittance valve is for, and why it is not a catch-all fix for sewer gas smells."
-    },
-    {
-      "id": "dmDzwSLeHPc",
-      "title": "Same ceiling stain, three different failures",
-      "publishedAt": "2026-12-15",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "One ceiling stain can come from three different failures. The stain is the symptom, not the diagnosis."
-    },
-    {
-      "id": "CNwXNtBrNt4",
-      "title": "Burst pipe? Shut off the water. Never use an open flame",
-      "publishedAt": "2026-12-15",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "If a pipe has burst, shut off the water. An open flame is not a thawing tool."
-    },
-    {
-      "id": "Wczqj3_qGQ0",
-      "title": "Can a Bathroom Fan Pull Air Through a Dry Floor Drain?",
-      "publishedAt": "2026-12-15",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A bathroom fan can pull room air from wherever it can get it, including a dry floor-drain trap."
-    },
-    {
-      "id": "F2iPtZVYYOY",
-      "title": "You fixed the leak. Can you trust the rest of the pipe?",
-      "publishedAt": "2026-12-14",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "Repairing the visible leak does not automatically mean the rest of that pipe is trustworthy."
-    },
-    {
-      "id": "awtPOi3ilHI",
-      "title": "A plug of ice works like a closed valve under your house",
-      "publishedAt": "2026-12-14",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A plug of ice in a pipe acts like a closed valve: pressure can rise on one side of it."
-    },
-    {
-      "id": "MiN6kTN_Qcw",
-      "title": "Why Does My Bathroom Smell? Three Different Causes",
-      "publishedAt": "2026-12-14",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A bathroom smell can come from more than one failure. Three common causes, and why they get mixed up."
-    },
-    {
-      "id": "UlqhvQU4y0o",
-      "title": "Why Hot-Water PEX Leaks Keep Coming Back | A Master Plumber's Investigation",
-      "publishedAt": "2026-12-13T20:38:00Z",
-      "duration": "PT28M50S",
-      "durationLabel": "28:50",
-      "format": "long",
-      "playlists": ["PLKemtKJnHNoQ"],
-      "overview": "The first hot-water PEX leak is a repair. When the next one shows up on the same line, the conversation changes from a fitting to the pipe's history."
-    },
-    {
-      "id": "X7WK43rkMis",
-      "title": "How a P-Trap Can Fail Even When Your Sink Drains Perfectly",
-      "publishedAt": "2026-12-12T17:38:00Z",
-      "duration": "PT24M36S",
-      "durationLabel": "24:36",
-      "format": "long",
-      "playlists": ["PLKemtKJnHNoQ"],
-      "overview": "A sink can drain quickly and still lose its trap seal. This episode looks at how a P-trap can fail while the bowl still empties the way you expect."
-    },
-    {
-      "id": "HMX5fatGUv8",
-      "title": "Your Sink Drains Fine But Smells Like Sewer?",
-      "publishedAt": "2026-12-12",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A sink that drains fine can still smell like sewer if the trap no longer holds a seal."
-    },
-    {
-      "id": "8TpwmH0DZ10",
-      "title": "The Sewer Smell From the Bathroom You Never Use",
-      "publishedAt": "2026-12-12",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "A bathroom that sits unused can lose trap seals to evaporation and start smelling like sewer."
-    },
-    {
-      "id": "_c6KCfH2_Vw",
-      "title": "Why Trap Arm Length Matters",
-      "publishedAt": "2026-12-12",
-      "format": "short",
-      "playlists": ["PLaEGJt1i4UiY"],
-      "overview": "Trap arm length is a code measurement with a reason: too long and the trap can siphon itself dry."
-    }
-  ]
+	"channel": {
+		"id": "UCF9VyM1_XVkYiZ0eK-QRd5Q",
+		"name": "Leaks & Logic",
+		"handle": "@LeaksAndLogic",
+		"url": "https://www.youtube.com/@LeaksAndLogic"
+	},
+	"playlists": [
+		{
+			"id": "PLKemtKJnHNoQ",
+			"title": "How Plumbing Works",
+			"url": "https://www.youtube.com/playlist?list=PLKemtKJnHNoQ"
+		},
+		{
+			"id": "PLAFOHOB9fu_o",
+			"title": "Winter Plumbing",
+			"url": "https://www.youtube.com/playlist?list=PLAFOHOB9fu_o"
+		},
+		{
+			"id": "PLaEGJt1i4UiY",
+			"title": "Plumbing Shorts",
+			"url": "https://www.youtube.com/playlist?list=PLaEGJt1i4UiY"
+		}
+	],
+	"videos": [
+		{
+			"id": "JuMvjaD81Pc",
+			"title": "Is Your Pressure Reducing Valve Failing? Try This Overnight Gauge Test #Shorts",
+			"publishedAt": "2026-12-19T22:27:29+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Pipes that bang, a relief valve that drips, a toilet that keeps running, or flow that fades everywhere at once can all point to a pressure reducing valve problem. The honest test is a hose connection gauge with a second red needle that holds the highest reading it saw. Leave it overnight, and if the red needle is over 80 in the morning, that's a clue, not a diagnosis.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure",
+			"episodeSlug": "is-your-pressure-reducing-valve-failing-try-this-overnight-gauge-test-shorts",
+			"description": "Pipes that bang, a relief valve that drips, a toilet that keeps running, or flow that fades everywhere at once can all point to a pressure reducing valve problem. The honest test is a hose connection gauge with a second red needle that holds the highest reading it saw. Leave it overnight, and if the red needle is over 80 in the morning, that's a clue, not a diagnosis.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure"
+		},
+		{
+			"id": "SgLLWASTTV0",
+			"title": "Water Heater Relief Valve Keeps Dripping? It Might Not Be the Problem #Shorts",
+			"publishedAt": "2026-12-19T22:27:00+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Many pressure reducing valves work like a one-way door, so when the water in the heater heats up, the expanding water has nowhere to go and pressure climbs in every pipe. Usually the relief valve on the heater opens at 150 PSI and spits water on the floor. The relief valve was never the problem. It was doing its job.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure",
+			"episodeSlug": "water-heater-relief-valve-keeps-dripping-it-might-not-be-the-problem-shorts",
+			"description": "Many pressure reducing valves work like a one-way door, so when the water in the heater heats up, the expanding water has nowhere to go and pressure climbs in every pipe. Usually the relief valve on the heater opens at 150 PSI and spits water on the floor. The relief valve was never the problem. It was doing its job.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure"
+		},
+		{
+			"id": "oodIHoXzNZY",
+			"title": "If Your Pressure Reducing Valve Fails, Code Says It Has to Stay Open #Shorts",
+			"publishedAt": "2026-12-19T22:26:27+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "The international code says a pressure reducing valve has to be designed so that if it fails, it stays open. That keeps the water coming, but nothing in that rule says the pressure behind it stays safe. A dead valve doesn't look dead, and the shower might even feel better.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure",
+			"episodeSlug": "if-your-pressure-reducing-valve-fails-code-says-it-has-to-stay-open-shorts",
+			"description": "The international code says a pressure reducing valve has to be designed so that if it fails, it stays open. That keeps the water coming, but nothing in that rule says the pressure behind it stays safe. A dead valve doesn't look dead, and the shower might even feel better.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure"
+		},
+		{
+			"id": "mEUnrJuH3QA",
+			"title": "No Wires or Battery: How a Spring and Diaphragm Hold Water Pressure #Shorts",
+			"publishedAt": "2026-12-19T22:25:41+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Inside a pressure reducing valve it's a tug of war. The spring pushes down to open it, house pressure pushes up on the diaphragm to close it, and the plunger goes wherever those two decide. With 4 square inches of diaphragm, 50 PSI pushes up with 200 pounds, so a spring set to 200 pounds balances the valve at exactly 50.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure",
+			"episodeSlug": "no-wires-or-battery-how-a-spring-and-diaphragm-hold-water-pressure-shorts",
+			"description": "Inside a pressure reducing valve it's a tug of war. The spring pushes down to open it, house pressure pushes up on the diaphragm to close it, and the plunger goes wherever those two decide. With 4 square inches of diaphragm, 50 PSI pushes up with 200 pounds, so a spring set to 200 pounds balances the valve at exactly 50.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure"
+		},
+		{
+			"id": "kf96X5nst0Y",
+			"title": "Your Street's Water Main Can Hit 150 PSI. Your House Shouldn't See 80 #Shorts",
+			"publishedAt": "2026-12-19T22:25:01+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Street pressure can run way higher than anything in your house is supposed to see. So what's standing in between? A spring, a sheet of rubber, and an idea from the 1800s, and it comes with a second problem inside your water heater.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure",
+			"episodeSlug": "your-street-s-water-main-can-hit-150-psi-your-house-shouldn-t-see-80-shorts",
+			"description": "Street pressure can run way higher than anything in your house is supposed to see. So what's standing in between? A spring, a sheet of rubber, and an idea from the 1800s, and it comes with a second problem inside your water heater.\nFull video: https://www.youtube.com/watch?v=LNaVrshPBxU\nThe narration is an AI clone of my own voice.\n#shorts #plumbing #waterpressure"
+		},
+		{
+			"id": "aQ-5HlMXC5Q",
+			"title": "How can PEX have a 50-year projection and still fail?",
+			"publishedAt": "2026-12-19T20:00:08+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Full video: https://www.youtube.com/watch?v=UlqhvQU4y0o\nGeneral info only.\n#plumbing #PEX #Shorts",
+			"episodeSlug": "how-can-pex-have-a-50-year-projection-and-still-fail",
+			"description": "Full video: https://www.youtube.com/watch?v=UlqhvQU4y0o\nGeneral info only.\n#plumbing #PEX #Shorts"
+		},
+		{
+			"id": "LNaVrshPBxU",
+			"title": "High Water Pressure Is Wrecking Your Plumbing (PRV Explained)",
+			"publishedAt": "2026-12-19T14:00:33+00:00",
+			"format": "long",
+			"playlists": [
+				"PLKemtKJnHNoQ"
+			],
+			"overview": "The water main under your street can run at 150 PSI. Nothing in your house is supposed to see more than 80. Between them is one valve with no wires, no battery and no software: a spring, a sheet of rubber, and an idea from an 1800s textile mill.",
+			"episodeSlug": "high-water-pressure-is-wrecking-your-plumbing-prv-explained",
+			"description": "The water main under your street can run at 150 PSI. Nothing in your house is supposed to see more than 80. Between them is one valve with no wires, no battery and no software: a spring, a sheet of rubber, and an idea from an 1800s textile mill.\n\nThis is how a pressure-reducing valve works, why the code lets it fail open, the problem it creates on its own, and the one honest test that tells you if yours is still doing its job.\n\nDIY or call a pro? DIY: the overnight test, using a hose-bib pressure gauge with a red max needle on a connection the valve feeds. Call a licensed plumber to clean, rebuild, reset or replace the valve, or to add an expansion tank, because that work is on your main water line.\n\nChapters\n0:00 What's standing in between\n0:30 Why the street runs so high\n2:06 The two-thousand-year-old fix\n3:31 A weight becomes a spring\n4:58 Inside the valve\n6:30 How it holds fifty\n8:31 What the code says\n10:11 The problem it creates\n12:13 How they wear out\n13:09 The one honest test\n\nTools / parts used (general, not sponsored):\n- Hose-bib water pressure gauge with a max-reading (red) needle\n\nSources\nInternational Plumbing Code §604.8 and §604.8.1, §607.3; Uniform Plumbing Code §608.2\nWatts PRV-1 Small product page and Watts pressure-reducing valve troubleshooting guide\nUS EPA WaterSense Single-Family New Home Specification, supporting statement\nUS Patent 156,165, J. Jonson, 1874\n\nFootage\nArchive films: City Water Supply (1941, ERPI Classroom Films), Clean Waters (1945, Raphael G. Wolff Studios for General Electric, preserved by the NFPF), Pipeline to the Clouds (1951), Water (1953, Paul F. Moss and Thelma Schnee), via the Internet Archive\nSecuring pipe below the joists: Gary Grantham, U.S. Army Reserve, via DVIDS\nToilet tank refilling: Ranch9613, CC0, via Wikimedia Commons\nPexels: Monsieur Sylvain, Charlotte May, Alejandro Torres, Max Vakhtbovych, Stepan SK, Kindel Media, Ta Stevie, Zulfugar Karimov\nValve cutaways and boards drawn for this film. Narration voice generated with ElevenLabs.\n\nI'm Byron Wade, a working master plumber. Leaks & Logic is real plumbing, explained, with honest \"DIY or call a pro\" answers and no upsell.\n\nSubscribe: https://www.youtube.com/@LeaksAndLogic?sub_confirmation=1\nContact: /contact\n#plumbing\n\nDisclaimer: This video is general information only, not advice for your specific situation. Plumbing codes and permit rules vary by location. Check your local code, shut off water and power when working, and call a licensed plumber when in doubt.",
+			"chapters": [
+				{
+					"start": "0:00",
+					"label": "What's standing in between",
+					"seconds": 0
+				},
+				{
+					"start": "0:30",
+					"label": "Why the street runs so high",
+					"seconds": 30
+				},
+				{
+					"start": "2:06",
+					"label": "The two-thousand-year-old fix",
+					"seconds": 126
+				},
+				{
+					"start": "3:31",
+					"label": "A weight becomes a spring",
+					"seconds": 211
+				},
+				{
+					"start": "4:58",
+					"label": "Inside the valve",
+					"seconds": 298
+				},
+				{
+					"start": "6:30",
+					"label": "How it holds fifty",
+					"seconds": 390
+				},
+				{
+					"start": "8:31",
+					"label": "What the code says",
+					"seconds": 511
+				},
+				{
+					"start": "10:11",
+					"label": "The problem it creates",
+					"seconds": 611
+				},
+				{
+					"start": "12:13",
+					"label": "How they wear out",
+					"seconds": 733
+				},
+				{
+					"start": "13:09",
+					"label": "The one honest test",
+					"seconds": 789
+				}
+			]
+		},
+		{
+			"id": "9k8a81dlJVo",
+			"title": "Fixed the pipe. Is cold air still coming through that hole? #Shorts",
+			"publishedAt": "2026-12-19T13:03:31+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Cut out the split, put in new copper, and the repair is dry. Before anyone puts the ceiling back, go back to the little hole under the sink. If it's left the way it was found, the only thing fixed is the piece of pipe that didn't freeze.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "fixed-the-pipe-is-cold-air-still-coming-through-that-hole-shorts",
+			"description": "Cut out the split, put in new copper, and the repair is dry. Before anyone puts the ceiling back, go back to the little hole under the sink. If it's left the way it was found, the only thing fixed is the piece of pipe that didn't freeze.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes"
+		},
+		{
+			"id": "bQ6gB51O2j0",
+			"title": "Two faucets, one frozen spot: which do you leave dripping? #Shorts",
+			"publishedAt": "2026-12-19T13:02:47+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "The cold air hits the line just past the bathroom branch. The bathroom sink is about six feet away and the laundry sink is clear across the house. If you could leave one faucet dripping tonight, which would you pick? Follow the pipe with your finger.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "two-faucets-one-frozen-spot-which-do-you-leave-dripping-shorts",
+			"description": "The cold air hits the line just past the bathroom branch. The bathroom sink is about six feet away and the laundry sink is clear across the house. If you could leave one faucet dripping tonight, which would you pick? Follow the pipe with your finger.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes"
+		},
+		{
+			"id": "KlzhChpWK3w",
+			"title": "Ice on a split pipe doesn't mean the ice broke it #Shorts",
+			"publishedAt": "2026-12-19T13:02:07+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "In a 2022 copper tubing experiment, the two bare legs froze first, plugs grew on each side, pressure rose until the copper split, and the escaped water then froze. A photo of ice on the split would show the order backwards.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "ice-on-a-split-pipe-doesn-t-mean-the-ice-broke-it-shorts",
+			"description": "In a 2022 copper tubing experiment, the two bare legs froze first, plugs grew on each side, pressure rose until the copper split, and the escaped water then froze. A photo of ice on the split would show the order backwards.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"duration": "PT46S",
+			"durationLabel": "0:46",
+			"tags": [
+				"plumbing",
+				"plumber",
+				"master plumber",
+				"plumbing explained",
+				"DIY plumbing",
+				"plumbing tips",
+				"home repair",
+				"leaks and logic",
+				"plumbing code",
+				"homeowner tips"
+			]
+		},
+		{
+			"id": "y7uGx2XruqY",
+			"title": "A syringe shows how little water compresses #Shorts",
+			"publishedAt": "2026-12-19T13:01:08+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Push a plunger on an empty syringe and you squeeze the air. Fill it with water and the plunger barely moves. A mile down in the ocean, roughly 150 times atmospheric pressure changes the volume by less than one percent.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "a-syringe-shows-how-little-water-compresses-shorts",
+			"description": "Push a plunger on an empty syringe and you squeeze the air. Fill it with water and the plunger barely moves. A mile down in the ocean, roughly 150 times atmospheric pressure changes the volume by less than one percent.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes"
+		},
+		{
+			"id": "8egShvBAcRI",
+			"title": "Burst pipe? Shut off the water. Never use an open flame #Shorts",
+			"publishedAt": "2026-12-19T12:56:28+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "If a pipe bursts, shut off the water if you can get to the valve safely. Stay clear of water near electricity. If you can't find or reach the frozen section, call a licensed plumber. A 1917 newspaper was already warning people not to thaw pipes with a flame. General info only.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "burst-pipe-shut-off-the-water-never-use-an-open-flame-shorts",
+			"description": "If a pipe bursts, shut off the water if you can get to the valve safely. Stay clear of water near electricity. If you can't find or reach the frozen section, call a licensed plumber. A 1917 newspaper was already warning people not to thaw pipes with a flame. General info only.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes"
+		},
+		{
+			"id": "HOzsftDTr5M",
+			"title": "Why the frozen-pipe leak shows up after the thaw #Shorts",
+			"publishedAt": "2026-12-19T12:55:44+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Ice shuts off the supply, pressure builds, the copper opens up. Then the house warms up, the ice lets go, and the same supply that feeds the whole house feeds that split. The pipe could have been broken for hours before the first drop. A gallon every thirty seconds is thirty gallons in fifteen minutes.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "why-the-frozen-pipe-leak-shows-up-after-the-thaw-shorts",
+			"description": "Ice shuts off the supply, pressure builds, the copper opens up. Then the house warms up, the ice lets go, and the same supply that feeds the whole house feeds that split. The pipe could have been broken for hours before the first drop. A gallon every thirty seconds is thirty gallons in fifteen minutes.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes"
+		},
+		{
+			"id": "wwHAkgp3nzk",
+			"title": "A plug of ice works like a closed valve under your house #Shorts",
+			"publishedAt": "2026-12-19T12:55:03+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Once ice plugs the pipe, the water trapped between the plug and a closed faucet has nowhere to go. Water takes up about nine percent more room as ice: ten milliliters becomes about ten point nine.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "a-plug-of-ice-works-like-a-closed-valve-under-your-house-shorts",
+			"description": "Once ice plugs the pipe, the water trapped between the plug and a closed faucet has nowhere to go. Water takes up about nine percent more room as ice: ten milliliters becomes about ten point nine.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes"
+		},
+		{
+			"id": "HlksklRcCuo",
+			"title": "A water line froze shut in 23 seconds. Cooling took 3+ hours #Shorts",
+			"publishedAt": "2026-12-19T12:54:22+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "In one copper tube experiment it took 23 seconds from the first ice until the passage closed. Getting there took over three hours of cooling, and the water stayed liquid below freezing for 2 hours 10 minutes first.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "a-water-line-froze-shut-in-23-seconds-cooling-took-3-hours-shorts",
+			"description": "In one copper tube experiment it took 23 seconds from the first ice until the passage closed. Getting there took over three hours of cooling, and the water stayed liquid below freezing for 2 hours 10 minutes first.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes"
+		},
+		{
+			"id": "ZXotIARfiLo",
+			"title": "It was 12° yesterday. Why is the ceiling leaking today? #Shorts",
+			"publishedAt": "2026-12-19T12:53:37+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "A leak shows up on a warm day after a hard freeze. When did the pipe actually break? In this clip I set up a copper test where the water right at the split was still liquid.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes",
+			"episodeSlug": "it-was-12-yesterday-why-is-the-ceiling-leaking-today-shorts",
+			"description": "A leak shows up on a warm day after a hard freeze. When did the pipe actually break? In this clip I set up a copper test where the water right at the split was still liquid.\nFull video: https://youtu.be/6vpSebms0B0\n#shorts #plumbing #frozenpipes"
+		},
+		{
+			"id": "6vpSebms0B0",
+			"title": "Frozen Pipes: Why They Burst Where There's No Ice, and Leak After the Thaw",
+			"publishedAt": "2026-12-19T12:47:24+00:00",
+			"format": "long",
+			"playlists": [
+				"PLAFOHOB9fu_o"
+			],
+			"overview": "Frozen pipes and burst pipes: why a pipe can split where there's little or no ice, and why the leak often shows up later, when the house warms up. A master plumber follows one water line through a hard freeze, explains what to do if a pipe bursts, and why you should never use an open flame to thaw a frozen pipe.",
+			"episodeSlug": "frozen-pipes-why-they-burst-where-there-s-no-ice-and-leak-after-the-thaw",
+			"description": "Frozen pipes and burst pipes: why a pipe can split where there's little or no ice, and why the leak often shows up later, when the house warms up. A master plumber follows one water line through a hard freeze, explains what to do if a pipe bursts, and why you should never use an open flame to thaw a frozen pipe.\n\nYesterday it was freezing, and the kitchen ceiling was dry. Today it’s warming up and water’s coming through the drywall. When did the pipe actually break?\n\nI’m Byron Wade. In this episode of Leaks & Logic, I’ll take you inside a copper pipe as it freezes. Watch what happens to the water that’s still liquid. Then try to pick which of two faucets could give that water a way out.\n\nThe homeowner’s call is hypothetical. The damage photos and lab tests come from separate locations. The results depend on the pipe, the fittings and how the water was trapped.\n\nSubscribe for more plumbing investigations from Leaks & Logic.\n\nThe narration is an AI clone of my own voice.\nhttps://www.youtube.com/@LeaksAndLogic?sub_confirmation=1\n\nThis episode explains how pipes fail. For a suspected break in your home, contact a licensed plumber who can inspect the system in person.\n\n00:00 Why did it leak on the warmer day?\n01:02 A house with two temperatures\n02:27 The moment the pipe changes\n04:27 Where does nine percent go?\n06:01 Which faucet would you open?\n07:22 Two open ends and a broken pipe\n09:44 Why the crack runs lengthwise\n12:06 The leak waits for the thaw\n\nResearch and records\n\nJoseph G. Leane, “Forensic Engineering Research and Testing of Building Copper Tube Water Piping System Freeze Failures” (2022). Test photographs and figures excerpted for discussion. The journal lists CC BY-ND 4.0.\nhttps://doi.org/10.51501/jotnafe.v39i1.819\nhttps://creativecommons.org/licenses/by-nd/4.0/\n\nJeffrey R. Gordon, Illinois Building Research Council, Report 96-1 (1996). Freezer and test attic experiments, including figures 23, 25 and 26.\nhttps://hdl.handle.net/2142/54757\n\nNational Weather Service, Peachtree City\nhttps://www.weather.gov/ffc/December2022ClimateSummary\nAtlanta hourly observations via Iowa Environmental Mesonet\nhttps://mesonet.agron.iastate.edu/request/download.phtml\nNOAA surface map, December 24, 2022\nhttps://www.wpc.ncep.noaa.gov/dailywxmap/dwm_stnplot_20221224.html\nClayton County Water Authority, December 2022\nhttps://www.claytoncountyga.gov/wp-content/uploads/2022/12/Complexes-With-Leaks-or-Without-Water-Service-Dec-29.pdf\n\nHow water behaves under pressure\nhttps://www.usgs.gov/water-science-school/science/water-compressibility\nPipe wall stress\nhttps://mechref.engr.illinois.edu/sol/pressure.html\nFor help with a frozen pipe, see the American Red Cross guide.\nhttps://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/frozen-pipes.html\n\nPhoto and footage credits\n\nWall and air-sealing photos via U.S. Department of Energy, Building America Solution Center (PNNL), including Lifestyle.\nhttps://basc.pnnl.gov/resource-guides/insulating-plumbing-pipes\nhttps://basc.pnnl.gov/resource-guides/air-sealing-plumbing-and-piping\n\nPexels video excerpts (https://www.pexels.com/license/)\nSHOX ART 36236734, Charlotte May 5823848, Max Vakhtbovych 7239157, Zuzanna Musial 1774985, Zulfugar Karimov 32711367, Pexels clip 29251309 and Ta Stevie 34186121.\n\nWikimedia Commons photographs, cropped or reframed\nJohann H. Addicks, water through the ceiling. Original and reframed image under CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/\nhttps://commons.wikimedia.org/wiki/File:Frischwassereinbruch_durch_Geschossdecke_von_dar%C3%BCberliegender_Wohnung.jpg\n\nCC BY 3.0 https://creativecommons.org/licenses/by/3.0/\nAtomicdragon136 https://commons.wikimedia.org/wiki/File:Ceiling_water_damage.jpg\nAchim Hering https://commons.wikimedia.org/wiki/File:Copper_pipes_with_and_without_fibreglass_insulation_asj.jpg\n\nCC BY 2.0 https://creativecommons.org/licenses/by/2.0/\nTony Webster https://commons.wikimedia.org/wiki/File:Under_Sink_-_PVC_Piping.jpg\nPaul van de Velde https://commons.wikimedia.org/wiki/File:Frozen_water_tap_(26257237648).jpg",
+			"chapters": [
+				{
+					"start": "0:00",
+					"label": "Why did it leak on the warmer day?",
+					"seconds": 0
+				},
+				{
+					"start": "1:02",
+					"label": "A house with two temperatures",
+					"seconds": 62
+				},
+				{
+					"start": "2:27",
+					"label": "The moment the pipe changes",
+					"seconds": 147
+				},
+				{
+					"start": "4:27",
+					"label": "Where does nine percent go?",
+					"seconds": 267
+				},
+				{
+					"start": "6:01",
+					"label": "Which faucet would you open?",
+					"seconds": 361
+				},
+				{
+					"start": "7:22",
+					"label": "Two open ends and a broken pipe",
+					"seconds": 442
+				},
+				{
+					"start": "9:44",
+					"label": "Why the crack runs lengthwise",
+					"seconds": 584
+				},
+				{
+					"start": "12:06",
+					"label": "The leak waits for the thaw",
+					"seconds": 726
+				}
+			]
+		},
+		{
+			"id": "2tti5OUZqI4",
+			"title": "Why a recirculation loop changes how hot-water pipe ages",
+			"publishedAt": "2026-12-18",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "A short look at why a hot-water recirculation loop changes how that pipe ages compared with a line that only moves water when a tap opens.",
+			"episodeSlug": "why-a-recirculation-loop-changes-how-hot-water-pipe-ages",
+			"description": "A short look at why a hot-water recirculation loop changes how that pipe ages compared with a line that only moves water when a tap opens."
+		},
+		{
+			"id": "j_suWgQXNMU",
+			"title": "Can a Sink Drain Fine and Still Let Drain Air In?",
+			"publishedAt": "2026-12-18",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "A sink can empty quickly and still let drain air into the room if the trap seal is gone.",
+			"episodeSlug": "can-a-sink-drain-fine-and-still-let-drain-air-in",
+			"description": "A sink can empty quickly and still let drain air into the room if the trap seal is gone."
+		},
+		{
+			"id": "nYF3mO-rh4s",
+			"title": "The $950 million polybutylene settlement, explained",
+			"publishedAt": "2026-12-17",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "A short explanation of the polybutylene class-action settlement and why that piping still shows up in older houses.",
+			"episodeSlug": "the-950-million-polybutylene-settlement-explained",
+			"description": "A short explanation of the polybutylene class-action settlement and why that piping still shows up in older houses."
+		},
+		{
+			"id": "SfRJHjvyQAw",
+			"title": "Can One Bathtub Drain Empty a Trap on Another Floor?",
+			"publishedAt": "2026-12-17",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Whether one tub draining can pull the trap seal on a fixture a floor away, and what the vent is doing in that moment.",
+			"episodeSlug": "can-one-bathtub-drain-empty-a-trap-on-another-floor",
+			"description": "Whether one tub draining can pull the trap seal on a fixture a floor away, and what the vent is doing in that moment."
+		},
+		{
+			"id": "3dv7vZCyhzQ",
+			"title": "Do Air Admittance Valves Fix Sewer Gas Smells?",
+			"publishedAt": "2026-12-16",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "What an air admittance valve is for, and why it is not a catch-all fix for sewer gas smells.",
+			"episodeSlug": "do-air-admittance-valves-fix-sewer-gas-smells",
+			"description": "What an air admittance valve is for, and why it is not a catch-all fix for sewer gas smells."
+		},
+		{
+			"id": "STNXRWtqYks",
+			"title": "Hot vs cold PEX: same age, very different history",
+			"publishedAt": "2026-12-16",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Hot and cold PEX can be the same age and still have very different service histories.",
+			"episodeSlug": "hot-vs-cold-pex-same-age-very-different-history",
+			"description": "Hot and cold PEX can be the same age and still have very different service histories."
+		},
+		{
+			"id": "dmDzwSLeHPc",
+			"title": "Same ceiling stain, three different failures",
+			"publishedAt": "2026-12-15",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "One ceiling stain can come from three different failures. The stain is the symptom, not the diagnosis.",
+			"episodeSlug": "same-ceiling-stain-three-different-failures",
+			"description": "One ceiling stain can come from three different failures. The stain is the symptom, not the diagnosis."
+		},
+		{
+			"id": "Wczqj3_qGQ0",
+			"title": "Can a Bathroom Fan Pull Air Through a Dry Floor Drain?",
+			"publishedAt": "2026-12-15",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "A bathroom fan can pull room air from wherever it can get it, including a dry floor-drain trap.",
+			"episodeSlug": "can-a-bathroom-fan-pull-air-through-a-dry-floor-drain",
+			"description": "A bathroom fan can pull room air from wherever it can get it, including a dry floor-drain trap."
+		},
+		{
+			"id": "F2iPtZVYYOY",
+			"title": "You fixed the leak. Can you trust the rest of the pipe?",
+			"publishedAt": "2026-12-14",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Repairing the visible leak does not automatically mean the rest of that pipe is trustworthy.",
+			"episodeSlug": "you-fixed-the-leak-can-you-trust-the-rest-of-the-pipe",
+			"description": "Repairing the visible leak does not automatically mean the rest of that pipe is trustworthy."
+		},
+		{
+			"id": "MiN6kTN_Qcw",
+			"title": "Why Does My Bathroom Smell? Three Different Causes",
+			"publishedAt": "2026-12-14",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "A bathroom smell can come from more than one failure. Three common causes, and why they get mixed up.",
+			"episodeSlug": "why-does-my-bathroom-smell-three-different-causes",
+			"description": "A bathroom smell can come from more than one failure. Three common causes, and why they get mixed up."
+		},
+		{
+			"id": "UlqhvQU4y0o",
+			"title": "Why Hot-Water PEX Leaks Keep Coming Back | A Master Plumber's Investigation",
+			"publishedAt": "2026-12-13T20:38:13+00:00",
+			"format": "long",
+			"playlists": [
+				"PLKemtKJnHNoQ"
+			],
+			"overview": "The first leak is a repair. The second leak changes the conversation.",
+			"episodeSlug": "why-hot-water-pex-leaks-keep-coming-back-a-master-plumber-s-investigation",
+			"description": "The first leak is a repair. The second leak changes the conversation.\n\nI'm a master plumber in Georgia. In our work across hundreds of homes, the hot-water supply is where we most often notice PEX leaks. That is our field experience, not a statewide failure survey. In this video I follow the evidence from the inside of the pipe to the laboratory, through the polybutylene failures that led to a $950 million settlement obligation, and back to the Uponor allegations being made today.\n\nWhat's covered: how stabilizers and antioxidants protect PEX and how heat, water chemistry and stress can use that protection up; why a crack in the tube and a leak at a connection are different investigations; hot vs. cold PEX of the same age; what ASTM F876, F2023 and NSF/ANSI 61 actually evaluate; how recirculation changes a pipe's exposure; and what evidence I want before recommending a repipe.\n\nAllegations in lawsuits and complaints are described as allegations. Uponor disputes them. Nothing here diagnoses any specific home.\n\nChapters\n0:00 Six leaks in one home\n1:48 How a pipe wall changes\n4:56 The polybutylene years\n9:22 What changed with PEX\n11:40 Water chemistry and metals\n14:48 The hot-water loop\n18:50 Inside or outside the pipe?\n23:33 What justifies a repipe?\n\nStart here: How a P-trap works → https://www.youtube.com/watch?v=X7WK43rkMis\n\nImage credit: \"Separate example / Heating loop\" photo — Phil, CC BY-SA 4.0.\n\nGeneral info only. Not legal or engineering advice for your home; have a licensed plumber look at your actual system.\n\n#PEX #plumbing #LeaksAndLogic\nPlaylist: How Plumbing Works → https://www.youtube.com/playlist?list=PLKemtKJnHNoQ",
+			"duration": "PT28M50S",
+			"durationLabel": "28:50",
+			"chapters": [
+				{
+					"start": "0:00",
+					"label": "Six leaks in one home",
+					"seconds": 0
+				},
+				{
+					"start": "1:48",
+					"label": "How a pipe wall changes",
+					"seconds": 108
+				},
+				{
+					"start": "4:56",
+					"label": "The polybutylene years",
+					"seconds": 296
+				},
+				{
+					"start": "9:22",
+					"label": "What changed with PEX",
+					"seconds": 562
+				},
+				{
+					"start": "11:40",
+					"label": "Water chemistry and metals",
+					"seconds": 700
+				},
+				{
+					"start": "14:48",
+					"label": "The hot-water loop",
+					"seconds": 888
+				},
+				{
+					"start": "18:50",
+					"label": "Inside or outside the pipe?",
+					"seconds": 1130
+				},
+				{
+					"start": "23:33",
+					"label": "What justifies a repipe?",
+					"seconds": 1413
+				}
+			]
+		},
+		{
+			"id": "X7WK43rkMis",
+			"title": "How a P-Trap Can Fail Even When Your Sink Drains Perfectly",
+			"publishedAt": "2026-12-12T17:38:05+00:00",
+			"format": "long",
+			"playlists": [
+				"PLKemtKJnHNoQ"
+			],
+			"overview": "Why does the pipe under your sink bend? A P-trap holds water to keep sewer gas out. Your sink can drain perfectly and still lose that seal.",
+			"episodeSlug": "how-a-p-trap-can-fail-even-when-your-sink-drains-perfectly",
+			"description": "Why does the pipe under your sink bend? A P-trap holds water to keep sewer gas out. Your sink can drain perfectly and still lose that seal.\n\nSee why vents matter, how S-traps siphon and what a gurgle can tell you.\n\nByron Wade • Leaks & Logic\nSubscribe at https://www.youtube.com/@LeaksAndLogic?sub_confirmation=1\n\n00:00 A sink that drains perfectly\n01:03 How a P-trap holds water\n02:08 A bathtub on a New York roof\n03:00 Water and air in a drain stack\n03:23 Suction and backpressure\n05:42 Why vent location matters\n06:17 How an S-trap siphons\n07:12 Air admittance valves\n08:09 Early trap patents\n09:18 The Great Stink and John Snow\n10:43 How the last trickle refills a trap\n11:52 IPC vs. UPC trap arm lengths\n13:03 Inside the plumbing lab\n15:38 Measuring the trap seal\n16:59 How much water remains?\n17:58 What a P-trap can’t stop\n18:22 What’s in sewer gas?\n19:09 Dry traps in unused bathrooms\n19:58 The bathroom fans at Amoy Gardens\n21:26 Tracing a drain smell\n23:33 Checking the repair\n\nRooftop and bathroom scenes are reconstructions. Check local codes and fixture instructions.\n\nHansen’s rooftop test https://archive.org/details/plumbingfixturet00hans\nFrench & Eaton https://nvlpubs.nist.gov/nistpubs/Legacy/BMS/nbsbuildingmaterialsstructures126.pdf\n\nWikimedia Commons • Images and silent clips were cropped, graded, animated or annotated. Adaptations of individual BY-SA items carry the indicated licenses.\n\nhttps://creativecommons.org/licenses/by-sa/2.5/\nPalace of Westminster, London - Feb 2007 — Diliff https://commons.wikimedia.org/?curid=1634181\n\nhttps://creativecommons.org/licenses/by-sa/3.0/\nSifon — VanBuren https://commons.wikimedia.org/?curid=1919579\nMeca siphon — Anabelle Pouydesseau, Marlène Atzori, Jordan Baudin https://commons.wikimedia.org/?curid=30726660\nFront Load Washing Machine — Fanti Salms https://commons.wikimedia.org/?curid=134526302\nHK Sai Wan 69 Pokfulam Road 錦明閣 King Ming Mansion Trap plumbing July-2011 — Wu Samkors https://commons.wikimedia.org/?curid=15972604\nGusseisen Abwasserrohre Bleidichtung Rohrverstopfung — UuMUfQ https://commons.wikimedia.org/?curid=23809212\nStarý sifon, dřez na místě — Juandev https://commons.wikimedia.org/?curid=22043544\nOdpływ liniowy w kabinie otwartej — Aquadeko https://commons.wikimedia.org/?curid=25183480\nDrain cover with trap — KLLvr283 https://commons.wikimedia.org/?curid=6088658\nShower Repair — Hardyplants https://commons.wikimedia.org/?curid=23549568\nAmoy Garden — Billy Yellow https://commons.wikimedia.org/?curid=26652985\nStarý sifon, celkový pohled a kýbl — Juandev https://commons.wikimedia.org/?curid=22043412\nBräddavlopp tvättställ — Holger.Ellgaard https://commons.wikimedia.org/?curid=32716768\nStarý sifon, celkový pohled — Juandev https://commons.wikimedia.org/?curid=22043393\nStarý sifon, montování ven — Juandev https://commons.wikimedia.org/?curid=22043423\nStarý sifon, detail — Juandev https://commons.wikimedia.org/?curid=22043535\n\nhttps://creativecommons.org/licenses/by-sa/4.0/\nSiphon — Flexmanru https://commons.wikimedia.org/?curid=84383858\nBregenz vent — Asurnipal https://commons.wikimedia.org/?curid=158156298\nSiphon aus Gummi — XYZschaap https://commons.wikimedia.org/?curid=123442723\nSifoni vari — A7N8X https://commons.wikimedia.org/?curid=94655608\nBroadwick street pump — Whispyhistory https://commons.wikimedia.org/?curid=139349151\nToilettenspülung — Geoprofi Lars https://commons.wikimedia.org/?curid=104875717\nVintage Kohler Farmhouse Sink 1940 01 — Ecirphr https://commons.wikimedia.org/?curid=90484414\nSink and taps in the men's locker room 6 — W.carter https://commons.wikimedia.org/?curid=57016837\n-42 drain — Park taeho https://commons.wikimedia.org/?curid=97494182\nInspection camera head — Abraham Poseidon https://commons.wikimedia.org/?curid=148848015\n\nhttps://creativecommons.org/licenses/by/2.0/\nUnder Sink - PVC Piping — Tony Webster https://commons.wikimedia.org/?curid=160020488\nLeaking PVC Pipe Under Sink - P Trap (52842956605) — Tony Webster https://commons.wikimedia.org/?curid=160475495\n\nhttps://creativecommons.org/licenses/by/3.0/\nTrap5798 — mariemon (also cropped, mirrored and masked for the thumbnail) https://commons.wikimedia.org/?curid=127735989\n\nhttps://creativecommons.org/licenses/by/4.0/\nPalacio de Aguas Corrientes 20 — Sergio Moises Panei Pitrau https://commons.wikimedia.org/?curid=160465681\nPalacio de Aguas Corrientes 22 — Sergio Moises Panei Pitrau https://commons.wikimedia.org/?curid=160465687\nThe main drainage of the Metropolis — Wellcome Collection https://commons.wikimedia.org/?curid=36351119\nA running tap of water — Justeraren https://commons.wikimedia.org/?curid=147675607\n\nDaisuke Sato / U.S. Army Garrison Japan, DVIDS 719599\nThe appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.\n\nAdditional material from Pexels, Mixkit, NBS, the U.S. Patent Office, Punch, Clean Waters, City Water Supply and Water. Original score with Versilian samples.",
+			"duration": "PT24M36S",
+			"durationLabel": "24:36",
+			"chapters": [
+				{
+					"start": "0:00",
+					"label": "A sink that drains perfectly",
+					"seconds": 0
+				},
+				{
+					"start": "1:03",
+					"label": "How a P-trap holds water",
+					"seconds": 63
+				},
+				{
+					"start": "2:08",
+					"label": "A bathtub on a New York roof",
+					"seconds": 128
+				},
+				{
+					"start": "3:00",
+					"label": "Water and air in a drain stack",
+					"seconds": 180
+				},
+				{
+					"start": "3:23",
+					"label": "Suction and backpressure",
+					"seconds": 203
+				},
+				{
+					"start": "5:42",
+					"label": "Why vent location matters",
+					"seconds": 342
+				},
+				{
+					"start": "6:17",
+					"label": "How an S-trap siphons",
+					"seconds": 377
+				},
+				{
+					"start": "7:12",
+					"label": "Air admittance valves",
+					"seconds": 432
+				},
+				{
+					"start": "8:09",
+					"label": "Early trap patents",
+					"seconds": 489
+				},
+				{
+					"start": "9:18",
+					"label": "The Great Stink and John Snow",
+					"seconds": 558
+				},
+				{
+					"start": "10:43",
+					"label": "How the last trickle refills a trap",
+					"seconds": 643
+				},
+				{
+					"start": "11:52",
+					"label": "IPC vs. UPC trap arm lengths",
+					"seconds": 712
+				},
+				{
+					"start": "13:03",
+					"label": "Inside the plumbing lab",
+					"seconds": 783
+				},
+				{
+					"start": "15:38",
+					"label": "Measuring the trap seal",
+					"seconds": 938
+				},
+				{
+					"start": "16:59",
+					"label": "How much water remains?",
+					"seconds": 1019
+				},
+				{
+					"start": "17:58",
+					"label": "What a P-trap can’t stop",
+					"seconds": 1078
+				},
+				{
+					"start": "18:22",
+					"label": "What’s in sewer gas?",
+					"seconds": 1102
+				},
+				{
+					"start": "19:09",
+					"label": "Dry traps in unused bathrooms",
+					"seconds": 1149
+				},
+				{
+					"start": "19:58",
+					"label": "The bathroom fans at Amoy Gardens",
+					"seconds": 1198
+				},
+				{
+					"start": "21:26",
+					"label": "Tracing a drain smell",
+					"seconds": 1286
+				},
+				{
+					"start": "23:33",
+					"label": "Checking the repair",
+					"seconds": 1413
+				}
+			]
+		},
+		{
+			"id": "_c6KCfH2_Vw",
+			"title": "Why Trap Arm Length Matters",
+			"publishedAt": "2026-12-12",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Trap arm length is a code measurement with a reason: too long and the trap can siphon itself dry.",
+			"episodeSlug": "why-trap-arm-length-matters",
+			"description": "Trap arm length is a code measurement with a reason: too long and the trap can siphon itself dry."
+		},
+		{
+			"id": "8TpwmH0DZ10",
+			"title": "The Sewer Smell From the Bathroom You Never Use",
+			"publishedAt": "2026-12-12",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "A bathroom that sits unused can lose trap seals to evaporation and start smelling like sewer.",
+			"episodeSlug": "the-sewer-smell-from-the-bathroom-you-never-use",
+			"description": "A bathroom that sits unused can lose trap seals to evaporation and start smelling like sewer."
+		},
+		{
+			"id": "HMX5fatGUv8",
+			"title": "Your Sink Drains Fine But Smells Like Sewer?",
+			"publishedAt": "2026-12-12",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "A sink that drains fine can still smell like sewer if the trap no longer holds a seal.",
+			"episodeSlug": "your-sink-drains-fine-but-smells-like-sewer",
+			"description": "A sink that drains fine can still smell like sewer if the trap no longer holds a seal."
+		}
+	]
 }

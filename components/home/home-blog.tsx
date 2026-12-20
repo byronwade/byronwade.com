@@ -29,13 +29,13 @@ async function BlogList() {
 export function HomeBlog() {
 	return (
 		<Section
-			description="Notes from building products and running a service business."
+			description="Plumbing stories, field diagnostics, and Leaks & Logic episode notes."
 			link={
 				<Link prefetch={false} className="link-action shrink-0" href="/blog">
-					All writing
+					All field notes
 				</Link>
 			}
-			title="Writing"
+			title="Field notes"
 		>
 			<BlogList />
 		</Section>

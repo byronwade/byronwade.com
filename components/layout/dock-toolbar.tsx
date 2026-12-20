@@ -1,4 +1,4 @@
-import { Box, Hash, Moon, PenLine, Search, Sun, X } from "@/lib/icons";
+import { BookOpen, Hash, Moon, PenLine, Play, Search, Sun, X } from "@/lib/icons";
 import type { SearchEntry } from "@/lib/search-types";
 import { DockToolbarClient } from "./dock-toolbar-client";
 
@@ -18,7 +18,8 @@ export function DockToolbar({ entries }: { entries: SearchEntry[] }) {
 				close: <X weight="regular" aria-hidden="true" className="size-4" />,
 				kinds: {
 					Page: <Hash className="size-4 shrink-0 opacity-70" />,
-					Project: <Box className="size-4 shrink-0 opacity-70" />,
+					Video: <Play className="size-4 shrink-0 opacity-70" />,
+					Book: <BookOpen className="size-4 shrink-0 opacity-70" />,
 					Writing: <PenLine className="size-4 shrink-0 opacity-70" />,
 				},
 			}}

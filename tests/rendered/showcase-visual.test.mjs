@@ -3,9 +3,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
-import { withPortfolioFixture } from "../fixtures/portfolio-browser.mjs";
 
-// Visual regression for the four Showcase routes, as resolved styles rather than pixels.
+// Visual regression for Showcase routes, as resolved styles rather than pixels.
 // A committed screenshot would change with every new post or project and with each Chrome
 // release's text rasterizing, so it would fail for reasons nobody should act on. This
 // records what a design change actually moves: each visible element's resolved type,
@@ -17,36 +16,10 @@ import { withPortfolioFixture } from "../fixtures/portfolio-browser.mjs";
 // After an intended design change: UPDATE_VISUAL_BASELINE=1 node --test <this file>, then
 // review the baseline diff in the pull request like any other change.
 const BASELINE = new URL("../fixtures/showcase-visual.json", import.meta.url);
-const ROUTES = ["/work", "/projects", "/portfolio", "/blog"];
+const ROUTES = ["/blog", "/videos", "/books"];
 const WIDTHS = [390, 1280];
 const THEMES = ["light", "dark"];
 const UPDATE = process.env.UPDATE_VISUAL_BASELINE === "1";
-// /portfolio renders GitHub repositories on request. Fixed ones keep the record off
-// the live account and its shared anonymous rate limit; they cover each row variant.
-const repository = (id, name, fields) => ({
-	id,
-	name,
-	full_name: `byronwade/${name}`,
-	html_url: `https://github.com/byronwade/${name}`,
-	description: null,
-	stargazers_count: 0,
-	forks_count: 0,
-	pushed_at: "2026-09-01T00:00:00Z",
-	fork: false,
-	archived: false,
-	...fields,
-});
-const REPOSITORIES = [
-	repository(1, "thorbis", {
-		description: "Field-service platform.",
-		language: "TypeScript",
-		stargazers_count: 12,
-		forks_count: 3,
-	}),
-	repository(2, "drone-pi", { description: "Flight controller.", language: "Python" }),
-	repository(3, "realistic-face", { language: "Rust", stargazers_count: 2 }),
-	repository(4, "notes", { pushed_at: null }),
-];
 
 /** Same-origin requests only; third-party images and data answer empty in every run. */
 async function localOnly(page, origin) {
@@ -293,22 +266,17 @@ test("the four Showcase routes keep their resolved type, colour, spacing and lay
 	const cases = ROUTES.flatMap((route) =>
 		WIDTHS.flatMap((width) => THEMES.map((theme) => ({ route, width, theme })))
 	);
-	const actual = await withPortfolioFixture((fixture) => {
-		fixture.setResponse({ status: 200, body: REPOSITORIES });
-		return withProductionServer(
-			(origin) =>
-				withBrowser(context, { timeout: 30_000, protocolTimeout: 30_000 }, (browser) =>
-					cases.reduce(
-						async (pending, { route, width, theme }) => ({
-							...(await pending),
-							[`${route} ${width} ${theme}`]: await capture(browser, origin, route, width, theme),
-						}),
-						Promise.resolve({})
-					)
-				),
-			{ env: fixture.env }
-		);
-	});
+	const actual = await withProductionServer((origin) =>
+		withBrowser(context, { timeout: 30_000, protocolTimeout: 30_000 }, (browser) =>
+			cases.reduce(
+				async (pending, { route, width, theme }) => ({
+					...(await pending),
+					[`${route} ${width} ${theme}`]: await capture(browser, origin, route, width, theme),
+				}),
+				Promise.resolve({})
+			)
+		)
+	);
 	for (const [key, { styles }] of Object.entries(actual)) {
 		assert.ok(styles.length > 20, `${key} recorded only ${styles.length} styles`);
 	}

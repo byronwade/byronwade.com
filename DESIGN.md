@@ -9,8 +9,8 @@ adoption:
   agent_protocol: AGENTS.md
   research: docs/DESIGN_RESEARCH_BASIS.md
 profiles_in_use:
-  showcase: /work, /projects, /portfolio, /blog, /videos, /books
-  evidence: /resume, /projects/[slug]
+  showcase: /blog, /videos, /books
+  evidence: /resume, /blog/[slug], /books/[slug], /videos/[id]
   guided: /contact and the inline contact sheet
   shared: components/ui, app/globals.css
 profiles_not_in_use:
@@ -46,27 +46,26 @@ aliases; components/ui owns primitives. Never create a parallel palette or kit.
 
 ## 2. Site-specific intent
 
-This is Byron Wade’s personal site. Prospective clients, employers and peers
-need evidence of shipped work, readable writing and a reliable way to get in
-touch. Use plain first-person language. Keep claims qualified: the plumbing
-company’s revenue does not erase its closure. Do not copy the trades product’s
-workflow vocabulary into unrelated personal content.
+This is Byron Wade’s personal site: day-to-day plumbing, *Leaks & Logic* on
+YouTube, two upcoming books, field notes, a résumé, and contact. Visitors need
+real field evidence, honest trade writing, and a reliable way to get in touch.
+Use plain first-person language. Keep claims qualified: the plumbing company’s
+revenue does not erase its closure.
 
-`/` is the Leaks & Logic channel page (static HTML, not SiteShell). `/work` is
-compact claim-and-proof: the experience, then the current product as a framed
-specimen, then Leaks & Logic as a framed episode, then documented work and
-writing, on the 42rem reading measure. Header and footer use the wider channel
-chrome. Content renders immediately, including with JavaScript disabled. No
-viewport-height spacer, bottom-aligned hero, opacity-zero entrance or scroll
-reveal may hide that content. The header follows Thorbis's fixed 52px single
-row, with space reserved before hydration. Narrow screens use a triggered
-navigation panel; wide screens show inline links on the same surface.
+`/` is the Leaks & Logic channel page (static HTML, not SiteShell): subscribe,
+latest episodes, Shorts, the two books, and a field-note index. Header and
+footer use the wider channel chrome. Content renders immediately, including with
+JavaScript disabled. No viewport-height spacer, bottom-aligned hero,
+opacity-zero entrance or scroll reveal may hide that content. The header
+follows Thorbis's fixed 52px single row, with space reserved before hydration.
+Narrow screens use a triggered navigation panel; wide screens show inline
+links on the same surface.
 
 ## 3. Surface profiles
 
 This site uses four. `PROJECT_PROFILE.md` maps each to its routes.
 
-### 3.1 Showcase, `/work`, `/projects`, `/portfolio`, `/blog`
+### 3.1 Showcase, `/blog`, `/videos`, `/books`
 
 Public pages whose job is to make a visitor understand and decide.
 
@@ -80,7 +79,7 @@ Public pages whose job is to make a visitor understand and decide.
 Composition may be bespoke. Tokens, forms, icons, focus behavior, and motion
 vocabulary may not.
 
-### 3.2 Evidence, `/resume`, `/projects/[slug]`
+### 3.2 Evidence, `/resume`, `/blog/[slug]`, `/books/[slug]`, `/videos/[id]`
 
 Pages where the reader arrives with a question and needs a defensible answer.
 
@@ -122,11 +121,12 @@ Each page has exactly one dominant object:
 
 | Route | Dominant object |
 | --- | --- |
-| `/` | Who Byron is and the proof, not the avatar, not the nav |
-| `/projects` | The list of real case studies |
-| `/projects/[slug]` | The case study and its live artifact |
-| `/portfolio` | The repositories themselves |
-| `/blog` | The posts |
+| `/` | Who Byron is and the proof: *Leaks & Logic*, the field, the books |
+| `/videos` | The catalog of episodes |
+| `/videos/[id]` | The episode: play, description, chapters |
+| `/books` | The two forthcoming titles |
+| `/books/[slug]` | One book: outline, status, notify CTA |
+| `/blog` | Field notes |
 | `/blog/[slug]` | The prose |
 | `/resume` | The record |
 | `/contact` | The form |
@@ -311,13 +311,10 @@ states its move, and the move does not transplant to another route:
 
 | Route | Organizing move |
 | --- | --- |
-| `/` | Experience, then the current product it led to, then qualified proof, documented work and recent writing, in one column on the measure; no viewport-height preamble |
-| `/projects` | A ranked index where each row carries its own evidence: problem, outcome, status |
-| `/projects/[slug]` | The live artifact beside the story, the reader can see the thing while reading about it |
-| `/portfolio` | Raw open-source activity, pulled live, sorted by signal |
-| `/blog` | Chronology with the lede visible, so scanning is reading; topic links (`/blog/topic/[topic]`) narrow it without changing the layout |
-| `/videos` | Filterable catalog of Leaks & Logic episodes, then a per-video page with play, overview, and related work |
+| `/` | Subscribe, then latest long-form episodes, recent Shorts, both books, and a field-note index; no viewport-height preamble |
+| `/videos` | Filterable catalog of Leaks & Logic episodes, then a per-video page with play, description, and chapters |
 | `/books` | Two forthcoming titles, each with audience, outline, and a contact CTA, no invented commerce |
+| `/blog` | Chronology with the lede visible, so scanning is reading; topic links (`/blog/topic/[topic]`) narrow it without changing the layout |
 | `/resume` | One record, two reading speeds, printable |
 | `/contact` | One task, nothing else on the page competing |
 

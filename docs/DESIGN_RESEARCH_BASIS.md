@@ -22,7 +22,7 @@ abstract:
 | Visitors, subject-specific organizing move | `DESIGN.md` §7.1 assigns each route its own move and forbids transplanting one to another |
 | Cursor, the real work is the proof | The homepage leads with evidence rather than preamble |
 | Apple HIG, reduced motion changes the experience | A global `prefers-reduced-motion` block, so motion is never load-bearing |
-| WCAG 2.2, alternatives to dragging | `hooks/use-drag-resize.ts` ships arrow-key and Home handling beside the pointer path |
+| WCAG 2.2, alternatives to dragging | No drag-only control remains on this site; keep a non-drag path if one is added |
 | WCAG 2.2, focus not obscured | The floating dock must never cover a focused control |
 | Core Web Vitals | `lighthouse-budget.json`, plus field data through `@vercel/speed-insights` |
 | Design Tokens CG, one runtime truth | `app/globals.css` is the only place a design value is defined; `PROJECT_PROFILE.md` records it as the owner |
