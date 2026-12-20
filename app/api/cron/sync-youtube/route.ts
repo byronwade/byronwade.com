@@ -8,7 +8,7 @@ export const maxDuration = 60;
 
 const execFileAsync = promisify(execFile);
 const SETUP_MESSAGE =
-	"Set CRON_SECRET on the Vercel project. Optional: YOUTUBE_API_KEY for Data API v3, GITHUB_SYNC_TOKEN to commit catalog updates to main, or VERCEL_DEPLOY_HOOK_URL to trigger a rebuild without GitHub.";
+	"Set CRON_SECRET on the Vercel project. Optional: YOUTUBE_API_KEY for Data API v3. GITHUB_SYNC_TOKEN is required to commit catalog updates to main.";
 
 function unauthorized() {
 	return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -36,8 +36,7 @@ export async function GET(request: Request) {
 			}
 		);
 		return NextResponse.json(JSON.parse(stdout) as Record<string, unknown>);
-	} catch (error) {
-		const detail = error instanceof Error ? error.message : "YouTube sync failed";
-		return NextResponse.json({ error: detail }, { status: 502 });
+	} catch {
+		return NextResponse.json({ error: "YouTube sync failed" }, { status: 502 });
 	}
 }

@@ -105,8 +105,7 @@ Create `.env.local`. All are server-only except `NEXT_PUBLIC_BASE_URL`:
 | `RESEND_API_KEY` | Contact form delivery |
 | `YOUTUBE_API_KEY` | Optional. YouTube Data API v3 for `scripts/sync-youtube.mjs` and `/api/cron/sync-youtube`. Without it, the sync uses public channel pages, Atom feeds, and oEmbed |
 | `CRON_SECRET` | Required for `/api/cron/sync-youtube`. Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`. Unset returns 503 |
-| `GITHUB_SYNC_TOKEN` | Optional. GitHub REST token so the cron can commit catalog, homepage, and episode field-note updates to `main` |
-| `VERCEL_DEPLOY_HOOK_URL` | Optional. If the catalog changed and no GitHub token is set, the cron POSTs this hook instead |
+| `GITHUB_SYNC_TOKEN` | Required for the cron to persist. GitHub REST token so it can commit catalog, homepage, and episode field-note updates to `main`. A deploy hook cannot publish the catalog: `prebuild` reads the committed `videos.json`. |
 | `NEXT_PUBLIC_BASE_URL` | Overrides the site origin in canonical URLs, the sitemap, the feed and metadata. Defaults to `https://www.byronwade.com`, the host production serves; leave it unset in production |
 
 Every YouTube fetch degrades to a usable fallback, so the site builds and runs

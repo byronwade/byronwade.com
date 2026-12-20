@@ -82,6 +82,17 @@ function apiUrl(path, params) {
 	return url;
 }
 
+function requestLabel(url) {
+	try {
+		const parsed = url instanceof URL ? new URL(url.href) : new URL(String(url));
+		parsed.search = "";
+		parsed.hash = "";
+		return parsed.href;
+	} catch {
+		return "request";
+	}
+}
+
 function fetchResponse(url, init = {}) {
 	return fetch(url, {
 		...init,
@@ -101,7 +112,7 @@ async function fetchText(url, init) {
 		return { status: response.status, text: null };
 	}
 	if (!response.ok) {
-		throw new Error(`${url} answered ${response.status}`);
+		throw new Error(`${requestLabel(url)} answered ${response.status}`);
 	}
 	return { status: response.status, text: await response.text() };
 }
@@ -152,6 +163,42 @@ function collectVideoIds(source) {
 		ids.add(match[1]);
 	}
 	return ids;
+}
+
+function isChannelListingPage(html) {
+	return (
+		typeof html === "string" &&
+		html.length > 500 &&
+		html.includes(CHANNEL_ID) &&
+		html.includes("LeaksAndLogic")
+	);
+}
+
+function acceptPublicAllowlist(scrapedCount, existingCount) {
+	if (scrapedCount === 0) {
+		return false;
+	}
+	if (existingCount === 0) {
+		return scrapedCount >= 1;
+	}
+	return scrapedCount >= Math.max(1, existingCount - 2);
+}
+
+async function mapPool(items, limit, worker) {
+	if (items.length === 0) {
+		return [];
+	}
+	const out = new Array(items.length);
+	let cursor = 0;
+	async function run() {
+		while (cursor < items.length) {
+			const index = cursor;
+			cursor += 1;
+			out[index] = await worker(items[index], index);
+		}
+	}
+	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => run()));
+	return out;
 }
 
 function episodeSlug(title) {
@@ -262,6 +309,32 @@ function keepPublicVideos(videos, publicIds) {
 	return videos.filter((video) => allowed.has(video.id));
 }
 
+function needsWatchDetails(incoming, previous, playlists, shortIds) {
+	if (incoming.durationSeconds || incoming.duration || previous?.duration) {
+		return false;
+	}
+	if (shortIds.has(incoming.id)) {
+		return false;
+	}
+	const title = incoming.title || previous?.title || "";
+	const description = incoming.description || previous?.description || "";
+	return inferFormat(playlists, title, description) !== "short";
+}
+
+function cronPublishPlan({ token, changed }) {
+	if (!changed) {
+		return { action: "none", persist: null };
+	}
+	if (token) {
+		return { action: "github", persist: null };
+	}
+	return {
+		action: "blocked",
+		persist:
+			"GITHUB_SYNC_TOKEN required to persist the catalog. A deploy hook rebuilds git and would keep the previous videos.json.",
+	};
+}
+
 function mergeVideo(existing, incoming, playlists) {
 	const title = incoming.title || existing?.title || incoming.id;
 	const description =
@@ -362,28 +435,36 @@ async function collectFeedVideos() {
 
 async function collectPublicPageIds() {
 	const ids = new Set();
+	const shortIds = new Set();
 	const pages = [
-		"https://www.youtube.com/@LeaksAndLogic/videos",
-		"https://www.youtube.com/@LeaksAndLogic/shorts",
+		{ url: "https://www.youtube.com/@LeaksAndLogic/videos", shorts: false },
+		{ url: "https://www.youtube.com/@LeaksAndLogic/shorts", shorts: true },
 	];
 	const results = await Promise.all(
-		pages.map(async (url) => {
-			const { status, text } = await fetchText(url);
-			return { url, status, text };
+		pages.map(async (page) => {
+			const { status, text } = await fetchText(page.url);
+			return { ...page, status, text };
 		})
 	);
-	let fetched = 0;
-	for (const { url, status, text } of results) {
+	let authentic = 0;
+	for (const { url, shorts, status, text } of results) {
 		if (text === null) {
 			console.warn(`skip public page ${url}: ${status}`);
 			continue;
 		}
-		fetched += 1;
+		if (!isChannelListingPage(text)) {
+			console.warn(`skip public page ${url}: not a channel listing`);
+			continue;
+		}
+		authentic += 1;
 		for (const id of collectVideoIds(text)) {
 			ids.add(id);
+			if (shorts) {
+				shortIds.add(id);
+			}
 		}
 	}
-	return { ids, ok: fetched > 0 };
+	return { authentic: authentic === pages.length, ids, shortIds };
 }
 
 async function oembedTitle(id) {
@@ -394,6 +475,25 @@ async function oembedTitle(id) {
 	}
 	try {
 		const payload = JSON.parse(text);
+		return typeof payload.title === "string" ? payload.title : null;
+	} catch {
+		console.warn(`skip ${id}: oEmbed was not JSON`);
+		return null;
+	}
+}
+
+async function oembedOwned(id) {
+	const { status, text } = await fetchText(oembedUrl(id));
+	if (text === null) {
+		console.warn(`skip ${id}: oEmbed ${status}`);
+		return null;
+	}
+	try {
+		const payload = JSON.parse(text);
+		const author = `${payload.author_url ?? ""} ${payload.author_name ?? ""}`;
+		if (!/LeaksAndLogic|UCF9VyM1_XVkYiZ0eK-QRd5Q/i.test(author)) {
+			return null;
+		}
 		return typeof payload.title === "string" ? payload.title : null;
 	} catch {
 		console.warn(`skip ${id}: oEmbed was not JSON`);
@@ -417,6 +517,9 @@ async function watchDetails(id) {
 			return null;
 		}
 		if (details.isPrivate === true) {
+			return null;
+		}
+		if (typeof details.channelId === "string" && details.channelId !== CHANNEL_ID) {
 			return null;
 		}
 		const seconds = Number(details.lengthSeconds);
@@ -883,42 +986,96 @@ async function collectLiveCatalog(existing) {
 	let playlistMembership;
 	let publicIds;
 	let source = "feeds";
+	let feedOwned = new Set();
+	const shortIds = new Set(
+		existing.videos.filter((video) => video.format === "short").map((video) => video.id)
+	);
 	if (apiKey) {
 		const api = await collectApiVideos(apiKey);
 		found = api.found;
 		playlistMembership = api.playlistMembership;
 		publicIds = api.publicIds;
 		source = "api";
+		feedOwned = new Set(publicIds);
 	} else {
 		const feeds = await collectFeedVideos();
 		found = feeds.found;
 		playlistMembership = feeds.playlistMembership;
+		feedOwned = new Set(found.keys());
 		const pages = await collectPublicPageIds();
-		if (pages.ok) {
+		for (const id of pages.shortIds) {
+			shortIds.add(id);
+		}
+		if (pages.authentic && acceptPublicAllowlist(pages.ids.size, existing.videos.length)) {
 			publicIds = [...pages.ids];
 			source = "public-pages";
+			for (const id of publicIds) {
+				if (!found.has(id)) {
+					found.set(id, { id, title: "", publishedAt: "", description: "" });
+				}
+			}
 		} else {
 			console.warn("public channel pages failed; leaving the existing catalog unpruned");
 			publicIds = [...new Set([...found.keys(), ...existing.videos.map((video) => video.id)])];
 			source = "feeds-unpruned";
 		}
-		for (const id of publicIds) {
-			if (!found.has(id)) {
-				found.set(id, { id, title: "", publishedAt: "", description: "" });
-			}
-		}
 	}
 
 	const existingById = new Map(existing.videos.map((video) => [video.id, video]));
 	const allowed = new Set(publicIds);
-	const videos = [];
+	const candidates = [];
 	for (const [id, incoming] of found) {
 		if (!allowed.has(id)) {
 			continue;
 		}
 		const previous = existingById.get(id);
+		const playlists = playlistMembership.get(id) ?? previous?.playlists ?? [];
+		candidates.push({ id, incoming, previous, playlists });
+	}
+
+	const owned = [];
+	for (const item of candidates) {
+		if (item.previous || feedOwned.has(item.id)) {
+			owned.push(item);
+			continue;
+		}
+		const title = item.incoming.title || (await oembedOwned(item.id));
+		if (!title) {
+			continue;
+		}
+		item.incoming.title = item.incoming.title || title;
+		owned.push(item);
+	}
+
+	const watchNeeded = owned.filter((item) =>
+		needsWatchDetails(item.incoming, item.previous, item.playlists, shortIds)
+	);
+	const watched = await mapPool(watchNeeded, 4, async (item) => ({
+		item,
+		details: await watchDetails(item.id),
+	}));
+	for (const { item, details } of watched) {
+		if (!details) {
+			continue;
+		}
+		if (details.durationSeconds) {
+			item.incoming.durationSeconds = details.durationSeconds;
+		}
+		if (details.description && !item.incoming.description) {
+			item.incoming.description = details.description;
+		}
+		if (details.tags?.length) {
+			item.incoming.tags = details.tags;
+		}
+		if (details.title && !item.incoming.title) {
+			item.incoming.title = details.title;
+		}
+	}
+
+	const videos = [];
+	for (const { incoming, previous, playlists } of owned) {
 		if (!incoming.title) {
-			incoming.title = previous?.title || (await oembedTitle(id));
+			incoming.title = previous?.title || (await oembedTitle(incoming.id));
 			if (!incoming.title) {
 				continue;
 			}
@@ -929,19 +1086,6 @@ async function collectLiveCatalog(existing) {
 		if (!incoming.publishedAt) {
 			incoming.publishedAt = previous?.publishedAt;
 		}
-		if (!incoming.durationSeconds && incoming.format !== "short") {
-			const watched = await watchDetails(id);
-			if (watched?.durationSeconds) {
-				incoming.durationSeconds = watched.durationSeconds;
-			}
-			if (watched?.description && !incoming.description) {
-				incoming.description = watched.description;
-			}
-			if (watched?.tags?.length) {
-				incoming.tags = watched.tags;
-			}
-		}
-		const playlists = playlistMembership.get(id) ?? previous?.playlists ?? [];
 		videos.push(mergeVideo(previous, incoming, playlists));
 	}
 	videos.sort(byPublishedThenId);
@@ -1058,26 +1202,20 @@ async function runSync({ write = true, fromCatalog = false } = {}) {
 
 async function runCron() {
 	const result = await runSync({ write: false });
+	const token = process.env.GITHUB_SYNC_TOKEN?.trim();
+	const plan = cronPublishPlan({
+		changed: result.changed,
+		token,
+	});
 	let committed = false;
-	if (result.changed) {
-		const token = process.env.GITHUB_SYNC_TOKEN?.trim();
-		const hook = process.env.VERCEL_DEPLOY_HOOK_URL?.trim();
-		const message = `chore(youtube): sync public catalog (${result.total} videos)`;
-		if (token) {
-			await commitCatalogToGithub({
-				files: result.files,
-				deleted: result.removedPosts.map((name) => `content/blog/${name}`),
-				message,
-				token,
-			});
-			committed = true;
-		} else if (hook) {
-			const response = await fetch(hook, { method: "POST" });
-			if (!response.ok) {
-				throw new Error(`Deploy hook answered ${response.status}`);
-			}
-			committed = true;
-		}
+	if (plan.action === "github" && token) {
+		await commitCatalogToGithub({
+			files: result.files,
+			deleted: result.removedPosts.map((name) => `content/blog/${name}`),
+			message: `chore(youtube): sync public catalog (${result.total} videos)`,
+			token,
+		});
+		committed = true;
 	}
 	return {
 		added: result.added,
@@ -1085,6 +1223,7 @@ async function runCron() {
 		total: result.total,
 		committed,
 		source: result.source,
+		persist: plan.persist,
 	};
 }
 
@@ -1112,13 +1251,18 @@ if (isDirectRun) {
 }
 
 export {
+	acceptPublicAllowlist,
 	commitCatalogToGithub,
+	cronPublishPlan,
 	episodeSlug,
 	inferFormat,
+	isChannelListingPage,
 	keepPublicVideos,
 	mergeVideo,
+	needsWatchDetails,
 	parseChapters,
 	patchHomepage,
+	requestLabel,
 	runSync,
 	serializeCatalog,
 };

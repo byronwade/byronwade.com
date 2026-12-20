@@ -123,8 +123,9 @@ regenerates episode field notes (`content/blog/episode-*.md` with
 patches `public/channel/index.html` between the `YOUTUBE_*` HTML comment
 markers. `prebuild` runs `--from-catalog` so a production build cannot drift
 from the committed catalog. `/api/cron/sync-youtube` (twice daily) fetches
-live uploads; if the catalog changed it commits through `GITHUB_SYNC_TOKEN`
-or fires `VERCEL_DEPLOY_HOOK_URL`. It requires `CRON_SECRET`. Pages never
+live uploads; if the catalog changed it commits through `GITHUB_SYNC_TOKEN`.
+Without that token the fetched catalog is not written, because `prebuild`
+reads the committed `videos.json`. It requires `CRON_SECRET`. Pages never
 invent episode facts.
 
 Root metadata (`app/metadata.config.ts`) sets only Googlebot preview limits,
