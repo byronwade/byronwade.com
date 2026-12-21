@@ -24,6 +24,92 @@
 	],
 	"videos": [
 		{
+			"id": "9p9X5wftEMw",
+			"title": "Can Drain Pressure Push or Pull Water Out of a Trap?",
+			"publishedAt": "2026-12-21T14:00:30+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Full video: https://www.youtube.com/watch?v=X7WK43rkMis",
+			"episodeSlug": "can-drain-pressure-push-or-pull-water-out-of-a-trap",
+			"description": "Full video: https://www.youtube.com/watch?v=X7WK43rkMis"
+		},
+		{
+			"id": "RYx1hHk6wVM",
+			"title": "Why Your Outdoor Faucet Sprays Water (Hose Bibb Vacuum Breaker Explained)",
+			"publishedAt": "2026-12-21T02:00:20+00:00",
+			"format": "long",
+			"playlists": [],
+			"overview": "Ever shut off a garden hose and get sprayed by that small brass fitting on your outdoor faucet? That part is a hose bibb vacuum breaker, and it is there to stop dirty water from siphoning back into your home's drinking water. Here is how it works, why it sprays when you turn the hose off, and what to check if it leaks or freezes.",
+			"episodeSlug": "why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained",
+			"description": "Ever shut off a garden hose and get sprayed by that small brass fitting on your outdoor faucet? That part is a hose bibb vacuum breaker, and it is there to stop dirty water from siphoning back into your home's drinking water. Here is how it works, why it sprays when you turn the hose off, and what to check if it leaks or freezes.\n\nI’m Byron Wade. In this episode of Leaks & Logic, we look at a documented Texas pesticide incident, the limits of a hose connection vacuum breaker, and why an older faucet can raise a different code question than a new installation.\n\n00:00 The fitting on your faucet\n00:52 How a garden hose can flow backward\n02:01 A pesticide tank in Texas\n02:44 Inside the vacuum breaker\n03:37 Backpressure and continuous pressure\n05:10 Corpus Christi’s water advisory\n06:24 Where the rules came from\n07:23 Air gaps and movable outlets\n07:43 Plumbing codes and local requirements\n09:34 What to check at your faucet\n\nCheck the device listing, manufacturer instructions, locally adopted code and water supplier requirements. The animations are functional diagrams. Laboratory and field footage is illustrative.\n\nSources and further reading\nTexas Commission on Environmental Quality https://www.tceq.texas.gov/drinkingwater/cross-connection\nEPA Cross-Connection Control Manual https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=9100MH4V.txt\nASSE product standards https://asse-plumbing.org/standards/product-standards\nCDC outbreak surveillance https://www.cdc.gov/mmwr/volumes/73/ss/ss7301a1.htm\nICC CodeNotes https://www.iccsafe.org/building-safety-journal/bsj-technical/codenotes-backflow-preventers-and-protection-of-water-supply/\n\nProduct photo courtesy of Watts, Series 8. Lab footage by Jini Ryan, US EPA via DVIDS. The appearance of U.S. Department of Defense visual information does not imply or constitute DoD endorsement. Additional footage via Pexels.",
+			"chapters": [
+				{
+					"start": "0:00",
+					"label": "The fitting on your faucet",
+					"seconds": 0
+				},
+				{
+					"start": "0:52",
+					"label": "How a garden hose can flow backward",
+					"seconds": 52
+				},
+				{
+					"start": "2:01",
+					"label": "A pesticide tank in Texas",
+					"seconds": 121
+				},
+				{
+					"start": "2:44",
+					"label": "Inside the vacuum breaker",
+					"seconds": 164
+				},
+				{
+					"start": "3:37",
+					"label": "Backpressure and continuous pressure",
+					"seconds": 217
+				},
+				{
+					"start": "5:10",
+					"label": "Corpus Christi’s water advisory",
+					"seconds": 310
+				},
+				{
+					"start": "6:24",
+					"label": "Where the rules came from",
+					"seconds": 384
+				},
+				{
+					"start": "7:23",
+					"label": "Air gaps and movable outlets",
+					"seconds": 443
+				},
+				{
+					"start": "7:43",
+					"label": "Plumbing codes and local requirements",
+					"seconds": 463
+				},
+				{
+					"start": "9:34",
+					"label": "What to check at your faucet",
+					"seconds": 574
+				}
+			]
+		},
+		{
+			"id": "aI1hGsHodk8",
+			"title": "Ten leaks in one house are not ten houses",
+			"publishedAt": "2026-12-20T20:00:39+00:00",
+			"format": "short",
+			"playlists": [
+				"PLaEGJt1i4UiY"
+			],
+			"overview": "Full video: https://www.youtube.com/watch?v=UlqhvQU4y0o\nGeneral info only.\n#plumbing #PEX #Shorts",
+			"episodeSlug": "ten-leaks-in-one-house-are-not-ten-houses",
+			"description": "Full video: https://www.youtube.com/watch?v=UlqhvQU4y0o\nGeneral info only.\n#plumbing #PEX #Shorts"
+		},
+		{
 			"id": "JuMvjaD81Pc",
 			"title": "Is Your Pressure Reducing Valve Failing? Try This Overnight Gauge Test #Shorts",
 			"publishedAt": "2026-12-19T22:27:29+00:00",
