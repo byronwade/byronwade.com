@@ -13,6 +13,9 @@ export function BookArticle({
 	linked?: boolean;
 }) {
 	const Title = heading;
+	// Sections sit one level below the title: h2 on a book's own page, h3 on /books.
+	// No font-heading (Inter either way): channel.css enlarges `article h2.font-heading`.
+	const Section = heading === "h1" ? "h2" : "h3";
 	const title = linked ? (
 		<Link className="link-underline" href={bookPagePath(book.slug)}>
 			{book.title}
@@ -57,7 +60,7 @@ export function BookArticle({
 			</div>
 			{book.parts.length > 0 ? (
 				<div className="flex flex-col gap-3">
-					<h3 className="font-heading font-medium text-copy-16 text-foreground">Outline</h3>
+					<Section className="font-medium text-copy-16 text-foreground">Outline</Section>
 					<ol className="flex flex-col gap-4">
 						{book.parts.map((part, partIndex) => (
 							<li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1" key={part.title}>
@@ -73,9 +76,7 @@ export function BookArticle({
 			) : null}
 			{book.supplements && book.supplements.length > 0 ? (
 				<div className="flex flex-col gap-2">
-					<h3 className="font-heading font-medium text-copy-16 text-foreground">
-						Also in the book
-					</h3>
+					<Section className="font-medium text-copy-16 text-foreground">Also in the book</Section>
 					<ul className="flex list-disc flex-col gap-1 pl-5 text-copy-14">
 						{book.supplements.map((item) => (
 							<li key={item}>{item}</li>
