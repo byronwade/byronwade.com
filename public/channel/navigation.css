@@ -1,0 +1,143 @@
+/* Channel header: primary links, Contact, and the Menu directory (a <details> panel, no JS). */
+
+.bw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bw-actions > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 610;
+  letter-spacing: -0.035em;
+}
+
+.bw-toggle {
+  position: relative;
+}
+
+.bw-toggle > summary {
+  gap: 10px;
+  padding: 11px 18px;
+  border: 1.5px solid;
+  background: transparent;
+  color: var(--paper);
+  font-weight: 610;
+  letter-spacing: -0.035em;
+}
+
+.bw-toggle > summary i {
+  position: relative;
+  width: 14px;
+  height: 8px;
+  border-block: 1.5px solid currentColor;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.bw-toggle[open] > summary {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.bw-toggle[open] > summary i {
+  border-color: transparent;
+}
+
+.bw-toggle[open] > summary i::before,
+.bw-toggle[open] > summary i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  border-top: 1.5px solid currentColor;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.bw-toggle[open] > summary i::after {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.bw-panel {
+  display: block;
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(680px, 88vw);
+  padding: 24px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--paper) 5%, var(--ink));
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+}
+
+.bw-directory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 28px;
+}
+
+.bw-directory h2 {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+
+.bw-directory a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+  font-weight: 610;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.bw-directory .icon {
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bw-toggle > summary:hover {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 760px) {
+  .bw-primary,
+  .bw-actions > a {
+    display: none;
+  }
+
+  .bw-panel {
+    position: fixed;
+    top: 76px;
+    right: 5%;
+    left: 5%;
+    width: auto;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    padding: 20px 22px 24px;
+  }
+
+  .bw-directory {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}

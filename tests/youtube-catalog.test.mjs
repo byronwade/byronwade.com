@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
+import { HOMEPAGE_LONG_FORM } from "../scripts/sync-youtube.mjs";
 
 registerHooks({
 	resolve(specifier, context, nextResolve) {
@@ -74,7 +75,9 @@ test("the channel homepage lists the current catalog", async () => {
 	assert.ok(
 		html.includes(`<!-- YOUTUBE_COUNT_START -->${videos.length}<!-- YOUTUBE_COUNT_END -->`)
 	);
-	for (const video of longs) {
+	// The homepage shows the newest long-form episodes; /videos lists the rest.
+	assert.equal((HOMEPAGE_LONG_FORM - 1) % 2, 0, "lead card plus full rows of two");
+	for (const video of longs.slice(0, HOMEPAGE_LONG_FORM)) {
 		assert.ok(html.includes(`data-id="${video.id}"`), video.id);
 	}
 	assert.equal(html.includes("QiTK1oCUnjQ"), false);
