@@ -38,7 +38,8 @@ const MARKERS = {
 	jsonld: ["<!-- YOUTUBE_JSONLD_START -->", "<!-- YOUTUBE_JSONLD_END -->"],
 	count: ["<!-- YOUTUBE_COUNT_START -->", "<!-- YOUTUBE_COUNT_END -->"],
 };
-const HOMEPAGE_LONG_FORM = 4;
+// Lead episode spans the grid; the other four fill two full rows of two.
+const HOMEPAGE_LONG_FORM = 5;
 const HOMEPAGE_SHORTS = 4;
 const NON_SLUG = /[^a-z0-9]+/g;
 const EDGE_DASHES = /^-+|-+$/g;
@@ -971,6 +972,14 @@ function scriptJson(payload) {
 	return JSON.stringify(payload, null, 2).replaceAll("<", "\\u003c");
 }
 
+// Channel chrome uses the page's inline SVG sprite, never Unicode arrow glyphs.
+function arrowGlyphsToSvg(html) {
+	return html.replaceAll(
+		'<span aria-hidden="true">↗</span>',
+		'<svg class="icon icon-out" aria-hidden="true"><use href="#icon-out" /></svg>'
+	);
+}
+
 function patchHomepage(html, catalog) {
 	const longForm = catalog.videos
 		.filter((video) => video.format === "long")
@@ -985,7 +994,7 @@ function patchHomepage(html, catalog) {
 	let next = replaceMarked(html, MARKERS.episodes, `          ${episodes}`);
 	next = replaceMarked(next, MARKERS.shorts, `          ${shortCards}`);
 	next = replaceMarked(next, MARKERS.jsonld, renderJsonLd(catalog).trimEnd());
-	return replaceAllCounts(next, catalog.videos.length);
+	return arrowGlyphsToSvg(replaceAllCounts(next, catalog.videos.length));
 }
 
 async function collectLiveCatalog(existing) {
@@ -1263,6 +1272,7 @@ export {
 	commitCatalogToGithub,
 	cronPublishPlan,
 	episodeSlug,
+	HOMEPAGE_LONG_FORM,
 	inferFormat,
 	isChannelListingPage,
 	keepPublicVideos,

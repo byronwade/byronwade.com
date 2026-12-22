@@ -26,6 +26,7 @@ const CLOUDFLARE_ONLY = [
 	"docs/CLOUDFLARE.md",
 ];
 const CHANNEL_ASSETS = ["index.html", "site.css", "site.js", "inter.woff2", "leaks-and-logic.webp"];
+const LOCAL_ASSET = /(?:href|src)="\/(channel\/[^"#?]+)"/g;
 const UI_EMOJI = /\p{Extended_Pictographic}|[↗↓↑×✅🚧]/u;
 const CHANNEL_CONTACT_RULE = /\.channel-contact \{[\s\S]*?\n {2}\}/;
 const VIDEO_COUNT_LABEL =
@@ -233,4 +234,13 @@ test("book eyebrows on the orange band meet AA contrast for small text", async (
 	const [light, dark] = [luminance(accent), luminance(mixed)].sort((a, b) => b - a);
 	const ratio = (light + 0.05) / (dark + 0.05);
 	assert.ok(ratio >= 4.5, `eyebrow ${mixed} on ${accent} is ${ratio.toFixed(2)}:1`);
+});
+
+test("every /channel asset the homepage links exists in public", async () => {
+	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
+	const paths = [...html.matchAll(LOCAL_ASSET)].map((match) => match[1]);
+	assert.ok(paths.includes("channel/navigation.css"), "header stylesheet is linked");
+	for (const path of paths) {
+		assert.equal(existsSync(new URL(`public/${path}`, ROOT)), true, `${path} is missing`);
+	}
 });
