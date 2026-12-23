@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/common/json-ld";
 import { pageTitleClass, Section } from "@/components/layout/page";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Link } from "@/components/ui/link";
+import { VideoDescription } from "@/components/videos/video-description";
 import { YoutubePlayer } from "@/components/videos/youtube-player";
 import { getBlogPostByYoutubeId } from "@/lib/blog";
 import { Play } from "@/lib/icons";
@@ -103,7 +104,10 @@ export default async function VideoPage({ params }: VideoPageProps) {
 					title={video.title}
 					videoId={video.id}
 				/>
-				<p className="whitespace-pre-wrap text-body text-copy-16 leading-relaxed">{description}</p>
+				<VideoDescription
+					description={description}
+					hasChapters={Boolean(video.chapters && video.chapters.length > 0)}
+				/>
 				{video.chapters && video.chapters.length > 0 ? (
 					<Section title="Chapters">
 						<ol className="flex flex-col gap-2">
