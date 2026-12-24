@@ -81,6 +81,7 @@ test("the channel homepage lists the current catalog", async () => {
 	assert.equal((HOMEPAGE_LONG_FORM - 1) % 2, 0, "lead card plus full rows of two");
 	for (const video of longs.slice(0, HOMEPAGE_LONG_FORM)) {
 		assert.ok(html.includes(`data-id="${video.id}"`), video.id);
+		assert.ok(html.includes(`href="/videos/${video.id}"`), video.id);
 	}
 	assert.equal(html.includes("QiTK1oCUnjQ"), false);
 	assert.equal(html.includes("HL_CQUKALz0"), false);

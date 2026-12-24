@@ -84,6 +84,23 @@ test("GET / is rewritten to the static channel document, not a Worker", async ()
 	assert.deepEqual(rewrites.beforeFiles, [{ destination: "/channel/index.html", source: "/" }]);
 	const redirects = await config.redirects();
 	assert.ok(redirects.some((rule) => rule.source === "/book" && rule.destination === "/books"));
+	assert.ok(
+		redirects.some(
+			(rule) =>
+				rule.source ===
+					"/blog/episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained" &&
+				rule.destination === "/blog/episode-why-your-outdoor-faucet-sprays-water-it-s-not-broken" &&
+				rule.permanent === true
+		)
+	);
+	for (const source of ["/blog/topic/product-engineering", "/blog/topic/product"]) {
+		assert.ok(
+			redirects.some(
+				(rule) => rule.source === source && rule.destination === "/blog" && rule.permanent === true
+			),
+			source
+		);
+	}
 	for (const source of ["/rss.xml", "/feed", "/rss"]) {
 		assert.ok(
 			redirects.some(
@@ -117,6 +134,7 @@ test("channel HTML names Leaks & Logic, the PEX episode, and the playlist", asyn
 	assert.equal(html.includes(youtubeChannelUrl), true);
 	assert.equal(html.includes(leaksAndLogic.featuredVideo.watchUrl), true);
 	assert.equal(html.includes(`data-id="${leaksAndLogic.featuredVideo.id}"`), true);
+	assert.equal(html.includes(`href="/videos/${leaksAndLogic.featuredVideo.id}"`), true);
 	assert.equal(html.includes(leaksAndLogic.playlist.url), true);
 	assert.match(html, FIELD_SECTION);
 	assert.ok(html.includes("/contact?topic=episode-question"));

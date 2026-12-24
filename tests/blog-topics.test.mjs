@@ -11,9 +11,14 @@ registerHooks({
 	},
 });
 
-const { getBlogPosts, getBlogTopics, topicPostCountLabel, topicSlug } = await import(
-	"../lib/blog.ts"
-);
+const {
+	getBlogPost,
+	getBlogPostByYoutubeId,
+	getBlogPosts,
+	getBlogTopics,
+	topicPostCountLabel,
+	topicSlug,
+} = await import("../lib/blog.ts");
 
 test("every published post tag has a topic page slug", async () => {
 	const posts = await getBlogPosts();
@@ -47,4 +52,24 @@ test("every published post tag has a topic page slug", async () => {
 test("topic copy uses a singular noun for a single post", () => {
 	assert.equal(topicPostCountLabel(1), "1 post");
 	assert.equal(topicPostCountLabel(2), "2 posts");
+});
+
+test("the redirected outdoor faucet slug is unpublished and field notes use the current slug", async () => {
+	const posts = await getBlogPosts();
+	assert.equal(
+		posts.some(
+			(post) =>
+				post.slug ===
+				"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained"
+		),
+		false
+	);
+	assert.equal(
+		await getBlogPost(
+			"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained"
+		),
+		null
+	);
+	const note = await getBlogPostByYoutubeId("RYx1hHk6wVM");
+	assert.equal(note?.slug, "episode-why-your-outdoor-faucet-sprays-water-it-s-not-broken");
 });
