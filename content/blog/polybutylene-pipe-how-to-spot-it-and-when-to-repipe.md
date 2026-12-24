@@ -13,7 +13,7 @@ If the water lines in your house are flexible gray or blue plastic, and the hous
 
 I am a Georgia and California licensed master plumber. I work residential service in North Georgia. I still find polybutylene in older houses, usually after a leak, a home inspection, or an insurance question. This field note is how I identify it, why it fails, and how I talk through repair versus a full repipe. It is general information, not a diagnosis of your house. Have a licensed plumber look at the actual system.
 
-The short history of the class-action settlement is in this [Leaks & Logic episode](/videos/nYF3mO-rh4s). The longer investigation into how a plastic water line ages, and when a second leak changes the conversation, is in [Why Hot-Water PEX Leaks Keep Coming Back](/videos/UlqhvQU4y0o).
+The short history of the class-action settlement is in this [Leaks & Logic episode](/videos/nYF3mO-rh4s). The longer investigation into how a plastic water line ages, and when a second leak changes the conversation, is in [Why Hot-Water PEX Leaks Keep Coming Back](/videos/UlqhvQU4y0o) and the matching [field note](/blog/why-hot-water-pex-leaks-keep-coming-back).
 
 ## The short answer
 
@@ -82,7 +82,7 @@ A lot of the early failures were at **plastic insert fittings**, not only in the
 
 ### The $950 million settlement does not inspect your house
 
-There was a large U.S. class-action settlement tied to polybutylene plumbing, on the order of **$950 million**. I explain that history in [The $950 million polybutylene settlement, explained](/videos/nYF3mO-rh4s).
+There was a large U.S. class-action settlement tied to polybutylene plumbing, on the order of **$950 million**. I explain that history in [The $950 million polybutylene settlement, explained](/videos/nYF3mO-rh4s). The named case, the closed claims deadline, and the "Blue Max" nickname are in the FAQ below.
 
 Two facts matter more than the headline number:
 
@@ -148,6 +148,36 @@ Ask these out loud. Take notes. If the answers are vague, keep looking.
 10. **Can I pause, get a second bid, or talk to a spouse before authorizing a repipe?** Unless water is actively damaging the house, yes is the only professional answer.
 
 If you want that conversation in person, [contact me](/contact). Bring photos of the stamp if you have them. I still cannot price a house from a blog post.
+
+## Polybutylene lawsuit and settlement FAQ
+
+People looking for the lawsuit, the class-action settlement, or "Blue Max pipe" usually want three facts. Here they are, in plain language. **This is not legal advice.** I am a plumber. A lawyer who works this kind of case is the person to ask about a claim, a deadline, or a lawsuit.
+
+### What was the $950 million polybutylene class-action settlement?
+
+In **1995**, a national class action, **Cox v. Shell Oil**, produced a settlement on the order of **$950 million**. It covered eligible U.S. homeowners with qualifying polybutylene pipe and fittings. It did not cover every plastic water line, and it did not inspect your house.
+
+The headline number is court history. It is not a quote for a 2026 leak, and it is not proof that the pipe in your walls is still polybutylene. Confirm the stamp. I cover the short history in the [Leaks & Logic episode](/videos/nYF3mO-rh4s).
+
+### Can homeowners still file a claim today?
+
+**No.** The national Cox v. Shell settlement claims deadline closed in **May 2009**. You cannot file a new claim under that settlement today.
+
+If you still have polybutylene, you are not waiting on a class-action administrator. You are in a plumbing, insurance, or sale conversation: confirm the material, decide whether a listed repair is honest for today's leak, and plan a repipe if the distribution system is still that generation of pipe. Some of that is negotiation with a buyer or an underwriter. Some of it is paid out of pocket. None of it is a 1995 claims form.
+
+If someone is selling you a repipe by promising a settlement check, ask them to show you the open claims process in writing. For the national Cox v. Shell settlement, that process has been closed since 2009.
+
+### What is "Blue Max" pipe?
+
+**"Blue Max" is a field nickname**, not a modern listing. In the polybutylene years, some **underground service line** from the meter to the house was a blue polybutylene tube. Crews still call that run Blue Max. It is not the interior gray PB you see under a sink, and it is not today's blue PEX.
+
+Do not identify it by color:
+
+- **Blue PEX** is marked PEX, PEX-A, PEX-B, or PEX-C. Different material, different fittings.
+- **Blue HDPE** well or service pipe is polyethylene, usually marked PE or PE4710, with an SDR or similar dimension rating.
+- **Blue polybutylene** is still polybutylene. Confirm **PB**, **PB2110**, **ASTM D3309**, or **ASTM D2662** on the print line.
+
+A blue tube in the yard is a reason to read the stamp. It is not proof that the house was fully repiped, and it is not proof that the interior lines are PEX.
 
 ## If this were my house
 
