@@ -25,7 +25,7 @@ if (dialog.showModal) {
 			frame.title = heading.textContent;
 			frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
 			frame.src = "https://www.youtube-nocookie.com/embed/" + link.dataset.id + "?autoplay=1&rel=0";
-			dialog.querySelector("a").href = link.href;
+			dialog.querySelector("a").href = "https://www.youtube.com/watch?v=" + link.dataset.id;
 			screenBox.replaceChildren(frame);
 			lockPage();
 			dialog.showModal();

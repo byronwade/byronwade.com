@@ -210,6 +210,9 @@ test("mobile channel links wrap as a strip, Contact lives in More, and covers si
 	assert.equal(css.includes("position: fixed"), true);
 	assert.equal(script.includes("function lockPage()"), true);
 	assert.equal(script.includes("window.scrollTo(0, scrollY)"), true);
+	assert.equal(script.includes("href = link.href"), false);
+	assert.ok(script.includes("youtube.com/watch?v="));
+	assert.ok(script.includes("link.dataset.id"));
 	assert.ok(books.indexOf('class="object"') < books.indexOf('class="book-copy"'));
 	assert.ok(books.lastIndexOf('class="book-layout"') < books.indexOf("Both books on the site"));
 });
