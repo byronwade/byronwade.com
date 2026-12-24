@@ -43,7 +43,7 @@ const retiredDevPosts = [
 const retiredBlogPosts = [
 	[
 		"/blog/episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained",
-		"/blog/episode-why-your-outdoor-faucet-sprays-water-it-s-not-broken",
+		"/blog/why-your-outdoor-faucet-sprays-water",
 	],
 ];
 

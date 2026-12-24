@@ -89,9 +89,12 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
 			markdownFiles.map((file) => getBlogPost(file.replace(MD_EXTENSION, "")))
 		);
 
-		// Sort by date, newest first
-		return preferCanonicalYoutubePosts(posts.filter((post) => post !== null)).sort(
-			(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+		// Newest first, then one listed post per youtubeId so an authored Field Note
+		// dated after its auto-generated episode dump wins /videos/<id> lookup.
+		return preferCanonicalYoutubePosts(
+			posts
+				.filter((post) => post !== null)
+				.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 		);
 	} catch (error) {
 		console.error("Error reading blog posts:", error);
