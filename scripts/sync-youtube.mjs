@@ -23,6 +23,9 @@ const BLOG_DIR = new URL("content/blog/", ROOT);
 const CHANNEL_ID = "UCF9VyM1_XVkYiZ0eK-QRd5Q";
 const VIDEO_ID = /^[\w-]{11}$/;
 const FETCH_TIMEOUT_MS = 12_000;
+const FALLBACK_HTTP_STATUSES = new Set([401, 403, 404]);
+const SERVER_ERROR_RETRIES = 2;
+const SERVER_ERROR_RETRY_DELAY_MS = 150;
 const FEED_HOST = "https://www.youtube.com";
 const API_HOST = "https://www.googleapis.com";
 const SITE_ORIGIN = "https://www.byronwade.com";
@@ -115,15 +118,85 @@ function fetchResponse(url, init = {}) {
 	});
 }
 
-async function fetchText(url, init) {
-	const response = await fetchResponse(url, init);
-	if (response.status === 401 || response.status === 403 || response.status === 404) {
-		return { status: response.status, text: null };
+function isServerErrorStatus(status) {
+	return status >= 500 && status < 600;
+}
+
+function wait(ms) {
+	if (ms <= 0) {
+		return Promise.resolve();
 	}
-	if (!response.ok) {
+	return new Promise((resolve) => {
+		setTimeout(resolve, ms);
+	});
+}
+
+/**
+ * @param {URL | string} url
+ * @param {RequestInit} [init]
+ * @param {{
+ *   fallbackServerError?: boolean;
+ *   retries?: number;
+ *   retryDelayMs?: number;
+ * }} [options]
+ */
+function fetchErrorStatus(error) {
+	if (error && typeof error === "object" && "name" in error) {
+		if (error.name === "TimeoutError") {
+			return "timeout";
+		}
+		if (error.name === "AbortError") {
+			return "aborted";
+		}
+	}
+	return "network";
+}
+
+async function fetchText(url, init, options = {}) {
+	const retries = options.retries ?? 0;
+	const retryDelayMs = options.retryDelayMs ?? SERVER_ERROR_RETRY_DELAY_MS;
+	const fallbackServerError = options.fallbackServerError === true;
+	let lastStatus = 0;
+	for (let attempt = 0; attempt <= retries; attempt++) {
+		if (attempt > 0) {
+			await wait(retryDelayMs);
+		}
+		let response;
+		try {
+			response = await fetchResponse(url, init);
+		} catch (error) {
+			lastStatus = fetchErrorStatus(error);
+			if (attempt < retries) {
+				continue;
+			}
+			if (fallbackServerError) {
+				return { status: lastStatus, text: null };
+			}
+			throw error;
+		}
+		lastStatus = response.status;
+		if (response.ok) {
+			return { status: response.status, text: await response.text() };
+		}
+		if (FALLBACK_HTTP_STATUSES.has(response.status)) {
+			return { status: response.status, text: null };
+		}
+		if (isServerErrorStatus(response.status) && attempt < retries) {
+			continue;
+		}
+		if (fallbackServerError && isServerErrorStatus(response.status)) {
+			return { status: response.status, text: null };
+		}
 		throw new Error(`${requestLabel(url)} answered ${response.status}`);
 	}
-	return { status: response.status, text: await response.text() };
+	throw new Error(`${requestLabel(url)} answered ${lastStatus}`);
+}
+
+function fetchFeedText(url) {
+	return fetchText(url, undefined, {
+		fallbackServerError: true,
+		retries: SERVER_ERROR_RETRIES,
+	});
 }
 
 function xmlTag(block, name) {
@@ -490,7 +563,7 @@ async function collectFeedVideos() {
 	];
 	const feeds = await Promise.all(
 		sources.map(async (source) => {
-			const { status, text } = await fetchText(feedUrl(source.kind, source.id));
+			const { status, text } = await fetchFeedText(feedUrl(source.kind, source.id));
 			return { source, status, text };
 		})
 	);
@@ -1112,7 +1185,17 @@ async function collectLiveCatalog(existing) {
 			}
 		} else {
 			console.warn("public channel pages failed; leaving the existing catalog unpruned");
-			publicIds = [...new Set([...found.keys(), ...existing.videos.map((video) => video.id)])];
+			for (const video of existing.videos) {
+				if (!found.has(video.id)) {
+					found.set(video.id, {
+						id: video.id,
+						title: video.title ?? "",
+						publishedAt: video.publishedAt ?? "",
+						description: video.description || video.overview || "",
+					});
+				}
+			}
+			publicIds = [...found.keys()];
 			source = "feeds-unpruned";
 		}
 	}
@@ -1186,6 +1269,12 @@ async function collectLiveCatalog(existing) {
 	}
 	videos.sort(byPublishedThenId);
 	return { catalog: catalogShape(videos), source, publicIds };
+}
+
+function rejectEmptyCatalogReplacement(existing, next) {
+	if (existing.videos.length > 0 && next.videos.length === 0) {
+		throw new Error("refusing to replace a non-empty catalog with zero videos");
+	}
 }
 
 function catalogDiff(previous, next) {
@@ -1276,6 +1365,7 @@ async function runSync({ write = true, fromCatalog = false } = {}) {
 		live.catalog.videos.map((video) => mergeVideo(video, video, video.playlists))
 	);
 	const catalog = catalogShape(nextVideos);
+	rejectEmptyCatalogReplacement(existing, catalog);
 	const homepage = patchHomepage(await readFile(HOMEPAGE_URL, "utf8"), catalog);
 	const posts = await syncEpisodePosts(catalog.videos, { write });
 	const files = [
@@ -1351,10 +1441,12 @@ if (isDirectRun) {
 export {
 	acceptPublicAllowlist,
 	attachFullEpisodes,
+	collectLiveCatalog,
 	commitCatalogToGithub,
 	cronPublishPlan,
 	episodeSlug,
 	extractLinkedVideoId,
+	fetchText,
 	firstParagraph,
 	HOMEPAGE_LONG_FORM,
 	inferFormat,
@@ -1365,8 +1457,10 @@ export {
 	overviewFromDescription,
 	parseChapters,
 	patchHomepage,
+	rejectEmptyCatalogReplacement,
 	requestLabel,
 	runSync,
+	SERVER_ERROR_RETRIES,
 	scriptJson,
 	serializeCatalog,
 	shortOverviewFallback,
