@@ -1,8 +1,9 @@
 import { Link } from "@/components/ui/link";
-import { type YoutubeVideo, youtubeThumbnailUrl } from "@/lib/youtube";
+import { videoFormatLabel, type YoutubeVideo, youtubeThumbnailUrl } from "@/lib/youtube";
 
 /**
- * In-catalog long-form episode a Short points at with "Full video:". Native
+ * Linked thumbnail row for another in-catalog video: the long-form episode a Short
+ * points at with "Full video:", and each Related video. Native
  * thumbnail, same reason as YoutubePlayer: next/image would steal the layout
  * Image chunk on this route.
  */
@@ -26,9 +27,10 @@ export function FullEpisodeCard({ video }: { video: YoutubeVideo }) {
 				<span className="font-heading font-medium text-copy-16 text-foreground tracking-tight">
 					{video.title}
 				</span>
-				{video.durationLabel ? (
-					<span className="text-copy-12 text-muted-foreground">{video.durationLabel}</span>
-				) : null}
+				<span className="text-copy-12 text-muted-foreground">
+					{videoFormatLabel(video.format)}
+					{video.durationLabel ? ` · ${video.durationLabel}` : null}
+				</span>
 			</span>
 		</Link>
 	);

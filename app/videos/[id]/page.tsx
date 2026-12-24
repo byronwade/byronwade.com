@@ -185,16 +185,10 @@ export default async function VideoPage({ params }: VideoPageProps) {
 				</p>
 				{related.length > 0 ? (
 					<Section description="From the same playlist or format." title="Related videos">
-						<ul className="flex flex-col gap-3">
+						<ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
 							{related.map((item) => (
-								<li key={item.id}>
-									<Link className="link-action" href={`/videos/${item.id}`}>
-										{item.title}
-									</Link>
-									<p className="text-copy-12 text-muted-foreground">
-										{videoFormatLabel(item.format)}
-										{item.durationLabel ? ` · ${item.durationLabel}` : null}
-									</p>
+								<li className="flex flex-col" key={item.id}>
+									<FullEpisodeCard video={item} />
 								</li>
 							))}
 						</ul>
