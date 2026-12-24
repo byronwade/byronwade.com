@@ -89,7 +89,7 @@ test("GET / is rewritten to the static channel document, not a Worker", async ()
 			(rule) =>
 				rule.source ===
 					"/blog/episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained" &&
-				rule.destination === "/blog/episode-why-your-outdoor-faucet-sprays-water-it-s-not-broken" &&
+				rule.destination === "/blog/why-your-outdoor-faucet-sprays-water" &&
 				rule.permanent === true
 		)
 	);
