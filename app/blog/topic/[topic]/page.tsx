@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/common/json-ld";
 import { PageHeader } from "@/components/layout/page";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Link } from "@/components/ui/link";
-import { getBlogTopics, topicSlug } from "@/lib/blog";
+import { getBlogTopics, topicPostCountLabel, topicSlug } from "@/lib/blog";
 import { ArrowLeft } from "@/lib/icons";
 import {
 	generateBreadcrumbStructuredData,
@@ -39,7 +39,7 @@ export async function generateMetadata({
 	if (!topic) {
 		return {};
 	}
-	const description = `Byron Wade's field notes tagged ${topic.label}: ${topic.posts.length} posts from plumbing work and Leaks & Logic.`;
+	const description = `Byron Wade's field notes tagged ${topic.label}: ${topicPostCountLabel(topic.posts.length)} from plumbing work and Leaks & Logic.`;
 	return generateSEOMetadata({
 		title: `${topic.label} · Field Notes`,
 		description,
@@ -62,7 +62,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
 	}
 
 	const url = `${siteUrl}/blog/topic/${topic.slug}`;
-	const count = topic.posts.length;
 
 	return (
 		<>
@@ -75,7 +74,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
 			/>
 			<SiteShell profile="showcase">
 				<PageHeader
-					lede={`${count} posts tagged ${topic.label}, newest first.`}
+					lede={`${topicPostCountLabel(topic.posts.length)} tagged ${topic.label}, newest first.`}
 					title={topic.label}
 				/>
 				<TopicNav current={topic.slug} topics={topics} />

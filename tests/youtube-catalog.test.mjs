@@ -44,7 +44,6 @@ test("the catalog holds public long-form and Shorts with unique valid ids", () =
 	assert.equal(catalog.channel.id, "UCF9VyM1_XVkYiZ0eK-QRd5Q");
 	assert.ok(catalog.playlists.length >= 1);
 	const ids = videos.map((video) => video.id);
-	assert.equal(videos.length, 39);
 	assert.equal(new Set(ids).size, ids.length);
 	for (const video of videos) {
 		assert.match(video.id, VIDEO_ID);

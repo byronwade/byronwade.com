@@ -9,7 +9,7 @@ const PLAYLIST = /playlist\?list=PLKemtKJnHNoQ/;
 const EMBED_IFRAME = /<iframe\b/;
 const HTTP_URL = /https?:\/\/[^\s"'`<>\\]+/g;
 const BOOKS = /Plumbing Code Playbook/;
-const NOTES = /Field notes/;
+const NOTES = /Field Notes/;
 const NAVIGATION = /<nav[^>]*aria-label="Primary"/;
 const INTER_PRELOAD =
 	/<link(?=[^>]*rel="preload")(?=[^>]*as="font")(?=[^>]*href="\/channel\/inter\.woff2")[^>]*>/;

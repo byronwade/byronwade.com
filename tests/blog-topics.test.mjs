@@ -11,7 +11,9 @@ registerHooks({
 	},
 });
 
-const { getBlogPosts, getBlogTopics, topicSlug } = await import("../lib/blog.ts");
+const { getBlogPosts, getBlogTopics, topicPostCountLabel, topicSlug } = await import(
+	"../lib/blog.ts"
+);
 
 test("every published post tag has a topic page slug", async () => {
 	const posts = await getBlogPosts();
@@ -40,4 +42,9 @@ test("every published post tag has a topic page slug", async () => {
 	for (const slug of authored) {
 		assert.equal(topicSlugs.has(slug), true, `${slug} is rendered as a tag but has no topic page`);
 	}
+});
+
+test("topic copy uses a singular noun for a single post", () => {
+	assert.equal(topicPostCountLabel(1), "1 post");
+	assert.equal(topicPostCountLabel(2), "2 posts");
 });

@@ -145,6 +145,10 @@ const TOPIC_MIN_POSTS = 1;
 const NON_SLUG = /[^a-z0-9]+/g;
 const EDGE_DASHES = /^-+|-+$/g;
 
+export function topicPostCountLabel(count: number): string {
+	return `${count} ${count === 1 ? "post" : "posts"}`;
+}
+
 export function topicSlug(tag: string): string {
 	return tag.toLowerCase().replace(NON_SLUG, "-").replace(EDGE_DASHES, "");
 }
