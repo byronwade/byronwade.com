@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
 	acceptPublicAllowlist,
 	collectLiveCatalog,
@@ -10,7 +12,9 @@ import {
 	keepPublicVideos,
 	mergeVideo,
 	needsWatchDetails,
+	rejectEmptyCatalogReplacement,
 	requestLabel,
+	runSync,
 	SERVER_ERROR_RETRIES,
 	scriptJson,
 } from "../scripts/sync-youtube.mjs";
@@ -22,6 +26,7 @@ const RSS_RETRY_OPTIONS = {
 	retries: SERVER_ERROR_RETRIES,
 	retryDelayMs: 0,
 };
+const EMPTY_CATALOG_MESSAGE = /refusing to replace a non-empty catalog/;
 
 function htmlResponse(status, body = "") {
 	return new Response(body, { status, headers: { "content-type": "text/html" } });
@@ -29,6 +34,22 @@ function htmlResponse(status, body = "") {
 
 function listingHtml(videoId) {
 	return `${"x".repeat(600)} ${CHANNEL_ID} LeaksAndLogic "videoId":"${videoId}"`;
+}
+
+function youtubeFeedsDownPagesInvalid(input) {
+	const href = String(input);
+	if (href.includes("/feeds/videos.xml")) {
+		return Promise.resolve(htmlResponse(503));
+	}
+	return Promise.resolve(htmlResponse(200, "<html>consent</html>"));
+}
+
+function restoreYoutubeKey(previousKey) {
+	if (previousKey === undefined) {
+		delete process.env.YOUTUBE_API_KEY;
+	} else {
+		process.env.YOUTUBE_API_KEY = previousKey;
+	}
 }
 
 test("a Short in another playlist is still a Short", () => {
@@ -215,10 +236,126 @@ test("persistent RSS 503 falls back to the public channel pages", async () => {
 		assert.equal(live.catalog.videos[0]?.id, video.id);
 	} finally {
 		globalThis.fetch = realFetch;
-		if (previousKey === undefined) {
-			delete process.env.YOUTUBE_API_KEY;
-		} else {
-			process.env.YOUTUBE_API_KEY = previousKey;
-		}
+		restoreYoutubeKey(previousKey);
 	}
+});
+
+async function assertFeedFetchFallback(errorName, expectedStatus) {
+	const realFetch = globalThis.fetch;
+	let attempts = 0;
+	globalThis.fetch = () => {
+		attempts += 1;
+		return Promise.reject(Object.assign(new Error("fetch failed"), { name: errorName }));
+	};
+	try {
+		const result = await fetchText(FEED_URL, undefined, RSS_RETRY_OPTIONS);
+		assert.equal(attempts, SERVER_ERROR_RETRIES + 1);
+		assert.equal(result.status, expectedStatus);
+		assert.equal(result.text, null);
+	} finally {
+		globalThis.fetch = realFetch;
+	}
+}
+
+test("RSS timeout errors fall back after retries instead of aborting", async () => {
+	await assertFeedFetchFallback("TimeoutError", "timeout");
+});
+
+test("RSS abort errors fall back after retries instead of aborting", async () => {
+	await assertFeedFetchFallback("AbortError", "aborted");
+});
+
+test("RSS 503 plus failed public pages keeps the existing catalog", async () => {
+	const previousKey = process.env.YOUTUBE_API_KEY;
+	delete process.env.YOUTUBE_API_KEY;
+	const realFetch = globalThis.fetch;
+	const video = {
+		id: "aaaaaaaaaaa",
+		title: "Existing episode",
+		publishedAt: "2026-01-01T00:00:00Z",
+		duration: "PT12M",
+		durationLabel: "12:00",
+		format: "long",
+		playlists: ["PLKemtKJnHNoQ"],
+		overview: "Existing episode",
+	};
+	globalThis.fetch = youtubeFeedsDownPagesInvalid;
+	try {
+		const live = await collectLiveCatalog({
+			channel: {
+				id: CHANNEL_ID,
+				name: "Leaks & Logic",
+				handle: "@LeaksAndLogic",
+				url: "https://www.youtube.com/@LeaksAndLogic",
+			},
+			playlists: [],
+			videos: [video],
+		});
+		assert.equal(live.source, "feeds-unpruned");
+		assert.equal(live.catalog.videos.length, 1);
+		assert.equal(live.catalog.videos[0]?.id, video.id);
+		assert.equal(live.catalog.videos[0]?.title, video.title);
+	} finally {
+		globalThis.fetch = realFetch;
+		restoreYoutubeKey(previousKey);
+	}
+});
+
+test("RSS 503 plus failed public pages leave catalog files and episode posts untouched", async () => {
+	const previousKey = process.env.YOUTUBE_API_KEY;
+	delete process.env.YOUTUBE_API_KEY;
+	const realFetch = globalThis.fetch;
+	const catalogUrl = new URL("../content/youtube/videos.json", import.meta.url);
+	const homepageUrl = new URL("../public/channel/index.html", import.meta.url);
+	const blogDir = new URL("../content/blog/", import.meta.url);
+	const catalogBefore = await readFile(catalogUrl, "utf8");
+	const homepageBefore = await readFile(homepageUrl, "utf8");
+	const existingIds = JSON.parse(catalogBefore).videos.map((video) => video.id);
+	const episodeNames = (await readdir(fileURLToPath(blogDir))).filter((name) =>
+		name.startsWith("episode-")
+	);
+	assert.ok(episodeNames.length > 0, "fixture episode posts exist");
+	const episodeSnapshots = await Promise.all(
+		episodeNames.map(async (name) => [name, await readFile(new URL(name, blogDir), "utf8")])
+	);
+	const episodesBefore = new Map(episodeSnapshots);
+	globalThis.fetch = youtubeFeedsDownPagesInvalid;
+	try {
+		const result = await runSync({ write: false });
+		assert.equal(result.source, "feeds-unpruned");
+		assert.equal(result.removed.length, 0);
+		assert.equal(result.removedPosts.length, 0);
+		assert.deepEqual(
+			result.catalog.videos.map((video) => video.id),
+			existingIds
+		);
+		assert.equal(await readFile(catalogUrl, "utf8"), catalogBefore);
+		assert.equal(await readFile(homepageUrl, "utf8"), homepageBefore);
+		const episodeNamesAfter = (await readdir(fileURLToPath(blogDir))).filter((name) =>
+			name.startsWith("episode-")
+		);
+		assert.deepEqual([...episodeNamesAfter].sort(), [...episodeNames].sort());
+		const episodeAfter = await Promise.all(
+			episodeNames.map(async (name) => [name, await readFile(new URL(name, blogDir), "utf8")])
+		);
+		for (const [name, content] of episodeAfter) {
+			assert.equal(content, episodesBefore.get(name));
+		}
+	} finally {
+		globalThis.fetch = realFetch;
+		restoreYoutubeKey(previousKey);
+	}
+});
+
+test("a non-empty catalog is never replaced with zero videos", () => {
+	assert.throws(
+		() => rejectEmptyCatalogReplacement({ videos: [{ id: "aaaaaaaaaaa" }] }, { videos: [] }),
+		EMPTY_CATALOG_MESSAGE
+	);
+	assert.doesNotThrow(() =>
+		rejectEmptyCatalogReplacement(
+			{ videos: [{ id: "aaaaaaaaaaa" }] },
+			{ videos: [{ id: "aaaaaaaaaaa" }] }
+		)
+	);
 });

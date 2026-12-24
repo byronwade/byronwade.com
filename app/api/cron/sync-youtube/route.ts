@@ -22,6 +22,23 @@ function execStderr(error: unknown): string {
 	return typeof error.stderr === "string" ? error.stderr.trim() : "";
 }
 
+function isExecLike(error: unknown): error is {
+	code?: string | number | null;
+	signal?: string | number | null;
+} {
+	return Boolean(error) && typeof error === "object";
+}
+
+function execField(error: unknown, key: "code" | "signal"): string | number | undefined {
+	if (!isExecLike(error)) {
+		return;
+	}
+	const value = error[key];
+	if (typeof value === "string" || typeof value === "number") {
+		return value;
+	}
+}
+
 function httpStatusFromMessage(message: string): number | undefined {
 	const matched = ANSWERED_STATUS.exec(message);
 	if (!matched?.[1]) {
@@ -30,14 +47,38 @@ function httpStatusFromMessage(message: string): number | undefined {
 	return Number(matched[1]);
 }
 
-function failureDetails(error: unknown): { message: string; status?: number } {
+function failureDetails(error: unknown): {
+	message: string;
+	stderr?: string;
+	status?: number;
+	code?: string | number;
+	signal?: string;
+} {
 	const stderr = execStderr(error);
-	const message = stderr || (error instanceof Error ? error.message : String(error));
-	const status = httpStatusFromMessage(message);
-	if (status === undefined) {
-		return { message };
+	const message = error instanceof Error ? error.message : String(error);
+	const status = httpStatusFromMessage(`${message}\n${stderr}`);
+	const details: {
+		message: string;
+		stderr?: string;
+		status?: number;
+		code?: string | number;
+		signal?: string;
+	} = { message };
+	if (stderr && stderr !== message) {
+		details.stderr = stderr;
 	}
-	return { message, status };
+	if (status !== undefined) {
+		details.status = status;
+	}
+	const code = execField(error, "code");
+	if (code !== undefined) {
+		details.code = code;
+	}
+	const signal = execField(error, "signal");
+	if (typeof signal === "string") {
+		details.signal = signal;
+	}
+	return details;
 }
 
 export async function GET(request: Request) {

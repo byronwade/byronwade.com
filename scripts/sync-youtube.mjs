@@ -140,6 +140,18 @@ function wait(ms) {
  *   retryDelayMs?: number;
  * }} [options]
  */
+function fetchErrorStatus(error) {
+	if (error && typeof error === "object" && "name" in error) {
+		if (error.name === "TimeoutError") {
+			return "timeout";
+		}
+		if (error.name === "AbortError") {
+			return "aborted";
+		}
+	}
+	return "network";
+}
+
 async function fetchText(url, init, options = {}) {
 	const retries = options.retries ?? 0;
 	const retryDelayMs = options.retryDelayMs ?? SERVER_ERROR_RETRY_DELAY_MS;
@@ -149,7 +161,19 @@ async function fetchText(url, init, options = {}) {
 		if (attempt > 0) {
 			await wait(retryDelayMs);
 		}
-		const response = await fetchResponse(url, init);
+		let response;
+		try {
+			response = await fetchResponse(url, init);
+		} catch (error) {
+			lastStatus = fetchErrorStatus(error);
+			if (attempt < retries) {
+				continue;
+			}
+			if (fallbackServerError) {
+				return { status: lastStatus, text: null };
+			}
+			throw error;
+		}
 		lastStatus = response.status;
 		if (response.ok) {
 			return { status: response.status, text: await response.text() };
@@ -1161,7 +1185,17 @@ async function collectLiveCatalog(existing) {
 			}
 		} else {
 			console.warn("public channel pages failed; leaving the existing catalog unpruned");
-			publicIds = [...new Set([...found.keys(), ...existing.videos.map((video) => video.id)])];
+			for (const video of existing.videos) {
+				if (!found.has(video.id)) {
+					found.set(video.id, {
+						id: video.id,
+						title: video.title ?? "",
+						publishedAt: video.publishedAt ?? "",
+						description: video.description || video.overview || "",
+					});
+				}
+			}
+			publicIds = [...found.keys()];
 			source = "feeds-unpruned";
 		}
 	}
@@ -1235,6 +1269,12 @@ async function collectLiveCatalog(existing) {
 	}
 	videos.sort(byPublishedThenId);
 	return { catalog: catalogShape(videos), source, publicIds };
+}
+
+function rejectEmptyCatalogReplacement(existing, next) {
+	if (existing.videos.length > 0 && next.videos.length === 0) {
+		throw new Error("refusing to replace a non-empty catalog with zero videos");
+	}
 }
 
 function catalogDiff(previous, next) {
@@ -1325,6 +1365,7 @@ async function runSync({ write = true, fromCatalog = false } = {}) {
 		live.catalog.videos.map((video) => mergeVideo(video, video, video.playlists))
 	);
 	const catalog = catalogShape(nextVideos);
+	rejectEmptyCatalogReplacement(existing, catalog);
 	const homepage = patchHomepage(await readFile(HOMEPAGE_URL, "utf8"), catalog);
 	const posts = await syncEpisodePosts(catalog.videos, { write });
 	const files = [
@@ -1416,6 +1457,7 @@ export {
 	overviewFromDescription,
 	parseChapters,
 	patchHomepage,
+	rejectEmptyCatalogReplacement,
 	requestLabel,
 	runSync,
 	SERVER_ERROR_RETRIES,
