@@ -217,7 +217,7 @@ async function checkSearchCycle(page, theme) {
 	await pressOn(page, SEARCH_TRIGGER, "Enter");
 	await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "combobox");
 	await assertHeaderDialog(page, SEARCH_TRIGGER, "[data-header-search]", "Search");
-	await page.keyboard.type("thorbis");
+	await page.keyboard.type("plumbing");
 	await page.waitForSelector('[role="listbox"] [role="option"]', { visible: true });
 	await assertHeaderReferences(page, "search results");
 	await assertNoViolations(page, `search results open ${theme}`);
@@ -239,7 +239,7 @@ async function checkSearchCycle(page, theme) {
 }
 
 async function checkNavigation(browser, origin, theme, width) {
-	const { page, errors } = await openPage(browser, origin, "/work", { width, theme });
+	const { page, errors } = await openPage(browser, origin, "/videos", { width, theme });
 	try {
 		await page.waitForFunction(
 			(selector) => document.querySelector(selector)?.getAttribute("aria-expanded") === "false",

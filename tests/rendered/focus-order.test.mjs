@@ -11,7 +11,7 @@ test("on wide screens the breadcrumb, left of the header, is reached before it b
 			const page = await browser.newPage();
 			page.setDefaultTimeout(10_000);
 			await page.setViewport({ width: 1440, height: 900 });
-			assert.ok((await page.goto(`${origin}/projects`, { waitUntil: "load" })).ok());
+			assert.ok((await page.goto(`${origin}/videos`, { waitUntil: "load" })).ok());
 			await page.waitForSelector('nav[aria-label="Breadcrumb"] a');
 			const where = () =>
 				page.evaluate(() => {

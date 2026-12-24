@@ -5,7 +5,7 @@ import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
 
 const AA = 4.5;
-const ROUTES = ["/work", "/projects/thorbis-design", "/blog/building-thorbis"];
+const ROUTES = ["/videos", "/books", "/blog/scaling-plumbing-business"];
 const WIDTHS = [390, 1440];
 const THEMES = ["light", "dark"];
 const CASES = ROUTES.flatMap((route) =>
@@ -218,7 +218,7 @@ test("text holds AA over the rendered sky on home, a detail and an article outli
 
 test("index row hover and keyboard feedback retain AA in both themes", async (context) => {
 	const cases = WIDTHS.flatMap((width) => THEMES.map((theme) => ({ width, theme })));
-	const row = 'main a[href="/projects/thorbis"]';
+	const row = 'main a[href="/blog/scaling-plumbing-business"]';
 	await withProductionServer(
 		(origin) =>
 			withBrowser(context, {}, (browser) =>
@@ -228,7 +228,7 @@ test("index row hover and keyboard feedback retain AA in both themes", async (co
 							context.test(`${width} ${theme}`, async (subtest) => {
 								const page = await browser.newPage();
 								try {
-									await open(page, origin, "/projects", width, theme);
+									await open(page, origin, "/blog", width, theme);
 									await page.hover(row);
 									await assertContrast(page, subtest);
 									await page.mouse.move(0, 0);

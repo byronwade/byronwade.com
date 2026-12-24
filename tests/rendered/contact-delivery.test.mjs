@@ -10,8 +10,6 @@ const IDEMPOTENCY_KEY = /^contact\/[a-f0-9-]{36}$/;
 const scenarios = [
 	{ route: "/contact", width: 390, theme: "light", stage: "headers", edit: false },
 	{ route: "/contact", width: 1280, theme: "dark", stage: "body", edit: true },
-	{ route: "/work", width: 390, theme: "dark", stage: "body", edit: false },
-	{ route: "/work", width: 1280, theme: "light", stage: "headers", edit: true },
 	// Enlarged text at the narrowest width: recovery and both email reveals stay on screen.
 	{ route: "/contact", width: 320, theme: "dark", stage: "headers", edit: false, textScale: 200 },
 ];
@@ -159,9 +157,6 @@ async function verifyScenario(browser, origin, scenario, delivery) {
 		await page.evaluate((scale) => {
 			document.documentElement.style.fontSize = `${scale}%`;
 		}, scenario.textScale ?? 100);
-		if (scenario.route === "/work") {
-			await page.locator("button::-p-text(Start a conversation)").click();
-		}
 		await fillDraft(page);
 		await page.evaluate((selector) => {
 			window.contactAcknowledged = false;
@@ -262,7 +257,7 @@ async function verifyContactRecovery(context, cases) {
 }
 
 test(
-	"both contact forms recover from stalled delivery without losing the draft",
+	"the contact form recovers from stalled delivery without losing the draft",
 	{
 		timeout: 120_000,
 	},
@@ -270,7 +265,7 @@ test(
 );
 
 test(
-	"both contact forms recover from lost action acknowledgements without claiming success",
+	"the contact form recovers from lost action acknowledgements without claiming success",
 	{
 		timeout: 90_000,
 	},

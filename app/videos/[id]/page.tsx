@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/common/json-ld";
 import { pageTitleClass, Section } from "@/components/layout/page";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Link } from "@/components/ui/link";
+import { FullEpisodeCard } from "@/components/videos/full-episode-card";
 import { VideoDescription } from "@/components/videos/video-description";
 import { YoutubePlayer } from "@/components/videos/youtube-player";
 import { getBlogPostByYoutubeId } from "@/lib/blog";
@@ -52,6 +53,7 @@ export async function generateMetadata({ params }: VideoPageProps) {
 		keywords: [leaksAndLogic.name, videoFormatLabel(video.format), "YouTube", "Plumbing"],
 		canonical: videoPageUrl(video.id),
 		publishedTime: video.publishedAt,
+		type: "video.other",
 	});
 }
 
@@ -69,6 +71,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
 	const related = getRelatedVideos(video);
 	const published = safeFormatDate(video.publishedAt);
 	const fieldNote = await getBlogPostByYoutubeId(video.id);
+	const fullEpisode = video.fullVideoId ? getYoutubeVideo(video.fullVideoId) : undefined;
 	const description = video.description || video.overview;
 	const jsonLd = generateVideoObjectStructuredData(video, playlists);
 	const breadcrumbs = generateBreadcrumbStructuredData([
@@ -104,6 +107,11 @@ export default async function VideoPage({ params }: VideoPageProps) {
 					title={video.title}
 					videoId={video.id}
 				/>
+				{fullEpisode ? (
+					<Section title="Watch the full episode">
+						<FullEpisodeCard video={fullEpisode} />
+					</Section>
+				) : null}
 				<VideoDescription
 					description={description}
 					hasChapters={Boolean(video.chapters && video.chapters.length > 0)}

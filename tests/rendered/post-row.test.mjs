@@ -6,7 +6,7 @@ import { withBrowser } from "../fixtures/browser.mjs";
 // A post row's date and reading time share one line on phones, split by the
 // same dot as a post's own meta line. From sm they stack in a column, so the
 // dot hides. Checked on every writing index that lists posts.
-const PAGES = ["/work", "/blog", "/blog/building-thorbis"];
+const PAGES = ["/blog", "/blog/topic/plumbing"];
 const CASES = [
 	{ width: 390, dot: true },
 	{ width: 1280, dot: false },

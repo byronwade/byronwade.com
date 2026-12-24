@@ -30,6 +30,8 @@ export interface YoutubeVideo {
 	durationLabel?: string;
 	episodeSlug?: string;
 	format: VideoFormat;
+	/** Catalog id of the long-form episode a Short links as "Full video:", when that episode is in this catalog. */
+	fullVideoId?: string;
 	id: string;
 	overview: string;
 	playlists: string[];
@@ -141,6 +143,7 @@ function readVideo(value: unknown, index: number): YoutubeVideo {
 	const durationLabel = record.durationLabel;
 	const description = record.description;
 	const episodeSlug = record.episodeSlug;
+	const fullVideoId = record.fullVideoId;
 	const tags = record.tags;
 	return {
 		id: requireId(record.id, VIDEO_ID, `video ${index} id`),
@@ -155,6 +158,9 @@ function readVideo(value: unknown, index: number): YoutubeVideo {
 		...(typeof durationLabel === "string" ? { durationLabel } : {}),
 		...(typeof description === "string" ? { description } : {}),
 		...(typeof episodeSlug === "string" ? { episodeSlug } : {}),
+		...(typeof fullVideoId === "string"
+			? { fullVideoId: requireId(fullVideoId, VIDEO_ID, `video ${index} fullVideoId`) }
+			: {}),
 		...(Array.isArray(tags) && tags.every((tag) => typeof tag === "string") ? { tags } : {}),
 		...readChapters(record.chapters, index),
 	};

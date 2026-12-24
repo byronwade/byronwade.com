@@ -106,7 +106,7 @@ export const booksFaq: readonly BookFaq[] = [
 	{
 		question: "Can I pre-order a copy?",
 		answer:
-			"Not yet. Neither book has a price, ISBN, or store listing. There is no waitlist page; send a note through /contact and I will follow up when there is something to buy.",
+			"Not yet. Neither book has a price, ISBN, or store listing. Click Get notified to open the contact form already set to book updates (/contact?topic=books), and I will follow up when there is something to buy.",
 	},
 	{
 		question: "Who is Plumbing Code Playbook for?",

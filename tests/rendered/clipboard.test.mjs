@@ -7,8 +7,6 @@ import { withBrowser } from "../fixtures/browser.mjs";
 const cases = [
 	{ route: "/blog/scaling-plumbing-business", width: 390, theme: "light", kind: "link" },
 	{ route: "/blog/scaling-plumbing-business", width: 1280, theme: "dark", kind: "link" },
-	{ route: "/work", width: 390, theme: "dark", kind: "email" },
-	{ route: "/work", width: 1280, theme: "light", kind: "email" },
 	{
 		route: "/blog/scaling-plumbing-business",
 		width: 320,
@@ -16,7 +14,6 @@ const cases = [
 		kind: "link",
 		textScale: 200,
 	},
-	{ route: "/work", width: 320, theme: "light", kind: "email", textScale: 200 },
 ];
 
 async function keyboardCopy(page, button) {

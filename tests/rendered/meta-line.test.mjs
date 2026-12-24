@@ -6,7 +6,7 @@ import { withBrowser } from "../fixtures/browser.mjs";
 // Facts lines that wrap at 390px: a post's date, update and reading time, and
 // the résumé's two roles under the name, and the résumé's skills list.
 const CASES = [
-	{ path: "/blog/building-thorbis", facts: 3, line: 0 },
+	{ path: "/blog/scaling-plumbing-business", facts: 3, line: 0 },
 	{ path: "/resume", facts: 2, line: 0 },
 	{ path: "/resume", facts: 8, line: 1, list: true },
 ];

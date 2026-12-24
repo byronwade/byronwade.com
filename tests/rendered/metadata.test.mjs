@@ -14,9 +14,10 @@ function decode(value) {
 }
 
 for (const [file, title] of [
-	["index", "Byron Wade"],
-	["projects", "Projects"],
+	["videos", "Leaks & Logic videos"],
+	["books", "Books"],
 	["resume", "Resume"],
+	["blog", "Field Notes"],
 ]) {
 	test(`${file} publishes consistent page and share-preview descriptions`, async () => {
 		const html = await readFile(
@@ -33,8 +34,9 @@ for (const [file, title] of [
 		assert.equal(card.searchParams.get("title"), title);
 		assert.equal(card.searchParams.get("description"), description);
 		const keywords = tags.get("keywords").split(",");
-		assert.ok(keywords.includes("Thorbis"));
-		assert.ok(keywords.includes("Service Business Software"));
+		assert.ok(keywords.includes("Byron Wade") || keywords.includes("Leaks & Logic"));
+		assert.equal(keywords.includes("Thorbis"), false);
+		assert.equal(keywords.includes("Service Business Software"), false);
 		assert.equal(keywords.length, new Set(keywords).size);
 		for (const stale of ["California Developer", "JavaScript Expert", "SEO Optimization"]) {
 			assert.equal(keywords.includes(stale), false, stale);

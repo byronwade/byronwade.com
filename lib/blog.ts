@@ -140,8 +140,8 @@ export interface BlogTopic {
 	slug: string;
 }
 
-/** A tag on a single post is a label, not a topic; it gets no page of its own. */
-const TOPIC_MIN_POSTS = 2;
+/** Every published tag gets a topic page so /blog chips never 404. */
+const TOPIC_MIN_POSTS = 1;
 const NON_SLUG = /[^a-z0-9]+/g;
 const EDGE_DASHES = /^-+|-+$/g;
 
@@ -150,8 +150,8 @@ export function topicSlug(tag: string): string {
 }
 
 /**
- * Tags shared by enough posts to read as a topic, most-written first. Tags that
- * differ only in case or punctuation are one topic, labelled as first written.
+ * Published tags as topics, most-written first. Tags that differ only in case
+ * or punctuation are one topic, labelled as first written.
  */
 export async function getBlogTopics(): Promise<BlogTopic[]> {
 	const topics = new Map<string, BlogTopic>();

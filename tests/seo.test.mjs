@@ -46,6 +46,15 @@ test("page keywords add context without repeating the shared keywords", () => {
 	assert.equal(page.keywords.length, new Set(page.keywords).size);
 });
 
+test("video pages publish Open Graph type video.other", () => {
+	const page = generateMetadata({
+		title: "A Short",
+		description: "A clean plumbing breakdown.",
+		type: "video.other",
+	});
+	assert.equal(page.openGraph.type, "video.other");
+});
+
 test("a page description reaches its social metadata and generated card", () => {
 	const description = "Current products and earlier experiments.";
 	const page = generateMetadata({ title: "Projects", description });

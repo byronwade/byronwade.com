@@ -46,6 +46,14 @@ const EDGE_DASHES = /^-+|-+$/g;
 const CHAPTER_LINE = /^(?:(?:\[)?(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\])?)\s+(.+)$/;
 const PARAGRAPH_BREAK = /\n\s*\n/;
 const EPISODE_FILE = /^episode-.+\.md$/;
+const FULL_VIDEO_LABEL = /^(?:full video|watch the full video)\s*:?\s+/i;
+const YOUTUBE_VIDEO_IN_URL =
+	/(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{11})/;
+const RAW_URL_LINE = /^https?:\/\/\S+$/i;
+const HASHTAGS_ONLY = /^(?:#[\p{L}\p{N}_]+\s*)+$/u;
+const GENERAL_INFO_ONLY = /^general info only\.?$/i;
+const AI_CLONE_LINE = /the narration is an ai clone/i;
+const SHORTS_TITLE_MARK = /\s*#shorts?\s*$/i;
 const UPLOADS_PLAYLIST_ID = `UU${CHANNEL_ID.slice(2)}`;
 
 function feedUrl(kind, id) {
@@ -239,15 +247,86 @@ function parseChapters(description) {
 	return chapters.length >= 2 ? chapters : [];
 }
 
-function firstParagraph(description, fallback) {
-	if (!description) {
-		return fallback;
+function isBoilerplateLine(line) {
+	if (!line) {
+		return true;
 	}
-	const paragraph = description
-		.split(PARAGRAPH_BREAK)
-		.map((block) => block.trim())
-		.find((block) => block.length > 0 && !CHAPTER_LINE.test(block.split("\n")[0] ?? ""));
-	return paragraph || fallback;
+	if (FULL_VIDEO_LABEL.test(line) || RAW_URL_LINE.test(line) || HASHTAGS_ONLY.test(line)) {
+		return true;
+	}
+	return GENERAL_INFO_ONLY.test(line) || AI_CLONE_LINE.test(line) || CHAPTER_LINE.test(line);
+}
+
+function extractLinkedVideoId(description) {
+	if (!description) {
+		return;
+	}
+	for (const raw of description.split("\n")) {
+		const line = raw.trim();
+		if (!FULL_VIDEO_LABEL.test(line)) {
+			continue;
+		}
+		const match = YOUTUBE_VIDEO_IN_URL.exec(line);
+		if (match?.[1] && VIDEO_ID.test(match[1])) {
+			return match[1];
+		}
+	}
+}
+
+function overviewFromDescription(description) {
+	if (!description) {
+		return "";
+	}
+	for (const block of description.split(PARAGRAPH_BREAK)) {
+		const kept = block
+			.split("\n")
+			.map((line) => line.trim())
+			.filter((line) => !isBoilerplateLine(line));
+		if (kept.length > 0) {
+			return kept.join(" ");
+		}
+	}
+	return "";
+}
+
+function clipShortTitle(title) {
+	return title.replace(SHORTS_TITLE_MARK, "").replace(/\s+/g, " ").trim() || title;
+}
+
+function shortOverviewFallback(title, episodeTitle) {
+	const topic = clipShortTitle(title);
+	if (episodeTitle) {
+		return `Quick plumbing breakdown from Leaks & Logic on ${topic} — clip from ${episodeTitle}.`;
+	}
+	return `Quick plumbing breakdown from Leaks & Logic on ${topic}.`;
+}
+
+function firstParagraph(description, fallback) {
+	return overviewFromDescription(description) || fallback;
+}
+
+function attachFullEpisodes(videos) {
+	const ids = new Set(videos.map((video) => video.id));
+	const byId = new Map(videos.map((video) => [video.id, video]));
+	return videos.map((video) => {
+		const linked = extractLinkedVideoId(video.description || video.overview || "");
+		const fullVideoId = linked && linked !== video.id && ids.has(linked) ? linked : undefined;
+		const prose = overviewFromDescription(video.overview);
+		const needsFallback =
+			!prose || /https?:\/\//i.test(prose) || (video.format === "short" && prose === video.title);
+		const overview = needsFallback
+			? video.format === "short"
+				? shortOverviewFallback(video.title, fullVideoId ? byId.get(fullVideoId)?.title : undefined)
+				: video.title
+			: prose;
+		const next = { ...video, overview };
+		if (fullVideoId) {
+			next.fullVideoId = fullVideoId;
+		} else {
+			next.fullVideoId = undefined;
+		}
+		return next;
+	});
 }
 
 function inferFormat(playlists, title = "", description = "", durationSeconds) {
@@ -1193,7 +1272,9 @@ async function runSync({ write = true, fromCatalog = false } = {}) {
 	const live = fromCatalog
 		? { catalog: existing, source: "catalog", publicIds: existing.videos.map((video) => video.id) }
 		: await collectLiveCatalog(existing);
-	const nextVideos = live.catalog.videos.map((video) => mergeVideo(video, video, video.playlists));
+	const nextVideos = attachFullEpisodes(
+		live.catalog.videos.map((video) => mergeVideo(video, video, video.playlists))
+	);
 	const catalog = catalogShape(nextVideos);
 	const homepage = patchHomepage(await readFile(HOMEPAGE_URL, "utf8"), catalog);
 	const posts = await syncEpisodePosts(catalog.videos, { write });
@@ -1269,19 +1350,24 @@ if (isDirectRun) {
 
 export {
 	acceptPublicAllowlist,
+	attachFullEpisodes,
 	commitCatalogToGithub,
 	cronPublishPlan,
 	episodeSlug,
+	extractLinkedVideoId,
+	firstParagraph,
 	HOMEPAGE_LONG_FORM,
 	inferFormat,
 	isChannelListingPage,
 	keepPublicVideos,
 	mergeVideo,
 	needsWatchDetails,
+	overviewFromDescription,
 	parseChapters,
 	patchHomepage,
 	requestLabel,
 	runSync,
 	scriptJson,
 	serializeCatalog,
+	shortOverviewFallback,
 };

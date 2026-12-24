@@ -123,7 +123,7 @@ test("pages use the Latin core fonts and keep the full faces available for uncov
 			await ["light", "dark"].reduce(async (previous, scheme) => {
 				await previous;
 				await page.setViewport({ width: scheme === "dark" ? 1280 : 390, height: 900 });
-				const requested = await visit("/projects/thorbis", scheme);
+				const requested = await visit("/books", scheme);
 				assert.deepEqual(
 					requested.filter((file) => file.includes("UcCo3") || file.includes("inter-")),
 					[CORE]
@@ -136,10 +136,6 @@ test("pages use the Latin core fonts and keep the full faces available for uncov
 						`the title and lede in ${scheme} render entirely in Channel Inter`
 					);
 				}
-				assert.ok(
-					requested.includes(MONO_CORE),
-					`the project preview uses the Mono core in ${scheme}`
-				);
 				assert.ok(!requested.includes(MONO_FULL), "the full Mono face stays deferred");
 				// Check both declared weights, punctuation, and code syntax. Text outside the
 				// core is checked separately so these samples must not request the full face.
@@ -154,6 +150,15 @@ test("pages use the Latin core fonts and keep the full faces available for uncov
 					}
 				}, MONO_SAMPLE);
 				await page.evaluate(() => document.fonts.ready);
+				await page.waitForFunction(
+					(href) =>
+						[...document.fonts].some(
+							(face) => face.family === "Geist Mono" && face.status === "loaded"
+						) ||
+						performance.getEntriesByType("resource").some((entry) => entry.name.includes(href)),
+					{},
+					MONO_CORE
+				);
 				const monoFamilies = await renderedFamilies(client, [
 					'[data-mono-weight="400"]',
 					'[data-mono-weight="500"]',
