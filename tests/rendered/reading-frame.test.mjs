@@ -4,18 +4,14 @@ import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
 
 /**
- * Reading frame for a real project and a real post. The production server
- * renders the shipped pages. Line length stays on the document measure, heading
- * roles stay on the scale, a caption shares the article edge when a figure is
- * on the page, and the end of the page names a next step.
+ * Reading frame for a real post. The production server renders the shipped
+ * pages. Line length stays on the document measure, heading roles stay on the
+ * scale, a caption shares the article edge when a figure is on the page, and
+ * the end of the page names a next step.
  */
 const CASES = [
 	{
-		route: "/projects/thorbis-design",
-		next: "Next project",
-	},
-	{
-		route: "/blog/building-thorbis",
+		route: "/blog/scaling-plumbing-business",
 		next: "More writing",
 	},
 ];
@@ -97,55 +93,19 @@ async function openReading(page, origin, route, next, width) {
 	return readFrame(page);
 }
 
-async function openSpecimen(page, origin, width) {
-	await page.setViewport({ width, height: 900 });
-	await page.goto(`${origin}/`, { waitUntil: "load" });
-	await page.waitForSelector("main figure figcaption");
-	return page.evaluate(() => {
-		const title = document.querySelector("main h1");
-		const caption = document.querySelector("main figure figcaption");
-		const range = document.createRange();
-		range.selectNodeContents(caption);
-		const text = range.getBoundingClientRect();
-		const titleBox = title.getBoundingClientRect();
-		return {
-			titleLeft: Math.round(titleBox.left * 10) / 10,
-			captionLeft: Math.round(text.left * 10) / 10,
-			captionWidth: Math.round(text.width * 10) / 10,
-			scrollWidth: document.documentElement.scrollWidth,
-			viewport: document.documentElement.clientWidth,
-		};
-	});
-}
+const INDEX_TITLES = ["Plumbing Code Playbook", "The Trust Sale"];
 
-function assertSpecimen(width, specimen) {
-	assert.ok(specimen.scrollWidth <= specimen.viewport + 1, `home ${width} overflows`);
-	assert.ok(
-		Math.abs(specimen.captionLeft - specimen.titleLeft) <= 1,
-		`home ${width} specimen caption leaves the title edge (${specimen.captionLeft} vs ${specimen.titleLeft})`
-	);
-	assert.ok(specimen.captionWidth <= 674, `home ${width} caption leaves the measure`);
-}
-
-const INDEX_TITLES = [
-	"Thorbis Network",
-	"Thorbis Design",
-	"Subfield",
-	"Hollowveil",
-	"Plumbing Code Playbook",
-];
-
-async function assertProjectIndex(page, origin) {
+async function assertBooksIndex(page, origin) {
 	await page.setViewport({ width: 390, height: 900 });
-	await page.goto(`${origin}/projects`, { waitUntil: "load" });
+	await page.goto(`${origin}/books`, { waitUntil: "load" });
 	await page.waitForSelector("main h1");
 	const indexText = await page.evaluate(() => document.querySelector("main").innerText);
 	for (const title of INDEX_TITLES) {
-		assert.ok(indexText.includes(title), `projects index is missing ${title}`);
+		assert.ok(indexText.includes(title), `books index is missing ${title}`);
 	}
 }
 
-test("project and post reading stay on the measure with a next step", {
+test("post reading stays on the measure with a next step", {
 	timeout: 180_000,
 }, async (context) => {
 	await withProductionServer((origin) =>
@@ -166,11 +126,7 @@ test("project and post reading stay on the measure with a next step", {
 					assertFrame(route, width, await openReading(page, origin, route, next, width));
 				}
 			}
-			for (const width of WIDTHS) {
-				// biome-ignore lint/performance/noAwaitInLoops: one page must navigate in order
-				assertSpecimen(width, await openSpecimen(page, origin, width));
-			}
-			await assertProjectIndex(page, origin);
+			await assertBooksIndex(page, origin);
 		})
 	);
 });

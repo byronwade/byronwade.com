@@ -128,7 +128,7 @@ async function checkResponsiveHeader(page, client, url, { width, theme, textSize
 	await client.send("Page.setFontSizes", {
 		fontSizes: { standard: (16 * Number.parseFloat(textSize)) / 100 },
 	});
-	await page.goto(url, { waitUntil: "networkidle0" });
+	await page.goto(`${url}/videos`, { waitUntil: "networkidle0" });
 	await page.waitForFunction(
 		() => document.querySelector("[data-site-menu]")?.getAttribute("aria-expanded") === "false"
 	);
@@ -188,7 +188,7 @@ test("site header preserves layout and accessible navigation", { timeout: 180_00
 					}
 				}).observe({ type: "layout-shift", buffered: true });
 			});
-			await page.goto(url, { waitUntil: "networkidle0" });
+			await page.goto(`${url}/videos`, { waitUntil: "networkidle0" });
 			await page.waitForFunction(
 				() => document.querySelector("[data-site-menu]")?.getAttribute("aria-expanded") === "false"
 			);
@@ -352,10 +352,10 @@ test("site header preserves layout and accessible navigation", { timeout: 180_00
 				await page.waitForSelector(PANEL, { hidden: true });
 				await page.tap(MENU);
 				await page.waitForSelector(`${PANEL} a[href="/blog"][aria-current="page"]`);
-				await page.evaluate(() => window.history.pushState(null, "", "/projects"));
+				await page.evaluate(() => window.history.pushState(null, "", "/videos"));
 				await page.waitForSelector(PANEL, { hidden: true });
 				await page.tap(MENU);
-				await page.waitForSelector(`${PANEL} a[href="/projects"][aria-current="page"]`);
+				await page.waitForSelector(`${PANEL} a[href="/videos"][aria-current="page"]`);
 			});
 
 			await t.test("search shortcut replaces an open mobile menu", async () => {
@@ -523,7 +523,7 @@ test("site header preserves layout and accessible navigation", { timeout: 180_00
 
 			await t.test("a touch screen keeps the result line but drops the key hints", async () => {
 				await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
-				await page.goto(url, { waitUntil: "networkidle0" });
+				await page.goto(`${url}/videos`, { waitUntil: "networkidle0" });
 				await page.tap(SEARCH_TRIGGER);
 				await page.waitForSelector('input[role="combobox"]');
 				const status = `${SEARCH} [role="status"]`;

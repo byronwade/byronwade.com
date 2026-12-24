@@ -11,7 +11,7 @@ const NO_STORE = /no-store/;
 const ROBOTS = /<meta name="(robots|googlebot)" content="([^"]*)"\s*\/?\s*>/g;
 const DIRECTIVE_SEPARATOR = /,\s*/;
 const SKELETON = /Loading (?:post|project)/;
-const BUILT_PAGES = ["blog", "projects"].map(
+const BUILT_PAGES = ["blog", "books"].map(
 	(kind) => new URL(`../../.next/server/app/${kind}/`, import.meta.url)
 );
 
@@ -42,18 +42,17 @@ test("unknown and draft content URLs are real 404s that hydrate cleanly", {
 	timeout: 180_000,
 }, async (context) => {
 	const blog = await contentSlugs("blog");
-	const projects = await contentSlugs("projects");
 	const missing = [
 		"/does-not-exist",
 		"/missing/nested/page",
 		"/blog/no-such-post",
-		"/projects/no-such-project",
+		"/books/no-such-book",
+		"/videos/no-such-video",
 		...blog.drafts.map((slug) => `/blog/${slug}`),
-		...projects.drafts.map((slug) => `/projects/${slug}`),
 	];
 	const pages = [
-		[`/blog/${blog.published}`, "Blog"],
-		[`/projects/${projects.published}`, "Projects"],
+		[`/blog/${blog.published}`, "Field Notes"],
+		["/books/plumbing-code-playbook", "Books"],
 	];
 	const before = await builtPages();
 
@@ -155,19 +154,18 @@ test("published pages remain indexable while search stays noindex", {
 	timeout: 60_000,
 }, async () => {
 	const blog = await contentSlugs("blog");
-	const projects = await contentSlugs("projects");
 	const published = [
 		"/",
-		"/work",
-		"/portfolio",
+		"/videos",
+		"/books",
 		"/blog",
-		"/projects",
 		"/contact",
 		"/resume",
 		"/privacy",
 		"/terms",
 		`/blog/${blog.published}`,
-		`/projects/${projects.published}`,
+		"/books/plumbing-code-playbook",
+		"/books/the-trust-sale",
 	];
 	await withProductionServer(async (url) => {
 		await Promise.all(
@@ -189,10 +187,10 @@ test("published pages remain indexable while search stays noindex", {
 						assert.ok(!tokens.includes("nofollow"), `${path}: ${name} allows following links`);
 					}
 				}
-				if (path === "/" || path === "/portfolio") {
-					const googlebot = directives.find(([, name]) => name === "googlebot")?.[2];
+				if (path === "/") {
+					const policy = directives.find(([, name]) => name === "robots")?.[2];
 					assert.deepEqual(
-						googlebot
+						policy
 							?.split(DIRECTIVE_SEPARATOR)
 							.filter((token) => token.startsWith("max-"))
 							.sort(),

@@ -26,4 +26,7 @@ test("the videos catalog drops duplicate labels and uses a compact search rail",
 	assert.equal(catalog.includes("videoFormatLabel"), false);
 	assert.equal(detail.includes("kicker="), false);
 	assert.equal(detail.includes("video-detail"), true);
+	assert.equal(detail.includes("Watch the full episode"), true);
+	assert.equal(detail.includes("FullEpisodeCard"), true);
+	assert.equal(detail.includes('type: "video.other"'), true);
 });

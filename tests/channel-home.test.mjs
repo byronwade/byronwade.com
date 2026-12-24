@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { leaksAndLogic, youtubeChannelUrl } from "../lib/site.ts";
 
 const ROOT = new URL("../", import.meta.url);
@@ -25,7 +26,14 @@ const CLOUDFLARE_ONLY = [
 	"scripts/worker-entry.mjs",
 	"docs/CLOUDFLARE.md",
 ];
-const CHANNEL_ASSETS = ["index.html", "site.css", "site.js", "inter.woff2", "leaks-and-logic.webp"];
+const CHANNEL_ASSETS = [
+	"index.html",
+	"site.css",
+	"site.js",
+	"inter.woff2",
+	"leaks-and-logic.webp",
+	"og-share.png",
+];
 const LOCAL_ASSET = /(?:href|src)="\/(channel\/[^"#?]+)"/g;
 const UI_EMOJI = /\p{Extended_Pictographic}|[↗↓↑×✅🚧]/u;
 const CHANNEL_CONTACT_RULE = /\.channel-contact \{[\s\S]*?\n {2}\}/;
@@ -62,6 +70,13 @@ test("the channel homepage files are present for the Vercel rewrite", () => {
 	}
 });
 
+test("the channel share card is a 1200×630 PNG", async () => {
+	const image = await sharp(fileURLToPath(new URL("og-share.png", CHANNEL))).metadata();
+	assert.equal(image.format, "png");
+	assert.equal(image.width, 1200);
+	assert.equal(image.height, 630);
+});
+
 test("GET / is rewritten to the static channel document, not a Worker", async () => {
 	const require = createRequire(import.meta.url);
 	const config = require("../next.config.js");
@@ -69,6 +84,15 @@ test("GET / is rewritten to the static channel document, not a Worker", async ()
 	assert.deepEqual(rewrites.beforeFiles, [{ destination: "/channel/index.html", source: "/" }]);
 	const redirects = await config.redirects();
 	assert.ok(redirects.some((rule) => rule.source === "/book" && rule.destination === "/books"));
+	for (const source of ["/rss.xml", "/feed", "/rss"]) {
+		assert.ok(
+			redirects.some(
+				(rule) =>
+					rule.source === source && rule.destination === "/feed.xml" && rule.permanent === true
+			),
+			source
+		);
+	}
 	assert.equal(
 		redirects.some((rule) => rule.source === "/videos"),
 		false,
@@ -98,6 +122,16 @@ test("channel HTML names Leaks & Logic, the PEX episode, and the playlist", asyn
 	assert.ok(html.includes("/contact?topic=episode-question"));
 	assert.ok(html.includes("Subscribe on YouTube"));
 	assert.match(html, CANONICAL);
+	assert.equal(html.includes('name="twitter:card" content="summary_large_image"'), true);
+	assert.equal(html.includes('name="twitter:title"'), true);
+	assert.equal(html.includes('name="twitter:description"'), true);
+	assert.equal(html.includes('name="twitter:image"'), true);
+	assert.equal(html.includes('property="og:image"'), true);
+	assert.equal(html.includes("https://www.byronwade.com/channel/og-share.png"), true);
+	assert.equal(html.includes('property="og:image:width" content="1200"'), true);
+	assert.equal(html.includes('property="og:image:height" content="630"'), true);
+	assert.equal(html.includes('type="application/rss+xml"'), true);
+	assert.equal(html.includes('href="/feed.xml"'), true);
 	assert.equal(EMAIL.test(html), false, "channel HTML must not ship a raw email");
 	assert.equal(sourceHasFacebookHost(html), false);
 });

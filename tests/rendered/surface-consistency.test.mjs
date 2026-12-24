@@ -2,28 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
-import { KEYED_BUILD_HINT } from "../fixtures/preview-build.mjs";
 
 /**
- * The four surfaces that had drifted, measured in a real browser from a fresh
+ * Surfaces that had drifted, measured in a real browser from a fresh
  * navigation. Sizes come from the CSS variables, not from a copied pixel list.
  */
 const PHONE = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 };
 
-test("topic pages, post endings, preview recovery and failures share roles", {
+test("topic pages, post endings and failures share roles", {
 	timeout: 180_000,
 }, async (context) => {
-	assert.ok(
-		!process.env.SCREENSHOTONE_ACCESS_KEY?.trim(),
-		`Preview recovery is the keyless answer. ${KEYED_BUILD_HINT}`
-	);
 	await withProductionServer(async (origin) => {
-		const previewHtml = await (await fetch(`${origin}/projects/thorbis-design`)).text();
-		assert.ok(
-			previewHtml.includes('site preview"'),
-			`No project preview in this build. ${KEYED_BUILD_HINT}`
-		);
-
 		await withBrowser(context, { timeout: 20_000, protocolTimeout: 20_000 }, async (browser) => {
 			const page = await browser.newPage();
 			page.setDefaultTimeout(20_000);
@@ -38,7 +27,7 @@ test("topic pages, post endings, preview recovery and failures share roles", {
 				}
 			});
 
-			await page.goto(`${origin}/blog/topic/product-engineering`, {
+			await page.goto(`${origin}/blog/topic/plumbing`, {
 				waitUntil: "domcontentloaded",
 			});
 			await page.waitForSelector("main h1");
@@ -107,7 +96,7 @@ test("topic pages, post endings, preview recovery and failures share roles", {
 			);
 
 			await page.setViewport(PHONE);
-			await page.goto(`${origin}/blog/building-thorbis`, {
+			await page.goto(`${origin}/blog/scaling-plumbing-business`, {
 				waitUntil: "domcontentloaded",
 			});
 			await page.waitForSelector("#more-writing");
@@ -146,65 +135,6 @@ test("topic pages, post endings, preview recovery and failures share roles", {
 			assert.ok(ending.height >= 44 && ending.width >= 44, `${ending.width}x${ending.height}`);
 			assert.equal(ending.overflow, false);
 
-			await page.goto(`${origin}/projects/thorbis-design`, {
-				waitUntil: "domcontentloaded",
-			});
-			await page.waitForFunction(
-				() =>
-					document
-						.querySelector('section[aria-label$=" site preview"]')
-						?.innerText.includes("Live preview is off"),
-				{ timeout: 15_000 }
-			);
-			const recovery = await page.evaluate(() => {
-				const px = (name) => {
-					const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-					const probe = document.createElement("div");
-					probe.style.fontSize = raw;
-					document.body.append(probe);
-					const size = getComputedStyle(probe).fontSize;
-					probe.remove();
-					return size;
-				};
-				const frame = document.querySelector('section[aria-label$=" site preview"]');
-				const title = [...frame.querySelectorAll("p")].find((node) =>
-					node.textContent.includes("Live preview is off")
-				);
-				const copy = [...frame.querySelectorAll("p")].find((node) =>
-					node.textContent.includes("unaffected")
-				);
-				const action = [...frame.querySelectorAll("a, button")].find((node) =>
-					node.textContent.includes("Open site")
-				);
-				const box = action?.getBoundingClientRect();
-				const titleBox = title.getBoundingClientRect();
-				const frameBox = frame.getBoundingClientRect();
-				return {
-					align: getComputedStyle(title).textAlign,
-					inset: titleBox.left - frameBox.left,
-					title: getComputedStyle(title).fontSize,
-					copy: getComputedStyle(copy).fontSize,
-					heading16: px("--thorbis-text-heading-16"),
-					copy14: px("--thorbis-text-copy-14"),
-					height: box?.height ?? 0,
-					width: box?.width ?? 0,
-					blur:
-						frame.innerHTML.includes("blur-") || getComputedStyle(frame).filter.includes("blur"),
-				};
-			});
-			assert.ok(
-				recovery.align === "start" || recovery.align === "left",
-				`Preview recovery aligns ${recovery.align}`
-			);
-			assert.ok(recovery.inset < 40, `Preview title starts ${recovery.inset}px into the frame`);
-			assert.equal(recovery.title, recovery.heading16);
-			assert.equal(recovery.copy, recovery.copy14);
-			assert.ok(
-				recovery.height >= 44 && recovery.width >= 44,
-				`${recovery.width}x${recovery.height}`
-			);
-			assert.equal(recovery.blur, false);
-
 			await assertTopicFits(page, origin, 320);
 			await assertTopicFits(page, origin, 360);
 			await assertTopicFits(page, origin, 390);
@@ -242,7 +172,7 @@ test("topic pages, post endings, preview recovery and failures share roles", {
 
 async function assertTopicFits(page, origin, width) {
 	await page.setViewport({ ...PHONE, width });
-	await page.goto(`${origin}/blog/topic/product-engineering`, {
+	await page.goto(`${origin}/blog/topic/plumbing`, {
 		waitUntil: "domcontentloaded",
 	});
 	const overflow = await page.evaluate(

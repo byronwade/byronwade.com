@@ -67,28 +67,24 @@ test("built sitemap dates reflect authored content rather than the build clock",
 	for (const entry of staticEntries) {
 		assert.equal(entry.modified, undefined, `${entry.url} must not advertise the build date`);
 	}
-	const counts = await Promise.all(
-		["blog", "projects"].map(async (kind) => {
-			const directory = new URL(`../../content/${kind}/`, import.meta.url);
-			const files = (await readdir(directory)).filter((name) => name.endsWith(".md"));
-			const checked = await Promise.all(
-				files.map(async (file) => {
-					const { data } = matter(await readFile(new URL(file, directory), "utf8"));
-					if (data.draft === true) {
-						return 0;
-					}
-					const route = `/${kind}/${file.slice(0, -3)}`;
-					const entry = entries.find((item) => item.url?.endsWith(route));
-					assert.ok(entry, `${route} should be discoverable`);
-					const date = kind === "blog" ? (data.updated ?? data.date) : data.date;
-					assert.equal(entry.modified, date ? new Date(date).toISOString() : undefined, route);
-					return 1;
-				})
-			);
-			return checked.reduce((sum, count) => sum + count, 0);
-		})
-	);
-	const checked = counts.reduce((sum, count) => sum + count, 0);
+	const blogDirectory = new URL("../../content/blog/", import.meta.url);
+	const blogFiles = (await readdir(blogDirectory)).filter((name) => name.endsWith(".md"));
+	const checked = (
+		await Promise.all(
+			blogFiles.map(async (file) => {
+				const { data } = matter(await readFile(new URL(file, blogDirectory), "utf8"));
+				if (data.draft === true) {
+					return 0;
+				}
+				const route = `/blog/${file.slice(0, -3)}`;
+				const entry = entries.find((item) => item.url?.endsWith(route));
+				assert.ok(entry, `${route} should be discoverable`);
+				const date = data.updated ?? data.date;
+				assert.equal(entry.modified, date ? new Date(date).toISOString() : undefined, route);
+				return 1;
+			})
+		)
+	).reduce((sum, count) => sum + count, 0);
 	assert.ok(checked > 0);
 	const topics = entries.filter(({ url }) => new URL(url).pathname.startsWith("/blog/topic/"));
 	await Promise.all(
@@ -99,7 +95,7 @@ test("built sitemap dates reflect authored content rather than the build clock",
 				"utf8"
 			);
 			const posts = [...new Set([...html.matchAll(TOPIC_POST_LINK)].map(([, href]) => href))];
-			assert.ok(posts.length >= 2, `${route} should list at least two posts`);
+			assert.ok(posts.length >= 1, `${route} should list its posts`);
 			const dates = posts.map((path) => {
 				const post = entries.find(({ url }) => new URL(url).pathname === path);
 				assert.ok(post?.modified, `${route}: ${path} needs an authored modification date`);

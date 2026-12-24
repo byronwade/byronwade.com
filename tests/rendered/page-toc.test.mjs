@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
 
-const POST = "/blog/building-thorbis";
+const POST = "/blog/scaling-plumbing-business";
 const LIT = 'nav[aria-label="On this page"] a[aria-current="location"]';
 
 test("the docked outline lights nothing over the intro, then the section being read", {

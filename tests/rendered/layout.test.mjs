@@ -19,11 +19,7 @@ const TOLERANCE = 1;
 const PAGE_ROUTE = /^\/(?!api\/|_)[^.]*$/;
 // Routes the prerender manifest cannot list: a search with results, the not-found
 // page, and a Figma file (its fallback renders without a token).
-const EXTRA_ROUTES = [
-	"/search?q=thorbis",
-	"/this-route-does-not-exist",
-	"/portfolio/figma/ExampleKey",
-];
+const EXTRA_ROUTES = ["/search?q=plumbing", "/this-route-does-not-exist"];
 
 async function pageRoutes() {
 	const manifest = JSON.parse(

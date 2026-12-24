@@ -31,6 +31,14 @@ test("both upcoming books are coming soon, with contact CTAs and no invented com
 		booksFaq.some((item) => item.answer.toLowerCase().includes("isbn")),
 		true
 	);
+	assert.equal(
+		booksFaq.some((item) => item.answer.includes("/contact?topic=books")),
+		true
+	);
+	assert.equal(
+		booksFaq.some((item) => item.answer.toLowerCase().includes("there is no waitlist page")),
+		false
+	);
 });
 
 test("the books page uses illustrated covers and 48px FAQ targets", async () => {

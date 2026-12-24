@@ -3,23 +3,15 @@ import { test } from "node:test";
 import { withProductionServer } from "../../scripts/production-session.mjs";
 import { withBrowser } from "../fixtures/browser.mjs";
 
-const PRINTED_LINKS = /^Site: \S+ · Source: github\.com\/\S+$/;
-
 // A printed company link reads "Thorbis (thorbis.com)", never "Thorbis(thorbis.com)".
 const PRINTED_COMPANY = /^\S.* \([a-z0-9.-]+\.[a-z]+\)$/;
 
 const PAGES = [
 	{ path: "/resume", controls: ["Download PDF"], companies: PRINTED_COMPANY },
-	{ path: "/blog/building-thorbis", controls: ["Share this post", "Back to writing"] },
-	// The case study's buttons give way to where they go: paper has no buttons.
-	{
-		path: "/projects/fakebase",
-		controls: ["Continue", "Visit site", "Source"],
-		printedLinks: PRINTED_LINKS,
-	},
+	{ path: "/blog/scaling-plumbing-business", controls: ["Share this post", "Back to field notes"] },
 ];
 
-test("posts and case studies print in the light theme, without their screen controls", {
+test("posts and the résumé print in the light theme, without their screen controls", {
 	timeout: 120_000,
 }, async (context) => {
 	const results = await withProductionServer((origin) =>

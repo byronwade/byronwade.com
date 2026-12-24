@@ -1,5 +1,11 @@
 import { unstable_cache } from "next/cache";
-import { type BlogPost, type BlogTopic, getBlogPosts, getBlogTopics } from "@/lib/blog";
+import {
+	type BlogPost,
+	type BlogTopic,
+	getBlogPosts,
+	getBlogTopics,
+	topicPostCountLabel,
+} from "@/lib/blog";
 import { bookPagePath, getBooks, type UpcomingBook } from "@/lib/books";
 import { searchPlainText } from "@/lib/search-text";
 import type { SearchEntry } from "@/lib/search-types";
@@ -75,7 +81,7 @@ function topicEntry(topic: BlogTopic): SearchEntry {
 		kind: "Writing",
 		label: topic.label,
 		href: `/blog/topic/${topic.slug}`,
-		meta: `${topic.posts.length} posts`,
+		meta: topicPostCountLabel(topic.posts.length),
 		keywords: "topic field notes",
 	};
 }

@@ -24,6 +24,7 @@ const {
 } = await import("../lib/youtube.ts");
 
 const VIDEO_ID = /^[\w-]{11}$/;
+const HTTP_URL = /https?:\/\//i;
 const PRUNED = new Set([
 	"QiTK1oCUnjQ",
 	"HL_CQUKALz0",
@@ -48,6 +49,7 @@ test("the catalog holds public long-form and Shorts with unique valid ids", () =
 		assert.match(video.id, VIDEO_ID);
 		assert.ok(video.title.trim());
 		assert.ok(video.overview.trim());
+		assert.equal(HTTP_URL.test(video.overview), false, video.id);
 		assert.ok(video.publishedAt);
 		assert.equal(PRUNED.has(video.id), false, video.id);
 	}

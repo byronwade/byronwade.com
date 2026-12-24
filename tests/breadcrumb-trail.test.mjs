@@ -94,7 +94,7 @@ test("unknown paths get no trail, matching the prerendered /_not-found page they
 	// in the browser. Any difference between the two trails is a hydration error.
 	const prerendered = resolveTrail("/_not-found", labels);
 	assert.deepEqual(prerendered, [{ label: "Home", href: "/" }]);
-	for (const url of ["/does-not-exist", "/a/b/c", "/blog/not-a-post", "/projects/nope/extra"]) {
+	for (const url of ["/does-not-exist", "/a/b/c", "/blog/not-a-post", "/books/nope/extra"]) {
 		assert.deepEqual(resolveTrail(url, labels), prerendered, url);
 	}
 });

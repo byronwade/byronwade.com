@@ -88,6 +88,9 @@ const nextConfig = {
 			...parentPaths.map(([source, destination]) => ({ destination, permanent: false, source })),
 			{ destination: "/books", permanent: true, source: "/book" },
 			{ destination: "/books", permanent: true, source: "/book/" },
+			{ destination: "/feed.xml", permanent: true, source: "/rss.xml" },
+			{ destination: "/feed.xml", permanent: true, source: "/feed" },
+			{ destination: "/feed.xml", permanent: true, source: "/rss" },
 			{
 				destination: "https://www.byronwade.com/:path*",
 				has: [{ type: "host", value: "byronwade.com" }],

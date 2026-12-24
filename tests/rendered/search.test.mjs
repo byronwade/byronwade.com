@@ -11,6 +11,7 @@ import { expectCachedCorpora, withSearchCache } from "../fixtures/search-cache.m
 const NO_MATCHES = /No matches/;
 // An empty search says so once: one summary line, never "0 results" as well.
 const ZERO_RESULTS = /0 results/;
+const NEXSTAR = "/blog/nexstar-win-invoice-lose-customer";
 
 test("search query summaries reflow at 200% text without losing results or native input", {
 	timeout: 120_000,
@@ -33,7 +34,7 @@ test("search query summaries reflow at 200% text without losing results or nativ
 						localStorage.setItem("theme", value);
 					}, theme);
 					try {
-						await page.goto(`${origin}/search?q=claude_desktop_config.json`);
+						await page.goto(`${origin}/search?q=nexstar`);
 						assert.equal(
 							await page.$eval("html", (html) => getComputedStyle(html).fontSize),
 							"32px"
@@ -42,7 +43,7 @@ test("search query summaries reflow at 200% text without losing results or nativ
 							await page.$eval("html", (html) => html.classList.contains("dark")),
 							theme === "dark"
 						);
-						assert.ok(await page.$('main a[href="/projects/memoria"]'));
+						assert.ok(await page.$(`main a[href="${NEXSTAR}"]`));
 						await page.evaluate(() => document.fonts.ready);
 						const measure = () =>
 							page.evaluate(() => ({
@@ -96,7 +97,7 @@ test("production search finds readable inline identifiers and keeps native GET s
 						localStorage.setItem("theme", value);
 					}, theme);
 					try {
-						const query = `claude_desktop_config.json   Claude${" ".repeat(120)}Desktop`;
+						const query = `nexstar   win${" ".repeat(120)}invoice`;
 						const response = await page.goto(`${origin}/search?q=${encodeURIComponent(query)}`);
 						assert.equal(response.status(), 200);
 						assert.equal(await page.$eval("h1", (heading) => heading.textContent), "Search");
@@ -106,9 +107,9 @@ test("production search finds readable inline identifiers and keeps native GET s
 						);
 						assert.equal(
 							await page.$eval("#site-search", (input) => input.value),
-							"claude_desktop_config.json Claude Desktop"
+							"nexstar win invoice"
 						);
-						assert.ok(await page.$('main a[href="/projects/memoria"]'));
+						assert.ok(await page.$(`main a[href="${NEXSTAR}"]`));
 						assert.ok(
 							await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
 						);
@@ -137,22 +138,18 @@ test("production search reuses its corpus and immediately follows authored conte
 	timeout: 60_000,
 }, async (context) => {
 	const marker = `searchcache${randomUUID().replaceAll("-", "")}`;
-	const projectPath = join(process.cwd(), "content", "projects", `${marker}.md`);
 	const postPath = join(process.cwd(), "content", "blog", `${marker}.md`);
 	const sharedCache = join(process.cwd(), ".next", "cache", "fetch-cache");
 	const staleEntry = join(sharedCache, `${marker}-interrupted-write`);
 	const concurrentEntry = join(sharedCache, `${marker}-concurrent-write`);
 	context.after(async () => {
-		await rm(projectPath, { force: true });
 		await rm(postPath, { force: true });
 		await rm(staleEntry, { force: true });
 		await rm(concurrentEntry, { force: true });
 	});
-	const project = (title, body) => `---\ntitle: ${title}\n---\n${marker} ${body}\n`;
-	const post = (draft) =>
-		`---\ntitle: ${marker} post\ndate: 2026-10-22\ndraft: ${draft}\n---\n${marker} draftbody\n`;
-	await writeFile(projectPath, project("Original corpus fixture", "alphabody"));
-	await writeFile(postPath, post(true));
+	const post = (title, body, draft) =>
+		`---\ntitle: ${title}\ndate: 2026-10-22\ndraft: ${draft}\n---\n${marker} ${body}\n`;
+	await writeFile(postPath, post("Original corpus fixture", "alphabody", false));
 	await mkdir(sharedCache, { recursive: true });
 	// A previous server can be stopped between opening a cache entry and writing its JSON.
 	await writeFile(staleEntry, "");
@@ -169,36 +166,34 @@ test("production search reuses its corpus and immediately follows authored conte
 					assert.equal(response.status, 200);
 					return response.text();
 				}
-				const projectLink = `href="/projects/${marker}"`;
 				const postLink = `href="/blog/${marker}"`;
-				assert.ok((await search(`${marker} alphabody`)).includes(projectLink));
+				assert.ok((await search(`${marker} alphabody`)).includes(postLink));
 				await expectCachedCorpora(marker, 1, { directory });
-				assert.ok(!(await search(`${marker} draftbody`)).includes(postLink));
-				assert.ok(!(await search(`${marker} betabody`)).includes(projectLink));
+				assert.ok(!(await search(`${marker} betabody`)).includes(postLink));
 				await expectCachedCorpora(marker, 1, { directory });
 
-				await writeFile(projectPath, project("Updated corpus fixture", "alphabody"));
-				assert.ok((await search(`${marker} Updated`)).includes(projectLink));
+				await writeFile(postPath, post("Updated corpus fixture", "alphabody", false));
+				assert.ok((await search(`${marker} Updated`)).includes(postLink));
 				await expectCachedCorpora(marker, 2, { directory });
-				await writeFile(projectPath, project("Updated corpus fixture", "betabody"));
-				assert.ok((await search(`${marker} betabody`)).includes(projectLink));
-				assert.ok(!(await search(`${marker} alphabody`)).includes(projectLink));
+				await writeFile(postPath, post("Updated corpus fixture", "betabody", false));
+				assert.ok((await search(`${marker} betabody`)).includes(postLink));
+				assert.ok(!(await search(`${marker} alphabody`)).includes(postLink));
 				await expectCachedCorpora(marker, 3, { directory });
 
-				await writeFile(postPath, post(false));
+				await writeFile(postPath, post(`${marker} post`, "draftbody", true));
+				assert.ok(!(await search(`${marker} draftbody`)).includes(postLink));
+				await expectCachedCorpora(marker, 3, { directory });
+				await writeFile(postPath, post(`${marker} post`, "draftbody", false));
 				assert.ok((await search(`${marker} draftbody`)).includes(postLink));
 				await expectCachedCorpora(marker, 4, { directory });
-				await writeFile(postPath, post(true));
-				assert.ok(!(await search(`${marker} draftbody`)).includes(postLink));
-				await expectCachedCorpora(marker, 4, { directory });
 
-				await writeFile(projectPath, "---\ntitle: [broken\n---\n");
-				assert.ok(!(await search(`${marker} betabody`)).includes(projectLink));
-				await writeFile(projectPath, project("Updated corpus fixture", "betabody"));
-				assert.ok((await search(`${marker} betabody`)).includes(projectLink));
+				await writeFile(postPath, "---\ntitle: [broken\n---\n");
+				assert.ok(!(await search(`${marker} betabody`)).includes(postLink));
+				await writeFile(postPath, post("Updated corpus fixture", "betabody", false));
+				assert.ok((await search(`${marker} betabody`)).includes(postLink));
 				await expectCachedCorpora(marker, 4, { directory });
-				await rm(projectPath);
-				assert.ok(!(await search(`${marker} betabody`)).includes(projectLink));
+				await rm(postPath);
+				assert.ok(!(await search(`${marker} betabody`)).includes(postLink));
 				assert.equal(await readFile(staleEntry, "utf8"), "");
 				assert.equal(await readFile(concurrentEntry, "utf8"), "");
 			},
@@ -215,7 +210,7 @@ test("phone search results give long titles the full row width", {
 			const page = await browser.newPage();
 			const check = async (width, stacked) => {
 				await page.setViewport({ width, height: 900 });
-				await page.goto(`${origin}/search?q=thorbis`);
+				await page.goto(`${origin}/search?q=nexstar`);
 				const rows = await page.$$eval("main [data-search-title]", (titles) =>
 					titles.map((title) => {
 						const row = title.parentElement?.getBoundingClientRect();

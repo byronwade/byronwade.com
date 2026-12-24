@@ -44,7 +44,7 @@ interface SEOConfig {
 	structuredData?: Record<string, unknown>;
 	tags?: string[];
 	title: string;
-	type?: "website" | "article" | "project";
+	type?: "website" | "article" | "project" | "video.other";
 }
 
 /**
@@ -68,7 +68,10 @@ export function generateMetadata(config: SEOConfig): Metadata {
 	} = config;
 
 	const fullTitle = title.includes("|") ? title : `${title} | ${siteName}`;
-	const ogImage = image || generateOGImageUrl({ title, description, type, date: publishedTime });
+	const cardType: OGImageType =
+		type === "article" ? "article" : type === "project" ? "project" : "website";
+	const ogImage =
+		image || generateOGImageUrl({ title, description, type: cardType, date: publishedTime });
 	const pageUrl = canonical || siteUrl;
 
 	// Combine default keywords with page-specific ones
@@ -117,7 +120,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
 			},
 		},
 		openGraph: {
-			type: type === "article" ? "article" : type === "project" ? "website" : "website",
+			type: type === "article" ? "article" : type === "video.other" ? "video.other" : "website",
 			locale: "en_US",
 			alternateLocale: ["en_GB", "en_CA"],
 			siteName,

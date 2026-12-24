@@ -5,7 +5,6 @@ import { test } from "node:test";
 // A folder of pages that is not a page itself sends a trimmed URL to its list.
 const PARENTS = {
 	"/blog/topic": "/blog",
-	"/portfolio/figma": "/portfolio",
 };
 
 test("trimming a topic or design-file URL lands on its list, not a 404", async () => {
