@@ -19,9 +19,9 @@ registerHooks({
 });
 
 const { generateMetadata, generateVideoObjectStructuredData } = await import("../lib/seo.ts");
-const { renderLlmsFullTxt } = await import("../lib/llms-txt.ts");
+const { renderLlmsFullTxt, renderLlmsTxt } = await import("../lib/llms-txt.ts");
 const { GET: feedGet } = await import("../app/feed.xml/route.ts");
-const { getYoutubeVideo, getYoutubeVideos } = await import("../lib/youtube.ts");
+const { displayVideoTitle, getYoutubeVideo, getYoutubeVideos } = await import("../lib/youtube.ts");
 
 const BARE_SHORTS = [
 	"7Mi6NSy-OCo",
@@ -128,8 +128,10 @@ test("catalog Shorts that started as Full video URLs never leak a URL into overv
 	const llms = await renderLlmsFullTxt();
 	for (const id of BARE_SHORTS) {
 		const video = getYoutubeVideo(id);
-		assert.ok(llms.includes(video.title));
-		const start = llms.indexOf(`### ${video.title}`);
+		const heading = displayVideoTitle(video.title);
+		assert.ok(llms.includes(heading));
+		assert.equal(heading.endsWith("#Shorts"), false);
+		const start = llms.indexOf(`### ${heading}`);
 		const next = llms.indexOf("\n### ", start + 1);
 		const block = llms.slice(start, next === -1 ? undefined : next);
 		const overviewLine = block
@@ -146,12 +148,40 @@ test("catalog Shorts that started as Full video URLs never leak a URL into overv
 		if (!feed.includes(`/videos/${id}`)) {
 			continue;
 		}
-		assert.ok(feed.includes(video.title), id);
+		assert.ok(feed.includes(displayVideoTitle(video.title)), id);
 		assert.equal(YOUTUBE_WATCH.test(video.overview), false, id);
 	}
 	assert.equal(
 		getYoutubeVideos().some((video) => YOUTUBE_WATCH.test(video.overview)),
 		false,
 		"no catalog overview may contain a watch URL"
+	);
+	assert.equal(feed.includes("#Shorts"), false);
+	assert.equal(llms.includes("#Shorts"), false);
+	assert.equal(
+		llms.includes("hose-bibb-vacuum-breaker-explained"),
+		false,
+		"the redirected duplicate slug must not appear in llms-full.txt"
+	);
+	assert.ok(llms.includes("episode-why-your-outdoor-faucet-sprays-water-it-s-not-broken"));
+});
+
+test("llms.txt lists authored field notes, including the polybutylene post", async () => {
+	const llms = await renderLlmsTxt();
+	assert.ok(llms.includes("/blog/polybutylene-pipe-how-to-spot-it-and-when-to-repipe"));
+	assert.ok(llms.includes("/blog/nexstar-win-invoice-lose-customer"));
+	assert.ok(llms.includes("/blog/scaling-plumbing-business"));
+	assert.equal(llms.includes("hose-bibb-vacuum-breaker-explained"), false);
+});
+
+test("a trailing #Shorts tag is stripped from display titles", () => {
+	assert.equal(
+		displayVideoTitle("Signs Your Pressure Reducing Valve Is Failing #Shorts"),
+		"Signs Your Pressure Reducing Valve Is Failing"
+	);
+	assert.equal(displayVideoTitle("A P-trap explainer #shorts"), "A P-trap explainer");
+	assert.equal(
+		displayVideoTitle("High Water Pressure Is Wrecking Your Plumbing"),
+		"High Water Pressure Is Wrecking Your Plumbing"
 	);
 });

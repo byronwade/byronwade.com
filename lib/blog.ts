@@ -49,6 +49,37 @@ function calculateReadingTime(content: string): number {
 
 const blogDirectory = join(process.cwd(), "content/blog");
 
+/**
+ * Retired slugs stay on disk until Byron OKs deletion. next.config.js 308s the
+ * public URL; listings, sitemap, feed, and field-note lookup skip them here.
+ */
+const RETIRED_BLOG_SLUGS = new Set([
+	"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained",
+]);
+
+function isListedPost(post: BlogPost): boolean {
+	return !RETIRED_BLOG_SLUGS.has(post.slug);
+}
+
+/** One listed post per YouTube episode; retired duplicate slugs are dropped first. */
+function preferCanonicalYoutubePosts(posts: BlogPost[]): BlogPost[] {
+	const seenYoutubeIds = new Set<string>();
+	const listed: BlogPost[] = [];
+	for (const post of posts) {
+		if (!isListedPost(post)) {
+			continue;
+		}
+		if (post.youtubeId) {
+			if (seenYoutubeIds.has(post.youtubeId)) {
+				continue;
+			}
+			seenYoutubeIds.add(post.youtubeId);
+		}
+		listed.push(post);
+	}
+	return listed;
+}
+
 export async function getBlogPosts(): Promise<BlogPost[]> {
 	try {
 		const files = await readdir(blogDirectory);
@@ -59,9 +90,9 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
 		);
 
 		// Sort by date, newest first
-		return posts
-			.filter((post) => post !== null)
-			.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+		return preferCanonicalYoutubePosts(posts.filter((post) => post !== null)).sort(
+			(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+		);
 	} catch (error) {
 		console.error("Error reading blog posts:", error);
 		return [];
@@ -69,6 +100,9 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
 }
 
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
+	if (RETIRED_BLOG_SLUGS.has(slug)) {
+		return null;
+	}
 	const fullPath = contentFilePath(blogDirectory, slug);
 	if (fullPath === null) {
 		return null;

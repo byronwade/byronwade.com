@@ -2,6 +2,7 @@ import { siteUrl } from "@/lib/site";
 import catalog from "../content/youtube/videos.json" with { type: "json" };
 
 export const VIDEO_PAGE_SIZE = 24;
+const SHORTS_TITLE_MARK = /\s*#shorts?\s*$/i;
 const YOUTUBE_THUMBNAIL_HOST = "https://i.ytimg.com";
 const YOUTUBE_EMBED_HOST = "https://www.youtube-nocookie.com";
 const YOUTUBE_WATCH_HOST = "https://www.youtube.com";
@@ -202,6 +203,11 @@ export function getYoutubePlaylists(): YoutubePlaylist[] {
 
 export function getYoutubeVideos(): YoutubeVideo[] {
 	return youtubeCatalog.videos;
+}
+
+/** Page titles, feeds, and llms.txt drop the trailing YouTube #Shorts tag. */
+export function displayVideoTitle(title: string): string {
+	return title.replace(SHORTS_TITLE_MARK, "").replace(/\s+/g, " ").trim() || title;
 }
 
 export function getYoutubeVideo(id: string): YoutubeVideo | undefined {

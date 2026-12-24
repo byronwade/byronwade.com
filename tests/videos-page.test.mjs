@@ -23,6 +23,9 @@ test("the videos catalog drops duplicate labels and uses a compact search rail",
 	assert.equal(catalog.includes("inputRef.current?.focus()"), true);
 	assert.equal(catalog.includes("searchRef.current?.focus()"), true);
 	assert.equal(catalog.includes("video-card"), true);
+	assert.equal(catalog.includes("hidden={index >= visibleCount}"), true);
+	assert.equal(catalog.includes("videos={groups.long}"), true);
+	assert.equal(catalog.includes("videos={groups.short}"), true);
 	assert.equal(catalog.includes("videoFormatLabel"), false);
 	assert.equal(detail.includes("kicker="), false);
 	assert.equal(detail.includes("video-detail"), true);

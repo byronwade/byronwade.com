@@ -1,7 +1,7 @@
 import { getBlogPosts } from "@/lib/blog";
 import { getContactForStructuredData } from "@/lib/contact";
 import { siteUrl } from "@/lib/site";
-import { getYoutubeVideos, videoPageUrl } from "@/lib/youtube";
+import { displayVideoTitle, getYoutubeVideos, videoPageUrl } from "@/lib/youtube";
 
 export async function GET() {
 	const posts = await getBlogPosts();
@@ -34,7 +34,7 @@ export async function GET() {
 	const videoItems = videos.map(
 		(video) => `
 		<item>
-			<title>${escapeXml(video.title)}</title>
+			<title>${escapeXml(displayVideoTitle(video.title))}</title>
 			<link>${escapeXml(videoPageUrl(video.id))}</link>
 			<guid isPermaLink="true">${escapeXml(videoPageUrl(video.id))}</guid>
 			<description>${escapeXml(video.overview)}</description>

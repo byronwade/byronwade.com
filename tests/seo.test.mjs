@@ -11,10 +11,16 @@ registerHooks({
 	},
 });
 
-const { generateMetadata, generatePersonStructuredData, generateVideoObjectStructuredData } =
-	await import("../lib/seo.ts");
+const {
+	generateArticleStructuredData,
+	generateMetadata,
+	generatePersonStructuredData,
+	generateVideoObjectStructuredData,
+} = await import("../lib/seo.ts");
 const { metadata: root } = await import("../app/metadata.config.ts");
 const { siteUrl, youtubeChannelUrl } = await import("../lib/site.ts");
+
+const ISO_DATETIME_UTC = /T\d{2}:\d{2}:\d{2}Z$/;
 
 test("root and page metadata share the site's current description and keywords", () => {
 	const page = generateMetadata({ title: "Example" });
@@ -98,4 +104,53 @@ test("the featured episode is a VideoObject on the privacy-enhanced embed", () =
 	assert.equal(video.embedUrl, "https://www.youtube-nocookie.com/embed/LNaVrshPBxU");
 	assert.equal(video.uploadDate, "2026-12-19T14:00:33Z");
 	assert.equal(new URL(String(video.embedUrl)).hostname, "www.youtube-nocookie.com");
+});
+
+test("date-only Shorts uploadDate values gain a noon UTC timestamp", () => {
+	const video = generateVideoObjectStructuredData({
+		id: "aaaaaaaaaaa",
+		title: "A plumbing Short #Shorts",
+		overview: "A clean plumbing breakdown.",
+		publishedAt: "2026-12-17",
+		format: "short",
+		playlists: [],
+	});
+	assert.equal(video.uploadDate, "2026-12-17T12:00:00Z");
+	assert.match(String(video.uploadDate), ISO_DATETIME_UTC);
+});
+
+test("video page titles drop a trailing #Shorts tag", () => {
+	const page = generateMetadata({
+		title: "Is Your Pressure Reducing Valve Failing? Try This Overnight Gauge Test #Shorts",
+		description: "A clean plumbing breakdown.",
+		type: "video.other",
+	});
+	assert.equal(page.title.absolute.includes("#Shorts"), false);
+	assert.equal(page.title.absolute.includes("#shorts"), false);
+	assert.equal(
+		page.title.absolute,
+		"Is Your Pressure Reducing Valve Failing? Try This Overnight Gauge Test | Byron Wade"
+	);
+	assert.equal(page.openGraph.title.includes("#Shorts"), false);
+});
+
+test("blog posts publish BlogPosting JSON-LD with author, about, and episode video", () => {
+	const article = generateArticleStructuredData({
+		title: "How to Spot Polybutylene Pipe",
+		description: "Gray or blue flexible water pipe is often polybutylene.",
+		author: "Byron Wade",
+		publishedTime: "2026-12-24",
+		url: `${siteUrl}/blog/polybutylene-pipe-how-to-spot-it-and-when-to-repipe`,
+		tags: ["Plumbing", "Leaks & Logic", "Field notes"],
+		youtubeId: "nYF3mO-rh4s",
+	});
+	assert.equal(article["@type"], "BlogPosting");
+	assert.deepEqual(article.author, { "@id": `${siteUrl}/#person` });
+	assert.deepEqual(article.about, [
+		{ "@type": "Thing", name: "Plumbing" },
+		{ "@type": "Thing", name: "Leaks & Logic" },
+		{ "@type": "Thing", name: "Field notes" },
+	]);
+	assert.equal(article.video["@type"], "VideoObject");
+	assert.equal(article.video.url, `${siteUrl}/videos/nYF3mO-rh4s`);
 });

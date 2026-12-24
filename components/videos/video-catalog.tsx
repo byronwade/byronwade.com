@@ -50,17 +50,19 @@ function partitionByFormat(videos: YoutubeVideo[]): {
 }
 
 function VideoCard({
+	hidden = false,
 	playIcon,
 	playlists,
 	video,
 }: {
+	hidden?: boolean;
 	playIcon: ReactNode;
 	playlists: YoutubePlaylist[];
 	video: YoutubeVideo;
 }) {
 	const playlistTitle = (id: string) => playlists.find((playlist) => playlist.id === id)?.title;
 	return (
-		<li className="video-card flex flex-col">
+		<li className="video-card flex flex-col" hidden={hidden}>
 			<YoutubePlayer
 				durationLabel={video.durationLabel}
 				format={video.format}
@@ -180,6 +182,7 @@ function CatalogGroup({
 	playlists,
 	title,
 	videos,
+	visibleCount,
 }: {
 	count: number;
 	format: "long" | "short";
@@ -187,6 +190,7 @@ function CatalogGroup({
 	playlists: YoutubePlaylist[];
 	title: string;
 	videos: YoutubeVideo[];
+	visibleCount: number;
 }) {
 	if (videos.length === 0) {
 		return null;
@@ -198,8 +202,14 @@ function CatalogGroup({
 				<span className="video-count-badge">{count}</span>
 			</div>
 			<ul className={format === "short" ? SHORT_GRID : LONG_GRID}>
-				{videos.map((video) => (
-					<VideoCard key={video.id} playIcon={playIcon} playlists={playlists} video={video} />
+				{videos.map((video, index) => (
+					<VideoCard
+						hidden={index >= visibleCount}
+						key={video.id}
+						playIcon={playIcon}
+						playlists={playlists}
+						video={video}
+					/>
 				))}
 			</ul>
 		</section>
@@ -231,11 +241,13 @@ export function VideoCatalog({
 	// Long-form stays above Shorts. Paginate the trailing group so Load more
 	// only appends below what the reader has already seen.
 	const longOnly = groups.short.length === 0;
-	const visibleLong = longOnly ? paginateVideos(groups.long, page) : groups.long;
-	const visibleShort = longOnly ? groups.short : paginateVideos(groups.short, page);
+	const visibleLongCount = longOnly ? paginateVideos(groups.long, page).length : groups.long.length;
+	const visibleShortCount = longOnly
+		? groups.short.length
+		: paginateVideos(groups.short, page).length;
 	const remaining = longOnly
-		? groups.long.length - visibleLong.length
-		: groups.short.length - visibleShort.length;
+		? groups.long.length - visibleLongCount
+		: groups.short.length - visibleShortCount;
 
 	return (
 		<div className="flex flex-col gap-5">
@@ -295,7 +307,8 @@ export function VideoCatalog({
 						playIcon={playIcon}
 						playlists={playlists}
 						title="Long-form"
-						videos={visibleLong}
+						videos={groups.long}
+						visibleCount={visibleLongCount}
 					/>
 					<CatalogGroup
 						count={groups.short.length}
@@ -303,7 +316,8 @@ export function VideoCatalog({
 						playIcon={playIcon}
 						playlists={playlists}
 						title="Shorts"
-						videos={visibleShort}
+						videos={groups.short}
+						visibleCount={visibleShortCount}
 					/>
 				</div>
 			)}

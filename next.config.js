@@ -40,6 +40,15 @@ const retiredDevPosts = [
 	"/blog/leading-work-with-ai-agents",
 ];
 
+const retiredBlogPosts = [
+	[
+		"/blog/episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained",
+		"/blog/episode-why-your-outdoor-faucet-sprays-water-it-s-not-broken",
+	],
+];
+
+const retiredTopics = ["/blog/topic/product-engineering", "/blog/topic/product"];
+
 const parentPaths = [["/blog/topic", "/blog"]];
 
 /** @type {import('next').NextConfig} */
@@ -81,6 +90,16 @@ const nextConfig = {
 			{ destination: "/", permanent: true, source: "/work" },
 			{ destination: "/", permanent: true, source: "/work/:path*" },
 			...retiredDevPosts.map((source) => ({
+				destination: "/blog",
+				permanent: true,
+				source,
+			})),
+			...retiredBlogPosts.map(([source, destination]) => ({
+				destination,
+				permanent: true,
+				source,
+			})),
+			...retiredTopics.map((source) => ({
 				destination: "/blog",
 				permanent: true,
 				source,

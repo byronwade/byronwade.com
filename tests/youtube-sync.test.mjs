@@ -17,6 +17,8 @@ import {
 	runSync,
 	SERVER_ERROR_RETRIES,
 	scriptJson,
+	syncEpisodePosts,
+	toIsoDateTime,
 } from "../scripts/sync-youtube.mjs";
 
 const CHANNEL_ID = "UCF9VyM1_XVkYiZ0eK-QRd5Q";
@@ -324,7 +326,11 @@ test("RSS 503 plus failed public pages leave catalog files and episode posts unt
 		const result = await runSync({ write: false });
 		assert.equal(result.source, "feeds-unpruned");
 		assert.equal(result.removed.length, 0);
-		assert.equal(result.removedPosts.length, 0);
+		assert.deepEqual(
+			result.removedPosts.filter((name) => !name.includes("hose-bibb-vacuum-breaker-explained")),
+			[],
+			"failed feeds must not prune live episode posts"
+		);
 		assert.deepEqual(
 			result.catalog.videos.map((video) => video.id),
 			existingIds
@@ -358,4 +364,34 @@ test("a non-empty catalog is never replaced with zero videos", () => {
 			{ videos: [{ id: "aaaaaaaaaaa" }] }
 		)
 	);
+});
+
+test("syncEpisodePosts records renamed duplicates even when write is false", async () => {
+	const catalog = JSON.parse(
+		await readFile(new URL("../content/youtube/videos.json", import.meta.url), "utf8")
+	);
+	const { removed } = await syncEpisodePosts(catalog.videos, { write: false });
+	assert.ok(
+		removed.includes(
+			"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained.md"
+		)
+	);
+	const names = await readdir(fileURLToPath(new URL("../content/blog/", import.meta.url)));
+	assert.ok(
+		names.includes(
+			"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained.md"
+		),
+		"write:false must leave the redirected duplicate on disk"
+	);
+});
+
+test("date-only publishedAt values become full ISO-8601 datetimes with a timezone", () => {
+	assert.equal(toIsoDateTime("2026-12-17"), "2026-12-17T12:00:00Z");
+	assert.equal(toIsoDateTime("2026-12-17T14:00:33Z"), "2026-12-17T14:00:33Z");
+	const next = mergeVideo(
+		null,
+		{ id: "aaaaaaaaaaa", title: "A Short", publishedAt: "2026-12-17" },
+		["PLaEGJt1i4UiY"]
+	);
+	assert.equal(next.publishedAt, "2026-12-17T12:00:00Z");
 });

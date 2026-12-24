@@ -3,6 +3,7 @@ import { bookPageUrl, type UpcomingBook } from "@/lib/books";
 import { getContactForStructuredData } from "@/lib/contact";
 import { leaksAndLogic, publicProfiles, siteUrl, xHandle } from "@/lib/site";
 import {
+	displayVideoTitle,
 	videoFormatLabel,
 	videoPageUrl,
 	type YoutubePlaylist,
@@ -11,6 +12,18 @@ import {
 	youtubeThumbnailUrl,
 	youtubeWatchUrl,
 } from "@/lib/youtube";
+
+const DATE_ONLY = /^(\d{4}-\d{2}-\d{2})$/;
+
+/**
+ * Google requires VideoObject.uploadDate as a full ISO-8601 datetime with a
+ * timezone. Public-feed Shorts sometimes arrive as a calendar day only.
+ */
+function toIsoDateTime(value: string): string {
+	const trimmed = value.trim();
+	const dateOnly = DATE_ONLY.exec(trimmed);
+	return dateOnly ? `${dateOnly[1]}T12:00:00Z` : trimmed;
+}
 
 const siteName = "Byron Wade";
 const profileLinks = publicProfiles.map((profile) => profile.href);
@@ -67,11 +80,13 @@ export function generateMetadata(config: SEOConfig): Metadata {
 		alternateLanguages = {},
 	} = config;
 
-	const fullTitle = title.includes("|") ? title : `${title} | ${siteName}`;
+	const pageTitle = type === "video.other" ? displayVideoTitle(title) : title;
+	const fullTitle = pageTitle.includes("|") ? pageTitle : `${pageTitle} | ${siteName}`;
 	const cardType: OGImageType =
 		type === "article" ? "article" : type === "project" ? "project" : "website";
 	const ogImage =
-		image || generateOGImageUrl({ title, description, type: cardType, date: publishedTime });
+		image ||
+		generateOGImageUrl({ title: pageTitle, description, type: cardType, date: publishedTime });
 	const pageUrl = canonical || siteUrl;
 
 	// Combine default keywords with page-specific ones
@@ -132,7 +147,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
 					url: ogImage,
 					width: 1200,
 					height: 630,
-					alt: `${title} - ${siteName}`,
+					alt: `${pageTitle} - ${siteName}`,
 					type: "image/png",
 				},
 			],
@@ -207,7 +222,7 @@ export function generateBreadcrumbStructuredData(
 }
 
 /**
- * Generate Article structured data
+ * Generate BlogPosting structured data
  */
 export function generateArticleStructuredData(params: {
 	title: string;
@@ -218,17 +233,16 @@ export function generateArticleStructuredData(params: {
 	image?: string;
 	url: string;
 	tags?: string[];
+	youtubeId?: string;
 }): Record<string, unknown> {
-	const { title, description, author, publishedTime, modifiedTime, image, url, tags } = params;
+	const { title, description, publishedTime, modifiedTime, image, url, tags, youtubeId } = params;
 	return {
 		"@context": "https://schema.org",
-		"@type": "Article",
+		"@type": "BlogPosting",
 		headline: title,
 		description,
 		author: {
-			"@type": "Person",
-			name: author,
-			url: siteUrl,
+			"@id": `${siteUrl}/#person`,
 		},
 		publisher: {
 			"@type": "Organization",
@@ -258,6 +272,15 @@ export function generateArticleStructuredData(params: {
 		...(tags && tags.length > 0
 			? {
 					keywords: tags.join(", "),
+					about: tags.map((tag) => ({ "@type": "Thing", name: tag })),
+				}
+			: {}),
+		...(youtubeId
+			? {
+					video: {
+						"@type": "VideoObject",
+						url: videoPageUrl(youtubeId),
+					},
 				}
 			: {}),
 	};
@@ -440,7 +463,7 @@ export function generateVideoObjectStructuredData(
 			alternateName: featuredVideo.label,
 			description: featuredVideo.description,
 			thumbnailUrl: youtubeThumbnailUrl(featuredVideo.id),
-			uploadDate: featuredVideo.uploadDate,
+			uploadDate: toIsoDateTime(featuredVideo.uploadDate),
 			contentUrl: featuredVideo.watchUrl,
 			embedUrl: new URL(`/embed/${featuredVideo.id}`, "https://www.youtube-nocookie.com/").href,
 			url: featuredVideo.watchUrl,
@@ -469,7 +492,7 @@ export function generateVideoObjectStructuredData(
 		name: video.title,
 		description: video.overview,
 		thumbnailUrl: youtubeThumbnailUrl(video.id),
-		uploadDate: video.publishedAt,
+		uploadDate: toIsoDateTime(video.publishedAt),
 		contentUrl: watch,
 		embedUrl: embed,
 		url: page,

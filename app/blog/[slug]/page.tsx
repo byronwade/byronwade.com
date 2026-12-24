@@ -104,6 +104,7 @@ async function BlogPostContent({ slug }: { slug: string }) {
 		image: ogImage,
 		url,
 		tags: post.tags,
+		youtubeId: post.youtubeId,
 	});
 
 	const breadcrumbStructuredData = generateBreadcrumbStructuredData([

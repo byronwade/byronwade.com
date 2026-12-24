@@ -1,5 +1,5 @@
 import { llmsResponse, renderLlmsTxt } from "@/lib/llms-txt";
 
-export function GET() {
-	return llmsResponse(renderLlmsTxt());
+export async function GET() {
+	return llmsResponse(await renderLlmsTxt());
 }
