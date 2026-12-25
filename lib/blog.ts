@@ -50,8 +50,8 @@ function calculateReadingTime(content: string): number {
 const blogDirectory = join(process.cwd(), "content/blog");
 
 /**
- * Retired slugs stay on disk until Byron OKs deletion. next.config.js 308s the
- * public URL; listings, sitemap, feed, and field-note lookup skip them here.
+ * Retired slugs stay unpublished even if the file returns. next.config.js 308s
+ * the public URL; listings, sitemap, feed, and field-note lookup skip them here.
  */
 const RETIRED_BLOG_SLUGS = new Set([
 	"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained",

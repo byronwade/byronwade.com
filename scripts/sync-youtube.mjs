@@ -59,9 +59,6 @@ const AI_CLONE_LINE = /the narration is an ai clone/i;
 const SHORTS_TITLE_MARK = /\s*#shorts?\s*$/i;
 const DATE_ONLY = /^(\d{4}-\d{2}-\d{2})$/;
 const UPLOADS_PLAYLIST_ID = `UU${CHANNEL_ID.slice(2)}`;
-const PRESERVE_EPISODE_POSTS = new Set([
-	"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained.md",
-]);
 
 function feedUrl(kind, id) {
 	const url = new URL("/feeds/videos.xml", FEED_HOST);
@@ -381,10 +378,6 @@ function toIsoDateTime(value) {
 	const trimmed = value.trim();
 	const dateOnly = DATE_ONLY.exec(trimmed);
 	return dateOnly ? `${dateOnly[1]}T12:00:00Z` : trimmed;
-}
-
-function actionableRemovedPosts(names) {
-	return names.filter((name) => !PRESERVE_EPISODE_POSTS.has(name));
 }
 
 function shortOverviewFallback(title, episodeTitle) {
@@ -885,13 +878,6 @@ function episodeFileName(video) {
 	return `episode-${video.episodeSlug || episodeSlug(video.title)}.md`;
 }
 
-async function unlinkEpisodePost(name) {
-	if (PRESERVE_EPISODE_POSTS.has(name)) {
-		return;
-	}
-	await unlink(new URL(name, BLOG_DIR));
-}
-
 async function syncEpisodePosts(videos, { write }) {
 	await mkdir(BLOG_DIR, { recursive: true });
 	const files = await readdir(fileURLToPath(BLOG_DIR));
@@ -922,7 +908,7 @@ async function syncEpisodePosts(videos, { write }) {
 			for (const name of names) {
 				removed.push(name);
 				if (write) {
-					await unlinkEpisodePost(name);
+					await unlink(new URL(name, BLOG_DIR));
 				}
 			}
 		}
@@ -935,7 +921,7 @@ async function syncEpisodePosts(videos, { write }) {
 				if (oldName !== name) {
 					removed.push(oldName);
 					if (write) {
-						await unlinkEpisodePost(oldName);
+						await unlink(new URL(oldName, BLOG_DIR));
 					}
 				}
 			}
@@ -1426,9 +1412,7 @@ async function runSync({ write = true, fromCatalog = false } = {}) {
 		files,
 		removedPosts: posts.removed,
 		source: live.source,
-		changed:
-			serializeCatalog(existing) !== serializeCatalog(catalog) ||
-			actionableRemovedPosts(posts.removed).length > 0,
+		changed: serializeCatalog(existing) !== serializeCatalog(catalog) || posts.removed.length > 0,
 	};
 }
 
@@ -1443,7 +1427,7 @@ async function runCron() {
 	if (plan.action === "github" && token) {
 		await commitCatalogToGithub({
 			files: result.files,
-			deleted: actionableRemovedPosts(result.removedPosts).map((name) => `content/blog/${name}`),
+			deleted: result.removedPosts.map((name) => `content/blog/${name}`),
 			message: `chore(youtube): sync public catalog (${result.total} videos)`,
 			token,
 		});

@@ -489,8 +489,8 @@
 
 /* Thorbis Design port: 46b6654d02fda9d8fde737395185c3141df52cd2.
  * Source: src/styles/tokens.generated.css + src/styles.css theme overrides.
- * Sync: scripts/port-thorbis-tokens.mjs; mapping: docs/THORBIS-DESIGN-PORT.md.
- * Raw design values belong only in this token block. */
+ * Mapping: docs/THORBIS-DESIGN-PORT.md. Raw design values belong only in this
+ * token block; edit it in place. */
 /* thorbis-tokens:start */
 :root {
   /* Site space theme (Byron, 2026-10-25), not Thorbis source. The neutrals

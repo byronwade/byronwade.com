@@ -523,11 +523,11 @@ other `incomplete` results were checked by hand on every prerendered route
 between bold labels (9.1:1, 16.7:1). Review any new kind before calling it noise.
 `scripts/axe-audit.mjs` is the only place axe comes from:
 it injects Lighthouse's bundled copy and holds the one WCAG rule set, shared by
-this sensor, the full-route audit and the design-polish and Thorbis browser
-scripts. Do not fetch axe from a CDN or add a second rule set; each of those
-reports records the in-page axe version. One deliberate exception: the Thorbis
-script's open-panel check runs every axe rule, because dialog naming
-(`aria-dialog-name`) is tagged best practice; keep it.
+this sensor, the full-route audit, and the design-polish scripts. Do not fetch
+axe from a CDN or add a second rule set; each of those reports records the
+in-page axe version. Dialog naming (`aria-dialog-name`) is tagged best
+practice, so rendered checks read Chrome's accessibility tree for the menu and
+search panel names instead of widening the axe rule set.
 `tests/rendered/showcase-visual.test.mjs` is visual regression for the four
 Showcase routes at 390 and 1280 in both themes: it compares each visible element's
 resolved type, colour, border, radius, shadow, spacing, column count and
