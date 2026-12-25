@@ -13,6 +13,7 @@ import { MetaLine } from "@/components/common/meta-line";
 import { ledeClass, pageTitleClass } from "@/components/layout/page";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Link } from "@/components/ui/link";
+import { FullEpisodeCard } from "@/components/videos/full-episode-card";
 import { getAdjacentPosts, getAllBlogSlugs, getBlogPost, getBlogTopics } from "@/lib/blog";
 import { ArrowLeft } from "@/lib/icons";
 import { extractToc } from "@/lib/markdown";
@@ -24,6 +25,7 @@ import {
 	generateMetadata as generateSEOMetadata,
 } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
+import { getYoutubeVideo } from "@/lib/youtube";
 
 interface BlogPostPageProps {
 	params: Promise<{ slug: string }>;
@@ -113,6 +115,7 @@ async function BlogPostContent({ slug }: { slug: string }) {
 		{ name: post.title, url },
 	]);
 	const toc = extractToc(post.content);
+	const episode = post.youtubeId ? getYoutubeVideo(post.youtubeId) : undefined;
 
 	return (
 		<>
@@ -138,6 +141,19 @@ async function BlogPostContent({ slug }: { slug: string }) {
 				{post.excerpt && <p className={ledeClass}>{bindQuantities(post.excerpt)}</p>}
 				{post.tags && post.tags.length > 0 && <TagList className="pt-1" tags={post.tags} />}
 			</header>
+
+			{/* A Field Note written from an episode points at it before the prose, as the
+			    same thumbnail row a Short uses for its full episode. Screen only. */}
+			{episode ? (
+				<section
+					aria-label="Watch the episode"
+					className="flex w-full flex-col gap-2 print:hidden"
+					data-post-episode
+				>
+					<p className="text-copy-13 text-muted-foreground">Watch the episode</p>
+					<FullEpisodeCard video={episode} />
+				</section>
+			) : null}
 
 			{/* The prose on the measure, its outline docked in the right gutter on
 			    wide screens, as on a case study, so long posts can be navigated
