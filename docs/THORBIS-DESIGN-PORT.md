@@ -142,11 +142,9 @@ for introducing a new visual choice.
 
 1. Select and read an upstream commit; inspect DESIGN.md, COMPONENTS.md, source
    token and component diffs. Verify package/registry availability again.
-2. Update the script pin after reviewing the selected revision. With the reference
-   checked out by its owner, run:
-   `node scripts/port-thorbis-tokens.mjs D:/Dev/thorbis-design`.
-   This only reads upstream, replaces marked token/font blocks and copies source
-   Inter/Mono files and licenses into this app.
+2. Update the pin after reviewing the selected revision. Copy token and font
+   changes into the marked blocks in `app/globals.css` by hand, and copy source
+   Inter/Mono files and licenses into this app. The leftover port script is gone.
 3. Review generated changes. Update headers and this map with the script pin
    together. Keep aliases as the only bridge; do not leave old/new palettes or displaced font assets.
 4. Port changes to the canonical existing primitives. Preserve Base UI keyboard,

@@ -326,11 +326,7 @@ test("RSS 503 plus failed public pages leave catalog files and episode posts unt
 		const result = await runSync({ write: false });
 		assert.equal(result.source, "feeds-unpruned");
 		assert.equal(result.removed.length, 0);
-		assert.deepEqual(
-			result.removedPosts.filter((name) => !name.includes("hose-bibb-vacuum-breaker-explained")),
-			[],
-			"failed feeds must not prune live episode posts"
-		);
+		assert.deepEqual(result.removedPosts, [], "failed feeds must not prune live episode posts");
 		assert.deepEqual(
 			result.catalog.videos.map((video) => video.id),
 			existingIds
@@ -366,23 +362,16 @@ test("a non-empty catalog is never replaced with zero videos", () => {
 	);
 });
 
-test("syncEpisodePosts records renamed duplicates even when write is false", async () => {
+test("the redirected outdoor-faucet episode dump is gone; write:false does not revive it", async () => {
+	const retired =
+		"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained.md";
 	const catalog = JSON.parse(
 		await readFile(new URL("../content/youtube/videos.json", import.meta.url), "utf8")
 	);
 	const { removed } = await syncEpisodePosts(catalog.videos, { write: false });
-	assert.ok(
-		removed.includes(
-			"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained.md"
-		)
-	);
+	assert.equal(removed.includes(retired), false);
 	const names = await readdir(fileURLToPath(new URL("../content/blog/", import.meta.url)));
-	assert.ok(
-		names.includes(
-			"episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained.md"
-		),
-		"write:false must leave the redirected duplicate on disk"
-	);
+	assert.equal(names.includes(retired), false);
 });
 
 test("date-only publishedAt values become full ISO-8601 datetimes with a timezone", () => {

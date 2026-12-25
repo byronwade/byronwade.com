@@ -181,5 +181,5 @@ For a fresh verification without replacing this historical evidence, set
 `DESIGN_EVIDENCE_DIR` to an absolute output folder before running
 `capture-design-polish.mjs after` and `verify-design-polish-states.mjs after`.
 Both retain the phase and states subfolders. `THORBIS_EVIDENCE_DIR` similarly
-redirects `verify-thorbis-browser.mjs` and `perf-budget.mjs` output. Scheduler
-jobs use their own C: job folder for these generated files.
+redirects `perf-budget.mjs` output. Scheduler jobs use their own C: job folder
+for these generated files.

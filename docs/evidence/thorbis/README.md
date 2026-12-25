@@ -25,21 +25,23 @@ Full-page home images also cover 768/320 in both themes. focus-*.png records vis
 
 ## Current browser contract
 
-`scripts/verify-thorbis-browser.mjs` checks 1440/768/390/320px in both themes.
-It measures the current 32px claim, 16px opening prose, 14px specimen title and
-12px caption through `scripts/thorbis-home-contract.mjs`, following DESIGN.md
-§§5 and 7.4. It measures the visible inline navigation on wide screens and the
-offered menu trigger on phones; the open menu's label is checked at 13px.
-Keyboard focus screenshots use the actual menu link on phones. There is no
+The leftover `verify-thorbis-browser.mjs` / `thorbis-home-contract.mjs`
+harness is gone. Current coverage is `npm run test:rendered` plus the
+design-polish scripts. The evidence below was captured when that harness
+checked 1440/768/390/320px in both themes. It measured the 32px claim, 16px
+opening prose, 14px specimen title and 12px caption, following DESIGN.md
+§§5 and 7.4. It measured the visible inline navigation on wide screens and the
+offered menu trigger on phones; the open menu's label was checked at 13px.
+Keyboard focus screenshots used the actual menu link on phones. There is no
 card-title requirement and hidden desktop links cannot prove mobile navigation.
 
 Target checks use the shared `scripts/audit-geometry.mjs` classifier, including
 its recorded inline-prose exceptions; standalone links and controls still have
-to meet their target minimums. The matrix retains axe and contrast checks,
+to meet their target minimums. That matrix retained axe and contrast checks,
 real theme-toggle round trips, 12 open panels (eight search, four navigation),
 four keyboard widths, two no-JavaScript widths, nine route smoke checks,
 contact draft/validation/reveal, the global shortcut and reduced-motion checks.
-Panel checks still run every axe rule so dialog naming remains covered.
+Panel checks ran every axe rule so dialog naming remained covered.
 
 The live upstream comparison records twelve local/upstream token values and
 their drift list at 1440/390 in both themes. Drift is informational: the port is
@@ -75,6 +77,6 @@ material and the final LCP margin is only 10.483ms; no real-user production clai
 
 ## Reproduce locally
 
-Use Node 24 and Chrome (CHROME_PATH can select another installation). From the worktree: npm ci; npm test; npm run check; npm run perf:budget; npm run test:rendered; node scripts/verify-thorbis-browser.mjs; npm run lint; git diff --check. Set THORBIS_EVIDENCE_DIR to a fresh evidence folder before the browser command to preserve the historical files above. The performance command builds once and owns an isolated production server/browser; the browser command uses that build with its own server. Browser launch, protocol, navigation and selector waits are bounded; it reuses the canonical browser fixture for unexpected-exit failures and owned-process cleanup. No GitHub Actions or deployment is part of verification.
+Use Node 24 and Chrome (CHROME_PATH can select another installation). From the worktree: npm ci; npm test; npm run check; npm run perf:budget; npm run test:rendered; npm run lint; git diff --check. Set DESIGN_EVIDENCE_DIR to a fresh evidence folder before the design-polish commands to preserve the historical files above. The performance command builds once and owns an isolated production server/browser. No GitHub Actions or deployment is part of verification.
 
 Physical-device, Safari and screen-reader validation were not run. Empty home content arrays were not forced; empty search and invalid contact states were exercised. [PR-56-RESULT.md](PR-56-RESULT.md) preserves that task's final local verification, status and merge receipts.
