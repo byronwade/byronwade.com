@@ -24,6 +24,70 @@
 	],
 	"videos": [
 		{
+			"id": "4yWOBAXPCeM",
+			"title": "Low Water Pressure or Low Flow? How to Tell With a Gauge and a Bucket",
+			"publishedAt": "2026-12-26T14:00:34+00:00",
+			"format": "long",
+			"playlists": [
+				"PLKemtKJnHNoQ"
+			],
+			"overview": "The gauge on your hose bib says 60 PSI, and the shower still barely runs. That's because water pressure and water flow are two different things, and a lot of what people call low pressure is really low flow.",
+			"episodeSlug": "low-water-pressure-or-low-flow-how-to-tell-with-a-gauge-and-a-bucket",
+			"description": "The gauge on your hose bib says 60 PSI, and the shower still barely runs. That's because water pressure and water flow are two different things, and a lot of what people call low pressure is really low flow.\n\nThis video covers where pressure comes from, what the pipe takes out of it on the way, why your thumb on a hose doesn't make more pressure, and a fire hydrant test where less water gave a higher reading. Then I show you how to check your own house with a gauge and a bucket.\n\nDIY or call a pro? DIY: the gauge-and-bucket check, cleaning the aerator and making sure every valve is open all the way. Call a licensed plumber if the bucket is still slow after that, because then the problem is usually in the pipe itself.\n\nChapters\n0:00 60 PSI and a weak shower\n0:39 Pressure is the push, flow is the water\n2:25 Where the push comes from\n4:54 Your thumb on the hose\n5:29 Less water, higher reading\n6:11 What the code asks for at the shower\n7:19 When somebody flushes\n8:15 What's in the way\n9:07 If you're on a well\n9:47 How to check your own house\n\nTools / parts used (general, not sponsored):\n- Hose-bib water pressure gauge\n- 5-gallon bucket\n- Stopwatch\n\nSources\n2021 International Plumbing Code (Table 604.3, §604.8, Appendix E), as reprinted by the NC Office of State Fire Marshal: https://www.ncosfm.gov/b-1-2024-ncpc/open\nThe Copper Tube Handbook, Copper Development Association: https://www.inspectapedia.com/plumbing/Copper-Tube-Handbook-CDA.pdf\nREHAU PEXa Pressure Loss Tables: https://www.rehau.com/downloads/497782/pexapipingsystemspressurelosstables-855681-rehau.pdf\nPlastics Pipe Institute, PEX Plumbing Design Guide, ch. 8: https://www.plasticpipe.org/common/Uploaded%20files/Technical/PEX%20Plumbing%20Design%20Installation%20Guide%20Third%20Edition_Ch8.pdf\nUS EPA WaterSense Specification for Showerheads v1.1: https://www.epa.gov/sites/production/files/2018-07/documents/ws-products-specification-showerheads-v1-1.pdf\nASSE International, Scald Hazards Associated with Low-Flow Showerheads: https://iapmo.org/media/koph35sy/asse_low_flow_showerheads.pdf\nPentair, Adjusting Well Pump Pressure Switches: https://www.pentair.com/content/dam/extranet/web/nam/pentair/manuals/u80-129-adjusting-well-pump-pressure-switches-instructions.pdf\nAlso cited: 10 CFR 430.32 (federal showerhead standard); Maine Water Utilities Association, NFPA 291 hydrant flow testing guide; Alabama Cooperative Extension, ANR-2827; UC Agriculture and Natural Resources; University of Nebraska-Lincoln Extension, G2152; IrrigationTutorials.com; Practical Engineering; City of Bremerton, City of Phoenix and Portland Water Bureau; 2022 NYC Plumbing Code.\n\nFootage\nArchive film: City Water Supply (1941, ERPI Classroom Films), via the Internet Archive\nToilet tank refilling: Ranch9613, via Wikimedia Commons\nFlashlight inspection below a sink: made360stock, via Videezy\nPexels: Max Vakhtbovych, Monsieur Sylvain, Kindel Media, Stepan SK\nBoards drawn for this film. Narration voice generated with ElevenLabs.\n\nI'm Byron Wade, a working master plumber. Leaks & Logic is real plumbing, explained, with honest \"DIY or call a pro\" answers and no upsell.\n\nSubscribe: https://www.youtube.com/@LeaksAndLogic?sub_confirmation=1\nContact: /contact\n#plumbing\n\nDisclaimer: This video is general information only, not advice for your specific situation. Plumbing codes and permit rules vary by location. Check your local code, shut off water and power when working, and call a licensed plumber when in doubt.",
+			"chapters": [
+				{
+					"start": "0:00",
+					"label": "60 PSI and a weak shower",
+					"seconds": 0
+				},
+				{
+					"start": "0:39",
+					"label": "Pressure is the push, flow is the water",
+					"seconds": 39
+				},
+				{
+					"start": "2:25",
+					"label": "Where the push comes from",
+					"seconds": 145
+				},
+				{
+					"start": "4:54",
+					"label": "Your thumb on the hose",
+					"seconds": 294
+				},
+				{
+					"start": "5:29",
+					"label": "Less water, higher reading",
+					"seconds": 329
+				},
+				{
+					"start": "6:11",
+					"label": "What the code asks for at the shower",
+					"seconds": 371
+				},
+				{
+					"start": "7:19",
+					"label": "When somebody flushes",
+					"seconds": 439
+				},
+				{
+					"start": "8:15",
+					"label": "What's in the way",
+					"seconds": 495
+				},
+				{
+					"start": "9:07",
+					"label": "If you're on a well",
+					"seconds": 547
+				},
+				{
+					"start": "9:47",
+					"label": "How to check your own house",
+					"seconds": 587
+				}
+			]
+		},
+		{
 			"id": "wDShONomyfM",
 			"title": "What Puts the Water Back in a Trap After It Drains?",
 			"publishedAt": "2026-12-25T14:00:09+00:00",
