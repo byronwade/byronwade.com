@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { test } from "node:test";
-import { leaksAndLogic, publicProfiles, youtubeChannelUrl } from "../lib/site.ts";
+import { test } from "vitest";
+import { leaksAndLogic, publicProfiles, youtubeChannelUrl } from "../src/lib/site.ts";
 
 /** Un-numbered vanity path. `byronwade1` is this Byron; the bare slug is not. */
 const WRONG_LINKEDIN = /linkedin\.com\/in\/byronwade(?!1)/;
@@ -26,10 +26,10 @@ function sourceHasFacebookHost(source) {
 	});
 }
 const PROFILE_SOURCES = [
-	"lib/site.ts",
-	"lib/seo.ts",
-	"components/layout/footer.tsx",
-	"app/layout.tsx",
+	"src/lib/site.ts",
+	"src/lib/seo.ts",
+	"src/components/layout/footer.tsx",
+	"src/routes/__root.tsx",
 ];
 
 test("public profiles are the verified GitHub, X, LinkedIn, and YouTube accounts", () => {
@@ -59,14 +59,11 @@ test("Leaks & Logic is the YouTube channel, with no Facebook URL", () => {
 
 test("Leaks & Logic source never names a Facebook URL", async () => {
 	const files = [
-		"lib/site.ts",
-		"lib/seo.ts",
-		"components/home/home-leaks-and-logic.tsx",
-		"components/home/youtube-embed.tsx",
-		"app/page.tsx",
+		"src/lib/site.ts",
+		"src/lib/seo.ts",
 		"public/channel/index.html",
 		"public/channel/site.js",
-		"components/layout/footer.tsx",
+		"src/components/layout/footer.tsx",
 	];
 	const sources = await Promise.all(
 		files.map(async (path) => {
@@ -76,19 +73,6 @@ test("Leaks & Logic source never names a Facebook URL", async () => {
 	);
 	for (const [path, source] of sources) {
 		assert.equal(sourceHasFacebookHost(source), false, path);
-	}
-});
-
-test("homepage Leaks components do not import next/image", async () => {
-	const files = ["components/home/home-leaks-and-logic.tsx", "components/home/youtube-embed.tsx"];
-	const sources = await Promise.all(
-		files.map(async (path) => [
-			path,
-			await readFile(new URL(`../${path}`, import.meta.url), "utf8"),
-		])
-	);
-	for (const [path, source] of sources) {
-		assert.equal(source.includes('from "next/image"'), false, path);
 	}
 });
 
@@ -103,6 +87,6 @@ test("the footer and profile cards do not link the other Byron Wade", async () =
 	for (const [path, source] of sources) {
 		assert.equal(WRONG_LINKEDIN.test(source), false, path);
 	}
-	assert.match(sources.get("components/layout/footer.tsx"), PUBLIC_PROFILES);
-	assert.match(sources.get("lib/seo.ts"), PUBLIC_PROFILES);
+	assert.match(sources.get("src/components/layout/footer.tsx"), PUBLIC_PROFILES);
+	assert.match(sources.get("src/lib/seo.ts"), PUBLIC_PROFILES);
 });

@@ -15,8 +15,8 @@ from fontTools.varLib.instancer import instantiateVariableFont
 # The Thorbis Latin Inter face declared in app/globals.css.
 SOURCE = "public/fonts/UcCo3FwrK3iLTcviYwY.woff2"
 INSTANCES = {
-    "assets/og/inter-og-regular.ttf": {"wght": 400, "opsz": 14},
-    "assets/og/inter-og-medium.ttf": {"wght": 500, "opsz": 32},
+    "public/og/inter-og-regular.ttf": {"wght": 400, "opsz": 14},
+    "public/og/inter-og-medium.ttf": {"wght": 500, "opsz": 32},
 }
 
 for path, axes in INSTANCES.items():

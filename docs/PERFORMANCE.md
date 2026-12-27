@@ -1,11 +1,39 @@
 # Performance verification
 
-Performance is measured locally against `lighthouse-budget.json`. Do not claim
-improvement from source size, framework choice or library age alone. Establish
-and repeat the same measurement, then preserve its output with the change.
-Do not raise a limit to obtain a pass.
+Current state (after the TanStack Start migration, 2026-12-26): the site is one
+Cloudflare Worker built with Vite. The Lighthouse budget runner, the
+`lighthouse-budget.json` file, `perf:budget`, `build:analyze` and the
+`verify-a11y-perf` and design-polish scripts were removed with the Next.js stack,
+so no script enforces the limits below. Browser measurements are manual
+(Lighthouse against `npm run preview`). Sections marked as historical describe
+Next.js builds and are kept only as evidence.
 
-## Local budget
+Do not claim improvement from source size, framework choice or library age alone.
+Establish and repeat the same measurement, with an A/A control, then preserve its
+output with the change. Do not raise a limit to obtain a pass.
+
+## Build output (2026-12-26)
+
+`npm run build` on the migration branch, measured from `dist/` with gzip level 9:
+
+| Output | Files | Raw | Gzip |
+| --- | --- | --- | --- |
+| Client JavaScript (`dist/client/assets/*.js`, all routes) | 29 | 739,442 B | 243,458 B |
+| Client CSS | 1 | 112,298 B | 19,892 B |
+| Worker JavaScript (`dist/server`, no source maps) | 60 | 4,959,777 B | 1,222,418 B |
+
+The Next.js build it replaced emitted 1,708,732 B of `.next/static`, and each
+blog route loaded about 718 KB raw / 224 KB gzip of route JavaScript. These are
+build sizes, not a speed claim: no A/A browser comparison was run.
+
+## Targets (current)
+
+FCP 2000ms, LCP 3000ms (tighten toward 2500ms), TBT 300ms, CLS 0.1. Byte
+targets: scripts 300KiB, images 500KiB, fonts 100KiB, total 1000KiB. These are
+the targets the owner set; they were enforced by the removed runner, not by
+any current check.
+
+## Historical: local budget runner (removed 2026-12-26)
 
 `npm run perf:budget` builds once, starts an isolated production server on an
 allocated loopback port, launches headless Chrome and runs Lighthouse's default
@@ -104,6 +132,13 @@ changing the root size on a laid-out page can leave container-query styles stale
 The rendered search regression also uses the maximum allowed unbroken query at
 320, 390 and 1280px in both themes. Query summaries use the existing
 `wrap-anywhere` utility so long identifiers reflow without changing the query.
+
+## Historical: Next.js measurements (before 2026-12-26)
+
+Everything from this heading to "Current ownership" measured the Next.js build
+on Vercel. Those numbers, file names (`app/`, `components/`, `lib/`,
+`next.config.js`, `scripts/perf-budget.mjs`) and the analytics notes do not
+describe the current Worker. Keep them as evidence only.
 
 ## Repeated template baseline, October 22, 2026
 
@@ -493,13 +528,17 @@ it deliberately makes no timing assertion on a shared machine.
 
 ## Current ownership
 
-- Server Components own content loading and static homepage composition. The
+- Route loaders call server functions in `src/server/*.ts`; the `/` channel page
+  is static HTML (`public/channel/index.html`) served by `src/server.ts`. The
   YouTube catalog is committed JSON (`content/youtube/videos.json`), refreshed
-  by `scripts/sync-youtube.mjs` and `/api/cron/sync-youtube`.
+  by `scripts/sync-youtube.mjs`, by the Worker cron, and by `GET /api/cron/sync-youtube`.
+- Current fonts: the Worker serves static files from `public/` through the
+  `ASSETS` binding with the headers in `public/_headers` (`/fonts/*` and `/og/*`
+  cached 7 days with stale-while-revalidate; `/assets/*` immutable for one year).
 - Field-note indexes and detail pages render local Markdown without a
   streaming Suspense fallback. Their previous skeletons remained on screen with
-  JavaScript disabled. The browser matrix checks visible reading content with
-  scripts disabled after each route's normal interaction checks.
+  JavaScript disabled. The browser matrix that checked visible reading content
+  with scripts disabled was removed with the Next.js stack; check it by hand.
 - The shared Markdown renderer drops react-markdown's `node` prop before its
   element overrides spread props onto the DOM. Spread through, every element
   printed `node="[object Object]"` and the page's RSC payload repeated that
@@ -522,7 +561,7 @@ it deliberately makes no timing assertion on a shared machine.
   `Modelistasignature-ownAV.otf` is kept only as the source of that subset; no
   page or route loads it.
 - Share cards (`/api/og`, every page's `og:image`) are drawn by Satori, which
-  reads TrueType but not WOFF2 and ignores variable axes. `assets/og/` holds
+  reads TrueType but not WOFF2 and ignores variable axes. `public/og/` holds
   static Inter instances of the Latin face above (regular at opsz 14 and medium
   at opsz 32, the page title weight), without GPOS, because Satori places words
   by their unkerned width but draws them kerned, which widened the gap after
@@ -696,15 +735,16 @@ it deliberately makes no timing assertion on a shared machine.
 - The success toast loads only after a contact submission succeeds; the unused
   global query-state adapter is removed. Home does not load the breadcrumb
   popover graph.
-- Vercel Analytics and Speed Insights render from the root layout through
-  `components/common/site-analytics.tsx`, which adds the search-word `beforeSend`
-  handler (+65 B gzip on the layout chunk, no extra script).
-  React Scan is a development diagnostic and is excluded from production.
-- Images use the existing Next image configuration (WebP/AVIF and responsive
-  sizes). No new service worker, third-party runtime origin or performance
+- Vercel Analytics and Speed Insights were removed with the migration. The site
+  runs no analytics and sets no tracking cookies, so no search-word redaction is
+  needed. The paragraphs above that mention them are historical.
+  React Scan is a development diagnostic (`src/components/common/react-scan.tsx`)
+  and is excluded from production.
+- Images are plain `<img>` elements with explicit `width`/`height` and
+  `decoding`; AVIF/WebP files are encoded ahead of time into `public/`. No new service worker, third-party runtime origin or performance
   utility layer is introduced by the design port.
 
-## Replaying analytics runtimes locally
+## Historical: replaying analytics runtimes (removed 2026-12-26)
 
 Plain `next start` does not serve Vercel's platform scripts. Its analytics 404
 responses are part of the historical local baseline, not hosted analytics work.

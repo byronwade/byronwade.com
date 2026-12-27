@@ -1,14 +1,23 @@
 ---
-# Codacy cloud configuration aligned with Biome (tabs) + Next.js App Router.
+# Codacy cloud configuration aligned with Biome (tabs) + TanStack Start on Workers.
 # Tool enable/disable still happens in the Codacy UI; this scopes paths and
 # points engines at local config where supported.
 exclude_paths:
   - "node_modules/**"
-  - ".next/**"
+  - "dist/**"
+  - ".wrangler/**"
+  - "worker-configuration.d.ts"
+  - "src/routeTree.gen.ts"
   - "public/**"
   - "docs/**"
 
 engines:
+  # Preserve the moved stylesheets' baseline without changing the CSS cascade.
+  # Tailwind v4 directives and design contracts are checked by the local gates.
+  stylelint:
+    exclude_paths:
+      - "src/styles/globals.css"
+      - "src/styles/channel.css"
   eslint-8:
     exclude_paths:
       - "content/**"
@@ -20,4 +29,4 @@ engines:
   duplication:
     exclude_paths:
       - "content/**"
-      - "components/ui/**"
+      - "src/components/ui/**"

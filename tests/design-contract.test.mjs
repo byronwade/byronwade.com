@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { access, readdir, readFile, stat } from "node:fs/promises";
-import { test } from "node:test";
 import ts from "typescript";
-import { cn } from "../lib/utils.ts";
+import { test } from "vitest";
+import { cn } from "../src/lib/utils.ts";
 
 const ROOT = new URL("../", import.meta.url);
 const BOXED_EXTERNAL_ICON = /\bExternalLink\b/;
-const CHANNEL_INTER_PRELOAD = /preload\("\/channel\/inter\.woff2"/;
+const CHANNEL_INTER_PRELOAD = /rel: "preload",\s*href: "\/channel\/inter\.woff2"/;
 
 async function sourceFiles(directories) {
 	const listed = await Promise.all(
@@ -76,27 +76,24 @@ const RAW_COLOR =
 	/#[\da-f]{3,8}\b|(?:bg|text|fill)-(?:white|black|pink|amber)-?\d*|Warm Precision/i;
 
 test("Thorbis tokens remain the only color values in the migrated surface", async () => {
-	const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+	const css = await readFile(new URL("../src/styles/globals.css", import.meta.url), "utf8");
 	const outsideTokens = css.replace(TOKEN_BLOCK, "");
 	assert.doesNotMatch(outsideTokens, COLOR_LITERAL);
 	assert.doesNotMatch(css, OLD_DESIGN);
 	const paths = [
-		"app/page.tsx",
-		"app/metadata.config.ts",
-		"components/home/home-hero.tsx",
-		"components/layout/footer.tsx",
-		"components/layout/nav-dock.tsx",
-		"components/layout/site-header.tsx",
-		"components/layout/header-popover.tsx",
-		"components/layout/header-popover-content.tsx",
-		"components/layout/header-search-panel.tsx",
-		"components/layout/dock-toolbar-client.tsx",
-		"components/layout/dock-toolbar.tsx",
-		"components/ui/button.tsx",
-		"components/ui/badge.tsx",
-		"components/layout/sheet.tsx",
-		"components/ui/input.tsx",
-		"components/ui/textarea.tsx",
+		"src/routes/__root.tsx",
+		"src/components/layout/footer.tsx",
+		"src/components/layout/nav-dock.tsx",
+		"src/components/layout/site-header.tsx",
+		"src/components/layout/header-popover.tsx",
+		"src/components/layout/header-popover-content.tsx",
+		"src/components/layout/header-search-panel.tsx",
+		"src/components/layout/dock-toolbar-client.tsx",
+		"src/components/layout/dock-toolbar.tsx",
+		"src/components/ui/button.tsx",
+		"src/components/ui/badge.tsx",
+		"src/components/ui/input.tsx",
+		"src/components/ui/textarea.tsx",
 	];
 	const files = await Promise.all(
 		paths.map((path) => readFile(new URL(`../${path}`, import.meta.url), "utf8"))
@@ -109,7 +106,7 @@ test("Thorbis tokens remain the only color values in the migrated surface", asyn
 // The redesign retired the Card primitive: surfaces are wells, rows and specimens
 // built from tokens, so a bordered box cannot creep back in through an import.
 test("no route or component imports the retired Card primitive", async () => {
-	const consumers = (await sourceFiles(["app", "components"]))
+	const consumers = (await sourceFiles(["src/routes", "src/components"]))
 		.filter(({ text }) => text.includes('from "@/components/ui/card"'))
 		.map(({ path }) => path);
 	assert.deepEqual(consumers, []);
@@ -118,14 +115,14 @@ test("no route or component imports the retired Card primitive", async () => {
 test("an outbound link ends in ArrowUpRight, the one external mark", async () => {
 	// Internal links use ArrowRight and external ones ArrowUpRight (DESIGN.md);
 	// the boxed ExternalLink glyph was a second dialect for the same meaning.
-	const consumers = (await sourceFiles(["app", "components"]))
+	const consumers = (await sourceFiles(["src/routes", "src/components"]))
 		.filter(({ text }) => BOXED_EXTERNAL_ICON.test(text))
 		.map(({ path }) => path);
 	assert.deepEqual(consumers, []);
 });
 
 test("live regions are siblings of their controls, never inside a button", async () => {
-	const files = await sourceFiles(["app", "components"]);
+	const files = await sourceFiles(["src/routes", "src/components"]);
 	const nested = [];
 	for (const file of files) {
 		visit(file.source, (node) => {
@@ -154,9 +151,8 @@ test("live regions are siblings of their controls, never inside a button", async
 	assert.deepEqual(nested, []);
 });
 
-test("the small favicon route cannot be shadowed by a full-size public asset", async () => {
-	await assert.rejects(access(new URL("../public/icon.png", import.meta.url)), { code: "ENOENT" });
-	const icon = await stat(new URL("../app/icon.png", import.meta.url));
+test("the favicon stays small, with the full-size original kept beside it", async () => {
+	const icon = await stat(new URL("../public/icon.png", import.meta.url));
 	assert.ok(icon.size < 10_000, "the browser favicon must stay below 10KB");
 	await access(new URL("../public/icon-original.png", import.meta.url));
 });
@@ -165,7 +161,7 @@ const FULL_ITALIC_LATIN = "UcC53FwrK3iLTcvneQg7B5iqpJlhKnPCkaL5UUM.woff2";
 const ITALIC_CORE = "inter-italic-latin-core.woff2";
 
 test("quoted posts load the italic Latin core subset instead of the full face", async () => {
-	const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+	const css = await readFile(new URL("../src/styles/globals.css", import.meta.url), "utf8");
 	const generatedEnd = css.indexOf("/* thorbis-fonts:end */");
 	const core = css.indexOf(`/fonts/${ITALIC_CORE}`);
 	assert.ok(css.indexOf(`/fonts/${FULL_ITALIC_LATIN}`) < generatedEnd);
@@ -218,7 +214,7 @@ for (const { family, fullName, coreName, preloaded, minimumSaving } of [
 	},
 ]) {
 	test(`${family}'s upright Latin core preserves both weights, its range and loading strategy`, async () => {
-		const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+		const css = await readFile(new URL("../src/styles/globals.css", import.meta.url), "utf8");
 		const generatedEnd = css.indexOf("/* thorbis-fonts:end */");
 		const faces = fontFaces(css).filter((face) => face.descriptor("font-style") === "normal");
 		const full = faces.filter((face) => face.descriptor("src")?.includes(`/fonts/${fullName}`));
@@ -256,7 +252,7 @@ for (const { family, fullName, coreName, preloaded, minimumSaving } of [
 			const fullRanges = unicodeRanges(full[0].descriptor("unicode-range"));
 			const coreRanges = unicodeRanges(coreList);
 			const listed = await Promise.all(
-				["content", "app", "components", "lib"].map(async (directory) =>
+				["content", "src"].map(async (directory) =>
 					(await readdir(new URL(directory, ROOT), { recursive: true }))
 						.filter((entry) => TEXT_SOURCE.test(entry))
 						.map((entry) => `${directory}/${entry.replaceAll("\\", "/")}`)
@@ -283,16 +279,16 @@ for (const { family, fullName, coreName, preloaded, minimumSaving } of [
 			);
 		}
 
-		const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
+		const layout = await readFile(new URL("../src/lib/root-head.ts", import.meta.url), "utf8");
 		if (family === "Inter") {
 			assert.match(layout, CHANNEL_INTER_PRELOAD);
 			assert.equal(
-				layout.includes(`preload("/fonts/${coreName}"`),
+				layout.includes(`"/fonts/${coreName}"`),
 				false,
 				"Channel Inter replaced the Latin-core preload"
 			);
 		} else {
-			assert.equal(layout.includes(`preload("/fonts/${coreName}"`), false);
+			assert.equal(layout.includes(`"/fonts/${coreName}"`), false);
 		}
 		assert.ok(!layout.includes(fullName), "the full face is never preloaded");
 		const [fullFile, coreFile] = await Promise.all(

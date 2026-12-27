@@ -1,14 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["app/**/*.{ts,tsx}"],
+  "entry": ["src/routes/**/*.{ts,tsx}", "scripts/*.mjs", "tests/**/*.test.mjs"],
   "project": [
-    "app/**/*.{ts,tsx}",
-    "components/**/*.{ts,tsx}",
-    "hooks/**/*.{ts,tsx}",
-    "lib/**/*.{ts,tsx}",
-    "types/**/*.{ts,tsx}"
+    "src/**/*.{ts,tsx,mjs,css}",
+    "scripts/**/*.mjs",
+    "tests/**/*.mjs"
   ],
-  "ignoreDependencies": ["@biomejs/biome", "postcss-load-config", "sharp"],
-  "ignoreBinaries": ["docker-compose"],
+  "ignoreDependencies": ["@biomejs/biome", "cloudflare"],
   "tags": ["-public"]
 }

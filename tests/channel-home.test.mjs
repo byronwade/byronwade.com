@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
-import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import sharp from "sharp";
-import { leaksAndLogic, youtubeChannelUrl } from "../lib/site.ts";
+import { test } from "vitest";
+import { resolveRedirect } from "../src/lib/redirects.ts";
+import { leaksAndLogic, siteUrl, youtubeChannelUrl } from "../src/lib/site.ts";
 
 const ROOT = new URL("../", import.meta.url);
 const CHANNEL = new URL("public/channel/", ROOT);
@@ -19,12 +18,26 @@ const INTER_FONT = /href="\/channel\/inter\.woff2"/;
 const HERO_ART = /src="\/channel\/leaks-and-logic\.webp"/;
 const FIELD_SECTION = /id="field"/;
 const CANONICAL = /rel="canonical" href="https:\/\/www\.byronwade\.com\/"/;
-const CLOUDFLARE_ONLY = [
+const CHANNEL_IMPORT = /import channelHome from "\.\.\/public\/channel\/index\.html\?raw"/;
+const HOME_ROUTE = /url\.pathname === "\/"/;
+const RETIRED_PACKAGES = [
+	"next",
+	"@next/bundle-analyzer",
+	"@opennextjs/cloudflare",
+	"@vercel/analytics",
+	"@vercel/speed-insights",
+	"next-themes",
+	"@sparticuz/chromium",
+	"sharp",
+];
+const RETIRED_FILES = [
+	"next.config.js",
+	"next-env.d.ts",
+	"vercel.json",
 	"open-next.config.ts",
-	"wrangler.jsonc",
+	"app",
 	"scripts/cloudflare.mjs",
 	"scripts/worker-entry.mjs",
-	"docs/CLOUDFLARE.md",
 ];
 const CHANNEL_ASSETS = [
 	"index.html",
@@ -64,62 +77,49 @@ function jsonLdGraph(html) {
 	return document["@graph"];
 }
 
-test("the channel homepage files are present for the Vercel rewrite", () => {
+test("the channel homepage files the Worker serves at / are present", () => {
 	for (const name of CHANNEL_ASSETS) {
 		assert.equal(existsSync(new URL(name, CHANNEL)), true, name);
 	}
 });
 
 test("the channel share card is a 1200×630 PNG", async () => {
-	const image = await sharp(fileURLToPath(new URL("og-share.png", CHANNEL))).metadata();
-	assert.equal(image.format, "png");
-	assert.equal(image.width, 1200);
-	assert.equal(image.height, 630);
+	const image = await readFile(new URL("og-share.png", CHANNEL));
+	// PNG signature, then the IHDR chunk: width and height as big-endian uint32s.
+	assert.deepEqual([...image.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+	assert.equal(image.readUInt32BE(16), 1200);
+	assert.equal(image.readUInt32BE(20), 630);
 });
 
-test("GET / is rewritten to the static channel document, not a Worker", async () => {
-	const require = createRequire(import.meta.url);
-	const config = require("../next.config.js");
-	const rewrites = await config.rewrites();
-	assert.deepEqual(rewrites.beforeFiles, [{ destination: "/channel/index.html", source: "/" }]);
-	const redirects = await config.redirects();
-	assert.ok(redirects.some((rule) => rule.source === "/book" && rule.destination === "/books"));
-	assert.ok(
-		redirects.some(
-			(rule) =>
-				rule.source ===
-					"/blog/episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained" &&
-				rule.destination === "/blog/why-your-outdoor-faucet-sprays-water" &&
-				rule.permanent === true
-		)
+test("the Worker serves / as the static channel document and owns the redirects", async () => {
+	const server = await readFile(new URL("src/server.ts", ROOT), "utf8");
+	assert.match(server, CHANNEL_IMPORT);
+	assert.match(server, HOME_ROUTE);
+	const redirect = (path) => resolveRedirect(new URL(path, siteUrl));
+	assert.equal(redirect("/book"), "/books");
+	assert.equal(
+		redirect(
+			"/blog/episode-why-your-outdoor-faucet-sprays-water-hose-bibb-vacuum-breaker-explained"
+		),
+		"/blog/why-your-outdoor-faucet-sprays-water"
 	);
 	for (const source of ["/blog/topic/product-engineering", "/blog/topic/product"]) {
-		assert.ok(
-			redirects.some(
-				(rule) => rule.source === source && rule.destination === "/blog" && rule.permanent === true
-			),
-			source
-		);
+		assert.equal(redirect(source), "/blog", source);
 	}
 	for (const source of ["/rss.xml", "/feed", "/rss"]) {
-		assert.ok(
-			redirects.some(
-				(rule) =>
-					rule.source === source && rule.destination === "/feed.xml" && rule.permanent === true
-			),
-			source
-		);
+		assert.equal(redirect(source), "/feed.xml", source);
 	}
-	assert.equal(
-		redirects.some((rule) => rule.source === "/videos"),
-		false,
-		"/videos is a catalog page, not a hash redirect"
-	);
+	assert.equal(redirect("/videos"), null, "/videos is a catalog page, not a hash redirect");
+	assert.equal(redirect("/"), null);
+});
+
+test("no Next.js, Vercel or OpenNext leftovers remain", async () => {
 	const packageJson = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
-	assert.equal(packageJson.dependencies["@opennextjs/cloudflare"], undefined);
-	assert.equal(packageJson.devDependencies?.wrangler, undefined);
-	assert.equal(packageJson.dependencies.wrangler, undefined);
-	for (const path of CLOUDFLARE_ONLY) {
+	const dependencies = { ...packageJson.dependencies, ...packageJson.devDependencies };
+	for (const name of RETIRED_PACKAGES) {
+		assert.equal(dependencies[name], undefined, name);
+	}
+	for (const path of RETIRED_FILES) {
 		assert.equal(existsSync(fileURLToPath(new URL(path, ROOT))), false, path);
 	}
 });
@@ -219,8 +219,8 @@ test("mobile channel links wrap as a strip, Contact lives in More, and covers si
 
 test("channel chrome uses inline SVGs instead of emoji or Unicode arrows", async () => {
 	const html = await readFile(new URL("index.html", CHANNEL), "utf8");
-	const dock = await readFile(new URL("components/layout/nav-dock.tsx", ROOT), "utf8");
-	const header = await readFile(new URL("components/layout/site-header.tsx", ROOT), "utf8");
+	const dock = await readFile(new URL("src/components/layout/nav-dock.tsx", ROOT), "utf8");
+	const header = await readFile(new URL("src/components/layout/site-header.tsx", ROOT), "utf8");
 	for (const [name, source] of [
 		["channel HTML", html],
 		["nav-dock", dock],
@@ -235,8 +235,8 @@ test("channel chrome uses inline SVGs instead of emoji or Unicode arrows", async
 });
 
 test("channel Contact chrome does not override compact-header hidden", async () => {
-	const css = await readFile(new URL("app/channel.css", ROOT), "utf8");
-	const page = await readFile(new URL("components/layout/page.tsx", ROOT), "utf8");
+	const css = await readFile(new URL("src/styles/channel.css", ROOT), "utf8");
+	const page = await readFile(new URL("src/components/layout/page.tsx", ROOT), "utf8");
 	const contact = css.match(CHANNEL_CONTACT_RULE)?.[0] ?? "";
 	assert.ok(contact.includes("gap:"), "channel-contact rule exists");
 	assert.equal(

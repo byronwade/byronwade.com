@@ -1,27 +1,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { test } from "vitest";
 import { HOMEPAGE_LONG_FORM } from "../scripts/sync-youtube.mjs";
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-const {
-	VIDEO_PAGE_SIZE,
-	filterVideos,
-	getLongFormVideos,
-	getYoutubeCatalog,
-	getYoutubeVideos,
-	paginateVideos,
-	videoPageUrl,
-} = await import("../lib/youtube.ts");
+const { VIDEO_PAGE_SIZE, filterVideos, paginateVideos, videoPageUrl } = await import(
+	"../src/lib/youtube.ts"
+);
+const { getLongFormVideos, getYoutubeCatalog, getYoutubeVideos, getYoutubePlaylists } =
+	await import("../src/lib/youtube-catalog.ts");
 
 const VIDEO_ID = /^[\w-]{11}$/;
 const HTTP_URL = /https?:\/\//i;
@@ -61,12 +47,15 @@ test("pagination and search stay usable as the catalog grows", () => {
 	const videos = getYoutubeVideos();
 	assert.equal(VIDEO_PAGE_SIZE, 24);
 	assert.equal(paginateVideos(videos, 1).length, Math.min(videos.length, VIDEO_PAGE_SIZE));
-	const pex = filterVideos(videos, "all", "hot-water PEX");
+	const pex = filterVideos(videos, "all", "hot-water PEX", getYoutubePlaylists());
 	assert.equal(
 		pex.some((video) => video.id === "UlqhvQU4y0o"),
 		true
 	);
-	assert.equal(filterVideos(videos, "long", "").length, getLongFormVideos().length);
+	assert.equal(
+		filterVideos(videos, "long", "", getYoutubePlaylists()).length,
+		getLongFormVideos().length
+	);
 	assert.ok(videoPageUrl("LNaVrshPBxU").endsWith("/videos/LNaVrshPBxU"));
 });
 

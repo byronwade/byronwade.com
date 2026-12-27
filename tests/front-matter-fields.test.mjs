@@ -1,33 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { registerHooks } from "node:module";
-import { join } from "node:path";
-import { after, test } from "node:test";
-
-const root = process.cwd();
-const originalEnvironment = process.env.NODE_ENV;
-await mkdir(join(root, ".next"), { recursive: true });
-const directory = await mkdtemp(join(root, ".next", "front-matter-fields-"));
-process.chdir(directory);
-process.env.NODE_ENV = "production";
-after(async () => {
-	process.chdir(root);
-	if (originalEnvironment === undefined) {
-		delete process.env.NODE_ENV;
-	} else {
-		process.env.NODE_ENV = originalEnvironment;
-	}
-	await rm(directory, { recursive: true, force: true });
-});
-
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
+import { test, vi } from "vitest";
+import { parseBlogPosts } from "../src/lib/blog.ts";
 
 const postFixtures = {
 	"tag-object": ["title: Tag object", "tags:", "  - { a: 1 }", "  - Real"],
@@ -37,21 +10,12 @@ const postFixtures = {
 	"draft-false": ["title: Draft false", "draft: false"],
 };
 
-async function writeFixtures(kind, fixtures, extra = []) {
-	const destination = join(directory, "content", kind);
-	await mkdir(destination, { recursive: true });
-	await Promise.all(
-		Object.entries(fixtures).map(([slug, lines]) =>
-			writeFile(
-				join(destination, `${slug}.md`),
-				`---\n${[...lines, ...extra].join("\n")}\n---\nLocal content fixture.\n`
-			)
-		)
-	);
-}
-await writeFixtures("blog", postFixtures, ["date: 2026-10-16"]);
-
-const { getBlogPost, getBlogPosts } = await import("../lib/blog.ts");
+const sources = new Map(
+	Object.entries(postFixtures).map(([slug, lines]) => [
+		slug,
+		`---\n${[...lines, "date: 2026-10-16"].join("\n")}\n---\nLocal content fixture.\n`,
+	])
+);
 
 function assertReported(errors, kind, slug, field) {
 	assert.ok(
@@ -60,10 +24,11 @@ function assertReported(errors, kind, slug, field) {
 	);
 }
 
-test("blog fields are text, tags drop non-text entries, and a malformed draft stays hidden", async (context) => {
+test("blog fields are text, tags drop non-text entries, and a malformed draft stays hidden", () => {
 	const errors = [];
-	context.mock.method(console, "error", (...args) => errors.push(args.join(" ")));
-	const posts = Object.fromEntries((await getBlogPosts()).map((post) => [post.slug, post]));
+	vi.spyOn(console, "error").mockImplementation((...args) => errors.push(args.join(" ")));
+	const parsed = parseBlogPosts(sources, { drafts: false });
+	const posts = Object.fromEntries(parsed.map((post) => [post.slug, post]));
 	assert.deepEqual(Object.keys(posts).sort(), [
 		"draft-false",
 		"excerpt-number",
@@ -77,6 +42,6 @@ test("blog fields are text, tags drop non-text entries, and a malformed draft st
 	assert.equal(posts["excerpt-number"].excerpt, undefined);
 	assertReported(errors, "post", "excerpt-number", "excerpt");
 	// YAML reads `yes` as text, which used to publish the draft.
-	assert.equal(await getBlogPost("draft-yes"), null);
+	assert.equal(posts["draft-yes"], undefined);
 	assertReported(errors, "post", "draft-yes", "draft");
 });

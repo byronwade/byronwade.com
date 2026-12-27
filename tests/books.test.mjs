@@ -1,18 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { test } from "vitest";
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-const { BOOKS_STATUS, booksFaq, getBooks } = await import("../lib/books.ts");
+const { BOOKS_STATUS, booksFaq, getBooks } = await import("../src/lib/books.ts");
 
 test("both upcoming books are coming soon, with contact CTAs and no invented commerce", () => {
 	const books = getBooks();
@@ -42,24 +32,30 @@ test("both upcoming books are coming soon, with contact CTAs and no invented com
 });
 
 test("the books page uses illustrated covers and 48px FAQ targets", async () => {
-	const page = await readFile(new URL("../app/books/page.tsx", import.meta.url), "utf8");
+	const page = await readFile(new URL("../src/routes/books.index.tsx", import.meta.url), "utf8");
 	const cover = await readFile(
-		new URL("../components/books/book-cover.tsx", import.meta.url),
+		new URL("../src/components/books/book-cover.tsx", import.meta.url),
 		"utf8"
 	);
 	assert.equal(page.includes('kicker="Books"'), false);
 	assert.equal(page.includes("catalog-page"), true);
 	const article = await readFile(
-		new URL("../components/books/book-article.tsx", import.meta.url),
+		new URL("../src/components/books/book-article.tsx", import.meta.url),
 		"utf8"
 	);
 	assert.equal(page.includes("<BookArticle"), true);
 	assert.equal(article.includes("book-card"), true);
 	assert.equal(article.includes("<BookCover slug={book.slug} title={book.title} />"), true);
-	assert.equal(page.includes('import { CaretDown } from "@/lib/icons"'), true);
-	assert.equal(page.includes("flex min-h-12 cursor-pointer list-none"), true);
-	assert.equal(page.includes("[&::-webkit-details-marker]:hidden"), true);
-	assert.equal(page.includes("group-open:rotate-180"), true);
+	// The questions are one component shared by /books and each book page.
+	const faq = await readFile(
+		new URL("../src/components/books/books-faq.tsx", import.meta.url),
+		"utf8"
+	);
+	assert.equal(page.includes("<BooksFaq />"), true);
+	assert.equal(faq.includes('import { CaretDown } from "@/lib/icons"'), true);
+	assert.equal(faq.includes("flex min-h-12 cursor-pointer list-none"), true);
+	assert.equal(faq.includes("[&::-webkit-details-marker]:hidden"), true);
+	assert.equal(faq.includes("group-open:rotate-180"), true);
 	assert.equal(cover.includes("book-cover relative"), true);
 	assert.equal(cover.includes("function PipeMark"), true);
 	assert.equal(cover.includes("function TrustMark"), true);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { COMMENT, globalCss as css, declarations } from "./fixtures/global-css.mjs";
 
 // WCAG 2.2 AA for body-size text. Code in the well is 14px, never large text.

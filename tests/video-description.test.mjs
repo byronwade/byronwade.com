@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { parseVideoDescription } from "../lib/video-description.ts";
+import { test } from "vitest";
+import { parseVideoDescription } from "../src/lib/video-description.ts";
 
 const SAMPLE = `Why does the pipe bend?
 

@@ -68,7 +68,7 @@ export function parseRobots(text) {
 	return { groups, sitemaps };
 }
 
-/** Groups from the object `app/robots.ts` returns. */
+/** Groups from the rules `src/lib/robots.ts` exports. */
 export function groupsFromRules(rules) {
 	const list = (value) => (value === undefined ? [] : [value].flat());
 	return [rules].flat().map((rule) => ({
@@ -88,7 +88,7 @@ function matchLength(pattern, path) {
 }
 
 /** Whether `agent` may fetch `path` under `groups`. */
-export function isAllowed(groups, agent, path) {
+function isAllowed(groups, agent, path) {
 	const named = groups.filter(({ agents }) =>
 		agents.some((name) => name.toLowerCase() === agent.toLowerCase())
 	);

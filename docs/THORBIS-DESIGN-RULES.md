@@ -5,7 +5,7 @@ byronwade.com uses the Thorbis Design system (https://design.thorbis.com, repo b
 - Extracted: 2026-10-16 from design.thorbis.com (sitemap, 64 guideline pages: research topics, skills, focused studies, product chapters) plus rules.md, guidelines.md, and repo commit 5d8cd27 (content/design/DESIGN.md, constitution.md, PAGE_PATTERNS.md, COMPONENTS.md, content/skills/*/SKILL.md).
 - Rule text is quoted from the site, shortened to the rule (the "Why" lines are omitted; follow the Source link for rationale).
 - Product chapters (/product/chapters/*) cover physical hardware and are prose only; they're listed for completeness and marked N/A for this site except where a web analogue is obvious (product page layout, product photography for /shop).
-- Component specs live at https://design.thorbis.com/components/<name> (accordion ... typography). Use those as the API and state reference for every components/ui primitive.
+- Component specs live at https://design.thorbis.com/components/<name> (accordion ... typography). Use those as the API and state reference for every src/components/ui primitive.
 
 ## How to use
 

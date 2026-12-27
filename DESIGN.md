@@ -11,15 +11,15 @@ adoption:
 profiles_in_use:
   showcase: /blog, /videos, /books
   evidence: /resume, /blog/[slug], /books/[slug], /videos/[id]
-  guided: /contact and the inline contact sheet
-  shared: components/ui, app/globals.css
+  guided: /contact
+  shared: src/components/ui, src/styles/globals.css
 profiles_not_in_use:
   workbench: "no authenticated or repeat-use operational surface exists"
 runtime_ownership:
-  tokens: app/globals.css
-  components: components/ui
-  icons: "@phosphor-icons/react (duotone), via lib/icons.tsx"
-  motion: app/globals.css (--motion-*)
+  tokens: src/styles/globals.css
+  components: src/components/ui
+  icons: "@phosphor-icons/react (duotone), via src/lib/icons.tsx"
+  motion: src/styles/globals.css (--motion-*)
 ---
 
 # Thorbis Design for byronwade.com
@@ -28,7 +28,7 @@ Byron directed this site to adopt [Thorbis Design](https://design.thorbis.com).
 The authoritative upstream is [byronwade/thorbis-design](https://github.com/byronwade/thorbis-design).
 This site uses a faithful CSS/Tailwind port pinned to
 `46b6654d02fda9d8fde737395185c3141df52cd2`, with existing Base UI interaction
-APIs and Next.js rendering. It does not consume a published Thorbis package.
+APIs and TanStack Start rendering. It does not consume a published Thorbis package.
 
 [docs/THORBIS-DESIGN-PORT.md](docs/THORBIS-DESIGN-PORT.md) maps source files,
 tokens, adapters, exceptions and synchronization. To sync, inspect the upstream
@@ -41,8 +41,8 @@ The upstream clone is a reference and must never be edited by this site’s work
 The current task and AGENTS.md govern scope. Thorbis owns visual grammar:
 quiet chrome, precise work, Inter, Geist Mono, electric blue, neutral surfaces,
 sunk fields and lifted commits. This document owns site-specific composition,
-content and interaction rules. app/globals.css owns runtime values and semantic
-aliases; components/ui owns primitives. Never create a parallel palette or kit.
+content and interaction rules. src/styles/globals.css owns runtime values and semantic
+aliases; src/components/ui owns primitives. Never create a parallel palette or kit.
 
 ## 2. Site-specific intent
 
@@ -73,7 +73,7 @@ Public pages whose job is to make a visitor understand and decide.
 - Specific to the capability being shown.
 - Product-led and evidence-led.
 - Complete and readable with animation disabled.
-- Budgeted (`lighthouse-budget.json`).
+- Within the performance targets (§12).
 - **Never** a centered hero followed by interchangeable cards.
 
 Composition may be bespoke. Tokens, forms, icons, focus behavior, and motion
@@ -89,7 +89,7 @@ Pages where the reader arrives with a question and needs a defensible answer.
 - Preserve units, periods, and sources. Do not manufacture precision.
 - The comparison or the artifact is the dominant object, not a card wrapper.
 
-### 3.3 Guided, `/contact` and the inline contact sheet
+### 3.3 Guided, `/contact`
 
 One focused task, frequently interrupted, often on a phone.
 
@@ -175,7 +175,7 @@ loading, and layout stability. See §12.
 
 ## 5. Tokens and typography
 
-Thorbis source values and light/dark overrides are ported into app/globals.css.
+Thorbis source values and light/dark overrides are ported into src/styles/globals.css.
 Existing semantic names alias those tokens so all routes share the new system.
 Inter is the UI/body face; Geist Mono is for code and technical data. The local
 signature face remains available only to the existing resume identity.
@@ -198,28 +198,26 @@ than anything below.
   category inks are Thorbis's own. Contrast rules are unchanged.
 - **Sky.** The dark theme's sky is a real photograph, never drawn stars
   (Byron, 2026-10-26: "real, not fake stars"): the Hubble eXtreme Deep Field
-  (NASA/ESA, public domain), `components/layout/deep-field.tsx`. It sits
+  (NASA/ESA, public domain), `src/components/layout/deep-field.tsx`. It sits
   behind the top of every page and scrolls away with it, dimmed and faded
   into the page by `scripts/build-space-band.py` (the fade is baked, since CSS
   gradients are out) and blended with `screen`. One exposure protects reading
   in the column and in gutter outlines at every width, lazy and hidden in the
   light theme and print. The band ends within the layout on short pages, so it
-  cannot extend past the footer horizon. Rendered pixel sampling protects AA
-  text contrast over the photograph on home, a detail page and an article outline
-  in both themes.
+  cannot extend past the footer horizon. AA text contrast over the photograph was
+  verified by rendered pixel sampling on a detail page and an article outline in
+  both themes; no scripted suite runs it now, so recheck by hand after changes.
   The footer credits it. New space imagery must also be
   real astronomy with its credit, processed the same way.
-- **Orbit.** `components/common/orbit.tsx`, a ringed planet with three moons, is
-  the theme's one figure. It sits beside copy, never under it: the home
-  opening (beside the claim from `md`, at the end of the byline row on
-  phones) and the 404. It is not a section ornament or an icon.
-- **Flight path.** The home specimen plots the Thorbis chain as a trajectory:
-  a dashed rail through a node per stage, the last node filled. The resume's
-  Experience list runs the same rail between the period and the record (at the
+- **Orbit.** `src/components/common/orbit.tsx`, a ringed planet with three moons, is
+  the theme's one figure. It sits beside copy, never under it: today
+  only on the 404. It is not a section ornament or an icon.
+- **Flight path.** A dashed rail through one node per stage, the last or
+  current node filled. The resume's Experience list runs the rail between the period and the record (at the
   left edge on phones), one node per role with the current role filled; paper
   drops it. It marks sequences only, never a plain list.
 - **Horizon.** The footer ends on a planet's arc with a sunlit rim.
-- **Share card.** `app/api/og` draws the dark theme over the same Deep Field
+- **Share card.** `src/routes/api/og.tsx` draws the dark theme over the same Deep Field
   photograph, darker under the type, with the planet horizon at lower right.
 - **Colour.** The layer paints only with the `--space-*` roles in the token
   block; nothing else may use them.
@@ -264,7 +262,7 @@ contains no animation.
 
 The source curve is `--ease-out`. Tailwind classes use `ease-(--ease-out)`
 directly; do not add `--ease-*` aliases in `@theme inline`. Scripted motion
-keeps its existing `--motion-ease-*` aliases through `lib/motion.ts`. Thorbis uses
+keeps its existing `--motion-ease-*` aliases through `src/lib/motion.ts`. Thorbis uses
 `--motion-fast` (120ms) and `--motion-overlay` (180ms). Existing duration names
 alias these two budgets; never introduce a second curve or duration scale.
 Content entrances are absent. Hover changes color; focus is immediate. Reduced
@@ -343,8 +341,8 @@ than restyling them.
   titles and captions share an edge. `/` is the static channel page and does
   not use `SiteShell`. `width="wide"` is only for pages with a live artifact
   (project preview, Figma file). On an artifact page only the artifact spans:
-  the title, prose, details and foot sit in `measureClass`. Every Next.js
-  route passes its `profile`.
+  the title, prose, details and foot sit in `measureClass`. Every TanStack
+  page route passes its `profile`.
 - **Rhythm.** `SiteShell` owns the step between a page's regions (identity,
   body, foot): 40px on phones, 48px from `sm`. Its direct children are those
   regions; routes do not wrap them in their own gap. Inside a region, groups
@@ -363,7 +361,7 @@ than restyling them.
 - **Post ending order.** The prose, then the "Share this post" row (it is
   what a reader does on finishing), then the topic links, `PostPager` and
   "Related posts", then "Back to writing" last.
-- **Pager.** A post ends with `PostPager` (`components/blog/post-pager.tsx`):
+- **Pager.** A post ends with `PostPager` (`src/components/blog/post-pager.tsx`):
   a visible "More writing" heading in the 20px section role, then the older
   post on the reading edge and the newer opposite it, in the writing index's
   published order, so drafts never appear. The heading, the post's topic
@@ -385,13 +383,10 @@ than restyling them.
   row titles are level-three headings below each section or year heading;
   topic pages use level two directly below the page title through `PostRow`'s
   `headingAs` option.
-- **Sheet.** `components/layout/sheet.tsx` frames real work with a caption that
-  says what it is. It bleeds to the phone edge. It is not a card for counts or
-  sections, and there is no card primitive.
-  Wide project previews keep their caption on `measureClass`: the artifact
-  spans, while its explanation shares the article's reading edge. In the home
-  specimen, explanatory sentences and stage descriptions use 14px body text;
-  the 12px marker role is reserved for numbers and the figure caption.
+- **No card primitive.** The Sheet frame left with the unused home sections it
+  served (`/` is the static channel page). Do not reintroduce a card for counts
+  or sections. If real work needs a frame again, it gets a captioned panel that
+  bleeds to the phone edge, with its caption on `measureClass`.
 - **Standalone links.** Back, next and open links use `link-action`: 14px,
   underlined, 44px target. Links inside a sentence use `link-underline` and
   stay inline on the sentence's baseline, so they wrap with the text and never
@@ -418,7 +413,7 @@ than restyling them.
   Geist Mono at the 14px role. Long lines wrap rather than scroll, so the well
   is never a separate scroll stop. Syntax colour is four quiet roles built from
   Thorbis tokens (`--code-comment`, `--code-keyword`, `--code-string`,
-  `--code-constant` in `app/globals.css`) plus weight 500 for titles; no bold,
+  `--code-constant` in `src/styles/globals.css`) plus weight 500 for titles; no bold,
   no italic, no token backgrounds. Every role must hold 4.5:1 on the well in
   both themes, and `tests/code-palette.test.mjs` fails the build if one stops.
 - **Failure.** Route errors and the root boundary render `ErrorNotice`;
@@ -492,10 +487,11 @@ Recomposition, not shrinking.
 
 ## 12. Performance budgets
 
-`lighthouse-budget.json` is the enforcing owner. Targets: LCP ≤2.5s (budget
-currently 3s), INP ≤200ms, CLS ≤0.1 at p75.
+`docs/PERFORMANCE.md` and `PROJECT_PROFILE.md` own the targets; no script enforces
+them, so check them by hand with Lighthouse against `npm run preview`. Targets:
+LCP ≤2.5s (accepted ceiling currently 3s), INP ≤200ms, CLS ≤0.1 at p75.
 
-Also budgeted: script bytes, image bytes, font requests, total requests.
+Also watched: script bytes, image bytes, font requests, total requests.
 
 Interaction expectations: press feedback is immediate; local state acknowledges
 within ~100ms; long actions expose progress; loading does not shift layout;
@@ -530,10 +526,10 @@ slot, a platform capability, and an installed dependency that already solves it.
 Then choose the first sound option: reuse unchanged → configure or compose →
 extend the canonical owner → extract a shared recipe → create new.
 
-- Primitives (`components/ui/`) own reusable interaction and accessibility.
+- Primitives (`src/components/ui/`) own reusable interaction and accessibility.
 - Feature folders own repeated arrangements.
 - Pages own one-off content arrangement, never copied component code.
-- `app/globals.css` owns values.
+- `src/styles/globals.css` owns values.
 - A wrapper that only renames an API or adds hardcoded classes is drift.
 
 ## 15. Design decision record

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { test } from "node:test";
-import { isActive, navItems } from "../components/layout/nav-config.ts";
+import { test } from "vitest";
+import { isActive, navItems } from "../src/components/layout/nav-config.ts";
 
 test("header and footer share destinations, with descriptions for mobile navigation", () => {
 	assert.deepEqual(
@@ -26,7 +26,7 @@ test("navigation matches nested routes without matching unrelated prefixes", () 
 
 test("search popover covers the viewport so page fields cannot peek through", async () => {
 	const source = await readFile(
-		new URL("../components/layout/header-popover-content.tsx", import.meta.url),
+		new URL("../src/components/layout/header-popover-content.tsx", import.meta.url),
 		"utf8"
 	);
 	assert.equal(source.includes("data-header-search-scrim"), true);

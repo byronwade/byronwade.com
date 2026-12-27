@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 import { declarations } from "./fixtures/global-css.mjs";
 
 /**
@@ -14,13 +14,14 @@ import { declarations } from "./fixtures/global-css.mjs";
  */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE_DIRS = ["app", "components"];
+const SOURCE_DIRS = ["src/routes", "src/components"];
 const PROFILES = ["showcase", "evidence", "guided", "shared"];
 const SOURCE_FILE = /\.(tsx|ts)$/;
 const TSX_FILE = /\.tsx$/;
 const LOCAL_IMPORT = /from "((?:\.|@\/)[^"]+)"/g;
 const PROFILE_PROP = new RegExp(`\\bprofile="(?:${PROFILES.join("|")})"`);
-const ROUTE_ENTRY = /^app\/(?:.*\/)?(?:page|not-found|error)\.tsx$/;
+const ROUTE_ENTRY =
+	/^src\/(?:routes\/(?!__root)[^/]+|components\/common\/(?:not-found|route-error))\.tsx$/;
 const RAW_COLOUR =
 	/-\[(?:#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab)\()|(?:color|background|fill|stroke)\s*:\s*["'`]?(?:#[0-9a-f]{3,8}\b|(?:rgb|hsl|oklch)\()/i;
 const BANNED_EFFECT =
@@ -37,7 +38,7 @@ function sourceFiles(dir = "") {
 	return readdirSync(absolute, { withFileTypes: true }).flatMap((entry) => {
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) {
-			return path === join("app", "api") ? [] : sourceFiles(path);
+			return path === join("src", "routes", "api") ? [] : sourceFiles(path);
 		}
 		return SOURCE_FILE.test(entry.name) ? [path.replaceAll("\\", "/")] : [];
 	});
@@ -59,17 +60,17 @@ test("type uses only the Thorbis copy and heading roles at weight 500", () => {
 
 test("no raw colour literals in class names or inline styles", () => {
 	const offenders = files.filter((path) => RAW_COLOUR.test(read(path)));
-	assert.deepEqual(offenders, [], "Colours come from app/globals.css tokens.");
+	assert.deepEqual(offenders, [], "Colours come from src/styles/globals.css tokens.");
 });
 
 test("no gradients, decorative blur, or transition-all", () => {
 	const offenders = files.filter((path) => BANNED_EFFECT.test(read(path)));
 	assert.deepEqual(offenders, []);
-	assert.doesNotMatch(read("app/globals.css"), CSS_EFFECT);
+	assert.doesNotMatch(read("src/styles/globals.css"), CSS_EFFECT);
 });
 
 test("reduced motion collapses every animation and transition", () => {
-	const css = read("app/globals.css");
+	const css = read("src/styles/globals.css");
 	const block = css.match(REDUCED_MOTION_BLOCK)?.[1] ?? "";
 	assert.match(block, REDUCED_ANIMATION);
 	assert.match(block, REDUCED_TRANSITION);
@@ -78,7 +79,7 @@ test("reduced motion collapses every animation and transition", () => {
 // Radii, shadows, curves and durations are tokens too (DESIGN.md §5, §6.2). A
 // Tailwind default key that globals.css does not redeclare, an arbitrary value
 // or a literal curve renders a value from outside the Thorbis scale.
-const css = read("app/globals.css");
+const css = read("src/styles/globals.css");
 const DECLARATION_NAME = /(--[\w-]+)\s*:/g;
 const RADIUS_TOKEN = /^--radius-([\w-]+)$/;
 const DECLARED = new Set([...css.matchAll(DECLARATION_NAME)].map(([, name]) => name));
@@ -107,9 +108,10 @@ const CSS_TIMING =
 const appliedClasses = [...css.matchAll(APPLY)].map(([rule]) => rule).join("\n");
 
 test("radii use the redeclared Thorbis keys", () => {
-	const offenders = [...files, "app/globals.css"].flatMap((path) => {
-		const source = path === "app/globals.css" ? appliedClasses : read(path);
-		const classLists = path === "app/globals.css" ? [source] : (source.match(STRING_LITERAL) ?? []);
+	const offenders = [...files, "src/styles/globals.css"].flatMap((path) => {
+		const source = path === "src/styles/globals.css" ? appliedClasses : read(path);
+		const classLists =
+			path === "src/styles/globals.css" ? [source] : (source.match(STRING_LITERAL) ?? []);
 		return [
 			...[...source.matchAll(RADIUS_CLASS)]
 				.filter(([, key, variable]) =>
@@ -124,7 +126,10 @@ test("radii use the redeclared Thorbis keys", () => {
 
 test("shadows use the Thorbis elevation tokens", () => {
 	const offenders = files.filter((path) => OFF_SCALE_SHADOW.test(read(path)));
-	assert.ok(!OFF_SCALE_SHADOW.test(appliedClasses), "app/globals.css @apply uses a default shadow");
+	assert.ok(
+		!OFF_SCALE_SHADOW.test(appliedClasses),
+		"src/styles/globals.css @apply uses a default shadow"
+	);
 	assert.deepEqual(offenders, [], "Use shadow-card, shadow-float or shadow-(--shadow-*).");
 });
 
@@ -139,12 +144,15 @@ test("token-reference utilities name a declared token", () => {
 			)
 			.map(([match]) => `${path}: ${match}`)
 	);
-	assert.deepEqual(offenders, [], "Reference a token declared in app/globals.css.");
+	assert.deepEqual(offenders, [], "Reference a token declared in src/styles/globals.css.");
 });
 
 test("motion classes use the one curve and the two duration budgets", () => {
 	const offenders = files.filter((path) => OFF_SCALE_MOTION.test(read(path)));
-	assert.ok(!OFF_SCALE_MOTION.test(appliedClasses), "app/globals.css @apply uses a default curve");
+	assert.ok(
+		!OFF_SCALE_MOTION.test(appliedClasses),
+		"src/styles/globals.css @apply uses a default curve"
+	);
 	assert.deepEqual(offenders, [], "Use duration-(--motion-*) and ease-(--ease-out).");
 });
 
@@ -165,8 +173,8 @@ test("enter and exit animations set the token duration and curve", () => {
 });
 
 test("scripted motion reads its curve and duration from lib/motion.ts", () => {
-	const offenders = [...files, ...["hooks", "lib"].flatMap((dir) => sourceFiles(dir))]
-		.filter((path) => path !== "lib/motion.ts")
+	const offenders = [...files, ...["src/hooks", "src/lib"].flatMap((dir) => sourceFiles(dir))]
+		.filter((path) => path !== "src/lib/motion.ts")
 		.filter((path) => LITERAL_CURVE.test(read(path)));
 	assert.deepEqual(offenders, [], "Use motionToken()/motionDuration().");
 });
@@ -202,7 +210,7 @@ function declaresProfile(path, depth = 0) {
 	}
 	const imports = [...source.matchAll(LOCAL_IMPORT)].map(([, specifier]) =>
 		specifier.startsWith("@/")
-			? specifier.slice(2)
+			? `src/${specifier.slice(2)}`
 			: relative(ROOT, resolve(ROOT, dirname(path), specifier)).replaceAll("\\", "/")
 	);
 	return imports.some((base) => {

@@ -1,0 +1,20 @@
+// Client-safe search types, kept separate from search-index.ts (which reads the
+// bundled content) so the nav dock can import the types without pulling the
+// content into the browser bundle.
+
+export type SearchKind = "Page" | "Video" | "Writing" | "Book";
+
+export interface SearchEntry {
+	href: string;
+	/** Extra terms folded into matching but not displayed. */
+	keywords?: string;
+	kind: SearchKind;
+	label: string;
+	/** Small trailing hint, e.g. a status or reading time. */
+	meta?: string;
+	/**
+	 * Readable prose (summary, then article text), matched like keywords and
+	 * quoted under a /search result. The search page only: the header never gets it.
+	 */
+	text?: string;
+}

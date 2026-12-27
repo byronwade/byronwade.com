@@ -1,0 +1,29 @@
+# Headers for files Workers static assets serves straight from public/ and the
+# client build, before src/server.ts runs. Worker responses set their own.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Vite's client build: every file name carries a content hash.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts and share-card art change only with a redesign. A week fresh, then
+# revalidated in the background, so a change lands within days without a rename.
+/fonts/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/og/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# The static channel page's stylesheet, script and font. Their names are fixed,
+# and the YouTube sync rewrites the page beside them, so revalidate hourly.
+/channel/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Printed from /resume at build time; a deploy replaces it under the same name.
+/byron-wade-resume.pdf
+  Cache-Control: public, max-age=3600, must-revalidate
+  X-Robots-Tag: noindex

@@ -1,33 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { registerHooks } from "node:module";
-import { join } from "node:path";
-import { after, test } from "node:test";
-
-const root = process.cwd();
-const originalEnvironment = process.env.NODE_ENV;
-await mkdir(join(root, ".next"), { recursive: true });
-const directory = await mkdtemp(join(root, ".next", "content-publication-"));
-process.chdir(directory);
-process.env.NODE_ENV = "production";
-after(async () => {
-	process.chdir(root);
-	if (originalEnvironment === undefined) {
-		delete process.env.NODE_ENV;
-	} else {
-		process.env.NODE_ENV = originalEnvironment;
-	}
-	await rm(directory, { recursive: true, force: true });
-});
-
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
+import { onTestFinished, test, vi } from "vitest";
+import { parseBlogPosts } from "../src/lib/blog.ts";
+import { renderFeedXml } from "../src/lib/feed.ts";
+import { sitemapEntries } from "../src/lib/sitemap.ts";
+import { getYoutubeVideos } from "../src/lib/youtube-catalog.ts";
 
 const invalidDates = [
 	["missing", ""],
@@ -55,36 +31,32 @@ const validDates = [
 		"2026-01-01T23:30:00-05:00",
 	],
 ];
-const blogDirectory = join(directory, "content", "blog");
-await mkdir(blogDirectory, { recursive: true });
-await Promise.all(
-	[...invalidDates, ...validDates].map(([slug, date]) =>
-		writeFile(
-			join(blogDirectory, `${slug}.md`),
-			`---\ntitle: ${slug}\n${date}---\nLocal content fixture.\n`
-		)
-	)
-);
-await writeFile(
-	join(blogDirectory, "updated.md"),
-	"---\ntitle: Updated post\ndate: 2024-01-01\nupdated: 2026-08-07\ntags: [Revised]\n---\nUpdated body.\n"
-);
-await writeFile(
-	join(blogDirectory, "invalid-update.md"),
-	'---\ntitle: Invalid update\ndate: 2024-01-01\nupdated: "2026-02-30"\ntags: [Invalid update]\n---\nBody.\n'
-);
-await writeFile(
-	join(blogDirectory, "draft.md"),
-	"---\ntitle: Draft\ndate: 2026-01-01\nupdated: 2035-01-01\ndraft: true\ntags: [Revised]\n---\nDraft body.\n"
-);
-await writeFile(
-	join(blogDirectory, "leap.md"),
-	"---\ntitle: Leap\ndate: 2024-02-29\n---\nLeap day.\n"
-);
+const sources = new Map([
+	...[...invalidDates, ...validDates].map(([slug, date]) => [
+		slug,
+		`---\ntitle: ${slug}\n${date}---\nLocal content fixture.\n`,
+	]),
+	[
+		"updated",
+		"---\ntitle: Updated post\ndate: 2024-01-01\nupdated: 2026-08-07\ntags: [Revised]\n---\nUpdated body.\n",
+	],
+	[
+		"invalid-update",
+		'---\ntitle: Invalid update\ndate: 2024-01-01\nupdated: "2026-02-30"\ntags: [Invalid update]\n---\nBody.\n',
+	],
+	[
+		"draft",
+		"---\ntitle: Draft\ndate: 2026-01-01\nupdated: 2035-01-01\ndraft: true\ntags: [Revised]\n---\nDraft body.\n",
+	],
+	["leap", "---\ntitle: Leap\ndate: 2024-02-29\n---\nLeap day.\n"],
+]);
 
-const { getBlogPost, getBlogPosts, getAllBlogSlugs } = await import("../lib/blog.ts");
-const { default: sitemap } = await import("../app/sitemap.ts");
-const { GET: feed } = await import("../app/feed.xml/route.ts");
+// The Worker build reads drafts as unpublished; so does this fixture.
+const posts = parseBlogPosts(sources, { drafts: false });
+const getBlogPost = (slug) => posts.find((post) => post.slug === slug) ?? null;
+const getBlogPosts = () => posts;
+const sitemap = () => sitemapEntries(posts, getYoutubeVideos());
+const feed = () => new Response(renderFeedXml(posts, getYoutubeVideos()));
 
 for (const [slug] of invalidDates) {
 	test(`a ${slug} publication date cannot publish a blog post`, async () => {
@@ -100,8 +72,10 @@ for (const [slug, , expected] of validDates) {
 
 test("publication lists and slugs exclude invalid dates and production drafts", async () => {
 	const expected = ["calendar", "invalid-update", "leap", "quoted", "timestamp", "updated"];
-	assert.deepEqual((await getBlogPosts()).map((post) => post.slug).sort(), expected);
-	assert.deepEqual((await getAllBlogSlugs()).sort(), expected);
+	assert.deepEqual(
+		(await getBlogPosts()).map((post) => post.slug).sort((a, b) => a.localeCompare(b)),
+		expected
+	);
 	assert.equal(await getBlogPost("draft"), null);
 	assert.equal((await getBlogPost("invalid-update"))?.updated, undefined);
 });
@@ -129,8 +103,9 @@ test("sitemap uses authored updates and omits unknown modification dates", async
 	}
 });
 
-test("static sitemap pages omit modification dates and stay stable as the clock advances", async (context) => {
-	context.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2030, 0, 1) });
+test("static sitemap pages omit modification dates and stay stable as the clock advances", async () => {
+	vi.useFakeTimers({ now: Date.UTC(2030, 0, 1), toFake: ["Date"] });
+	onTestFinished(() => vi.useRealTimers());
 	const first = await sitemap();
 	for (const path of [
 		"/",
@@ -153,7 +128,7 @@ test("static sitemap pages omit modification dates and stay stable as the clock 
 			`${path} must not be in the sitemap`
 		);
 	}
-	context.mock.timers.setTime(Date.UTC(2040, 0, 1));
+	vi.setSystemTime(Date.UTC(2040, 0, 1));
 	assert.deepEqual(await sitemap(), first, "time alone must not change sitemap entries");
 });
 

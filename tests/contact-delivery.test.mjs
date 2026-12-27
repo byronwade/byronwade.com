@@ -1,18 +1,9 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { registerHooks } from "node:module";
-import { after, before, test } from "node:test";
+import { afterAll, beforeAll, onTestFinished, test, vi } from "vitest";
 import { holdFirstDeadline } from "./fixtures/request-deadline.mjs";
 
 // Keep the real SDK and fetch: cancellation must reach both headers and body.
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
 
 let respond = (_request, response) => response.end();
 const server = createServer((request, response) => {
@@ -30,14 +21,14 @@ const valid = {
 };
 let sendEmail;
 
-before(async () => {
+beforeAll(async () => {
 	await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 	process.env.RESEND_BASE_URL = `http://127.0.0.1:${server.address().port}`;
 	process.env.RESEND_API_KEY = "local-fixture-not-a-credential";
-	({ sendEmail } = await import("../lib/actions/send-email.ts"));
+	({ sendEmail } = await import("../src/lib/send-email.ts"));
 });
 
-after(() => {
+afterAll(() => {
 	server.closeAllConnections();
 	server.close();
 });
@@ -50,15 +41,15 @@ function accepted(response) {
 for (const stage of ["headers", "body"]) {
 	test(`stalled contact ${stage} cancels delivery and permits an explicit retry`, {
 		timeout: 5000,
-	}, async (context) => {
-		const deadline = holdFirstDeadline(context);
-		context.mock.method(console, "error", () => undefined);
+	}, async () => {
+		const deadline = holdFirstDeadline();
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
 		let requests = 0;
 		const received = [];
 		const requestReceived = Promise.withResolvers();
 		const connectionClosed = Promise.withResolvers();
 		respond = (request, response) => {
-			context.after(() => response.destroy());
+			onTestFinished(() => response.destroy());
 			received.push([request.method, request.url, request.headers["idempotency-key"]]);
 			requests += 1;
 			response.once("close", connectionClosed.resolve);

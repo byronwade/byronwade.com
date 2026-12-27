@@ -1,28 +1,15 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { test } from "vitest";
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier === "next/cache") {
-			return nextResolve("next/cache.js", context);
-		}
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-const { generateMetadata, generateWebSiteStructuredData } = await import("../lib/seo.ts");
+const { generateMetadata, generateWebSiteStructuredData } = await import("../src/lib/seo.ts");
 const {
 	entryMatchesQuery,
 	groupSearchResults,
 	normalizeSearchQuery,
 	SEARCH_QUERY_MAX,
 	searchExcerpt,
-} = await import("../lib/search-match.ts");
-const { xHandle } = await import("../lib/site.ts");
+} = await import("../src/lib/search-match.ts");
+const { xHandle } = await import("../src/lib/site.ts");
 
 const entries = [
 	{ kind: "Page", label: "Resume", href: "/resume", keywords: "cv experience" },
@@ -164,8 +151,8 @@ test("within a group, a name match leads a summary match, which leads a text-onl
 	);
 });
 
-const { searchPlainText } = await import("../lib/search-text.ts");
-const { buildPageSearchIndex, buildSearchIndex } = await import("../lib/search-index.ts");
+const { searchPlainText } = await import("../src/lib/search-text.ts");
+const { buildPageSearchIndex, buildSearchIndex } = await import("../src/lib/search-index.ts");
 
 test("search text keeps readable words and drops samples, links, and notes", () => {
 	const text = searchPlainText(`
@@ -292,9 +279,10 @@ test("the site search box and shared cards point at real destinations", () => {
 	const action = website.potentialAction;
 	assert.equal(action["@type"], "SearchAction");
 	assert.equal(action.target.urlTemplate.endsWith("/search?q={search_term_string}"), true);
-	const metadata = generateMetadata({ title: "Example" });
-	assert.deepEqual(metadata.title, { absolute: "Example | Byron Wade" });
-	assert.equal(metadata.twitter.creator, `@${xHandle}`);
-	assert.equal(metadata.twitter.site, `@${xHandle}`);
+	const { meta } = generateMetadata({ title: "Example" });
+	const tag = (key) => meta.find((entry) => entry.name === key || entry.property === key)?.content;
+	assert.equal(meta.find((entry) => "title" in entry)?.title, "Example | Byron Wade");
+	assert.equal(tag("twitter:creator"), `@${xHandle}`);
+	assert.equal(tag("twitter:site"), `@${xHandle}`);
 	assert.equal(xHandle, "byron_c_wade");
 });

@@ -1,30 +1,32 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
-
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-const {
+import { test } from "vitest";
+import { rootMeta } from "../src/lib/root-head.ts";
+import {
 	generateArticleStructuredData,
 	generateMetadata,
 	generatePersonStructuredData,
 	generateVideoObjectStructuredData,
-} = await import("../lib/seo.ts");
-const { metadata: root } = await import("../app/metadata.config.ts");
-const { siteUrl, youtubeChannelUrl } = await import("../lib/site.ts");
+} from "../src/lib/seo.ts";
+import { siteUrl, youtubeChannelUrl } from "../src/lib/site.ts";
 
 const ISO_DATETIME_UTC = /T\d{2}:\d{2}:\d{2}Z$/;
 
+/** One value per tag, the way a crawler reads a page's head. */
+function tags(meta) {
+	const read = (key) => {
+		if (key === "title") {
+			return meta.find((entry) => "title" in entry)?.title;
+		}
+		return meta.find((entry) => entry.name === key || entry.property === key)?.content;
+	};
+	return { read, keywords: (read("keywords") ?? "").split(",") };
+}
+
+const root = tags(rootMeta);
+
 test("root and page metadata share the site's current description and keywords", () => {
-	const page = generateMetadata({ title: "Example" });
-	assert.equal(root.description, page.description);
+	const page = tags(generateMetadata({ title: "Example" }).meta);
+	assert.equal(root.read("description"), page.read("description"));
 	assert.deepEqual(root.keywords, page.keywords);
 	assert.ok(page.keywords.includes("Master Plumber"));
 	assert.ok(page.keywords.includes("Leaks & Logic"));
@@ -35,41 +37,65 @@ test("root and page metadata share the site's current description and keywords",
 });
 
 test("the home description reaches social metadata and the share card", () => {
-	assert.equal(root.openGraph.description, root.description);
-	assert.equal(root.twitter.description, root.description);
-	const card = new URL(root.openGraph.images[0].url);
-	assert.equal(card.searchParams.get("description"), root.description);
-	assert.deepEqual(root.twitter.images, [card.href]);
+	const description = root.read("description");
+	assert.equal(root.read("og:description"), description);
+	assert.equal(root.read("twitter:description"), description);
+	const card = new URL(root.read("og:image"));
+	assert.equal(card.searchParams.get("description"), description);
+	assert.equal(root.read("twitter:image"), card.href);
 });
 
 test("page keywords add context without repeating the shared keywords", () => {
-	const page = generateMetadata({
-		title: "Case studies",
-		keywords: ["Plumbing", "Case Studies", "Case Studies"],
-	});
-	assert.ok(page.keywords.includes("Plumbing"));
-	assert.ok(page.keywords.includes("Case Studies"));
-	assert.equal(page.keywords.length, new Set(page.keywords).size);
+	const { keywords } = tags(
+		generateMetadata({
+			title: "Case studies",
+			keywords: ["Plumbing", "Case Studies", "Case Studies"],
+		}).meta
+	);
+	assert.ok(keywords.includes("Plumbing"));
+	assert.ok(keywords.includes("Case Studies"));
+	assert.equal(keywords.length, new Set(keywords).size);
 });
 
 test("video pages publish Open Graph type video.other", () => {
-	const page = generateMetadata({
-		title: "A Short",
-		description: "A clean plumbing breakdown.",
-		type: "video.other",
-	});
-	assert.equal(page.openGraph.type, "video.other");
+	const page = tags(
+		generateMetadata({
+			title: "A Short",
+			description: "A clean plumbing breakdown.",
+			type: "video.other",
+		}).meta
+	);
+	assert.equal(page.read("og:type"), "video.other");
 });
 
 test("a page description reaches its social metadata and generated card", () => {
 	const description = "Current products and earlier experiments.";
-	const page = generateMetadata({ title: "Projects", description });
-	assert.equal(page.description, description);
-	assert.equal(page.openGraph.description, description);
-	assert.equal(page.twitter.description, description);
-	const card = new URL(page.openGraph.images[0].url);
+	const page = tags(generateMetadata({ title: "Projects", description }).meta);
+	assert.equal(page.read("description"), description);
+	assert.equal(page.read("og:description"), description);
+	assert.equal(page.read("twitter:description"), description);
+	const card = new URL(page.read("og:image"));
 	assert.equal(card.searchParams.get("title"), "Projects");
 	assert.equal(card.searchParams.get("description"), description);
+});
+
+test("every page names its canonical address, and article tags repeat one per tag", () => {
+	const page = generateMetadata({
+		title: "A post",
+		type: "article",
+		publishedTime: "2026-12-24",
+		tags: ["Plumbing", "Field notes"],
+		canonical: `${siteUrl}/blog/a-post`,
+	});
+	assert.deepEqual(
+		page.links.filter((link) => link.rel === "canonical"),
+		[{ rel: "canonical", href: `${siteUrl}/blog/a-post` }]
+	);
+	assert.deepEqual(
+		page.repeated.filter((tag) => tag.property === "article:tag").map((tag) => tag.content),
+		["Plumbing", "Field notes"]
+	);
+	assert.equal(tags(page.meta).read("article:published_time"), "2026-12-24");
 });
 
 function isFacebookHost(hostname) {
@@ -125,13 +151,14 @@ test("video page titles drop a trailing #Shorts tag", () => {
 		description: "A clean plumbing breakdown.",
 		type: "video.other",
 	});
-	assert.equal(page.title.absolute.includes("#Shorts"), false);
-	assert.equal(page.title.absolute.includes("#shorts"), false);
+	const title = tags(page.meta).read("title");
+	assert.equal(title.includes("#Shorts"), false);
+	assert.equal(title.includes("#shorts"), false);
 	assert.equal(
-		page.title.absolute,
+		title,
 		"Is Your Pressure Reducing Valve Failing? Try This Overnight Gauge Test | Byron Wade"
 	);
-	assert.equal(page.openGraph.title.includes("#Shorts"), false);
+	assert.equal(tags(page.meta).read("og:title").includes("#Shorts"), false);
 });
 
 test("blog posts publish BlogPosting JSON-LD with author, about, and episode video", () => {

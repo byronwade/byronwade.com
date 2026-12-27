@@ -1,20 +1,20 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
 import matter from "gray-matter";
+import { test } from "vitest";
 import { declarations } from "./fixtures/global-css.mjs";
 import { sfntCodePoints, sfntTables } from "./fixtures/sfnt.mjs";
 
-// app/api/og draws every og:image. Satori renders only the fonts handed to it:
+// src/routes/api/og.tsx draws every og:image. Satori renders only the fonts handed to it:
 // with the résumé signature face as the only one, every card was set in script.
 // It cannot read WOFF2, it does not apply variable axes, it places words by
 // their unkerned width but draws them kerned, and anything it has no glyph for
 // (emoji included) is fetched from a CDN while the crawler waits.
-const ROUTE = "app/api/og/route.tsx";
+const ROUTE = "src/routes/api/og.tsx";
 const source = readFileSync(ROUTE, "utf8");
-const FILE_PATH = /join\(process\.cwd\(\),\s*((?:"[^"]+",?\s*)+)\)/g;
-const SEGMENT = /"([^"]+)"/g;
+// The Worker reads each font from static assets, so `/og/x.ttf` is `public/og/x.ttf`.
+const ASSET_PATH = /assetBytes\("(\/[^"]+)"(?:, origin)?\)/g;
 const FONT = /\.(?:ttf|otf|woff2?)$/;
 const JSX_TEXT = />([^<>{}]+)</g;
 const PICTOGRAPH = /\p{Extended_Pictographic}/u;
@@ -28,8 +28,8 @@ const MONTHS = Array.from({ length: 12 }, (_, month) =>
 	new Date(2026, month, 1).toLocaleString("en-US", { month: "long" })
 );
 
-const fontPaths = [...source.matchAll(FILE_PATH)]
-	.map((match) => join(...[...match[1].matchAll(SEGMENT)].map((segment) => segment[1])))
+const fontPaths = [...source.matchAll(ASSET_PATH)]
+	.map((match) => join("public", match[1]))
 	.filter((path) => FONT.test(path));
 
 function cardText() {

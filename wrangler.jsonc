@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "origin-byronwade-com",
+  "account_id": "7394204a70731bdea88aef080b02ad21",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-12-26",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Static files in public/ and the hashed client build. The Worker reads the
+  // resume PDF and the share-card fonts through this binding.
+  "assets": {
+    "binding": "ASSETS"
+  },
+  // The apex answers with a Cloudflare Dynamic Redirect Rule to www; both
+  // custom domains stay attached to this Worker.
+  "routes": [
+    { "pattern": "www.byronwade.com", "custom_domain": true },
+    { "pattern": "byronwade.com", "custom_domain": true }
+  ],
+  "placement": {
+    "mode": "smart"
+  },
+  "observability": {
+    "logs": {
+      "enabled": true
+    }
+  },
+  // Twice-daily YouTube catalog sync (src/server.ts `scheduled`).
+  "triggers": {
+    "crons": ["0 6,18 * * *"]
+  },
+  "upload_source_maps": true
+}
