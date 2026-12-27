@@ -1,24 +1,10 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { test } from "vitest";
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-const {
-	getBlogPost,
-	getBlogPostByYoutubeId,
-	getBlogPosts,
-	getBlogTopics,
-	topicPostCountLabel,
-	topicSlug,
-} = await import("../lib/blog.ts");
+const { getBlogPost, getBlogPostByYoutubeId, getBlogPosts, getBlogTopics } = await import(
+	"../src/lib/blog.ts"
+);
+const { topicPostCountLabel, topicSlug } = await import("../src/lib/blog-topic.ts");
 
 test("every published post tag has a topic page slug", async () => {
 	const posts = await getBlogPosts();

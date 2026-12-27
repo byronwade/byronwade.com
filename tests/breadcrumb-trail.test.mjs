@@ -1,27 +1,14 @@
 import assert from "node:assert/strict";
 import { readdir } from "node:fs/promises";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { test } from "vitest";
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier === "next/cache") {
-			return nextResolve("next/cache.js", context);
-		}
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-const { resolveTrail } = await import("../components/layout/breadcrumb-trail.ts");
-const { buildSearchIndex } = await import("../lib/search-index.ts");
+const { resolveTrail } = await import("../src/components/layout/breadcrumb-trail.ts");
+const { buildSearchIndex } = await import("../src/lib/search-index.ts");
 
 const labels = Object.fromEntries((await buildSearchIndex()).map((e) => [e.href, e.label]));
 const FIGMA_KEY = "AbC123xyzKEY";
-const PAGE_FILE = /(^|\/)page\.tsx$/;
-const TRAILING_SLASH = /\/$/;
+const PAGE_FILE = /^[\w$.-]+\.tsx$/;
+const TSX_EXTENSION = /\.tsx$/;
 const DYNAMIC_SEGMENT = /\[[^\]]+\]/g;
 
 /** Matches concrete URLs for a route like "/blog/[slug]". */
@@ -29,14 +16,23 @@ function routePattern(route) {
 	return new RegExp(`^${route.replace(DYNAMIC_SEGMENT, "[^/]+")}$`);
 }
 
-/** Page routes from the app directory, e.g. "/blog/[slug]". */
+/**
+ * Page routes from TanStack's flat route files, e.g. `blog.$slug.tsx` is
+ * "/blog/[slug]". `/` is the static channel page the Worker serves itself.
+ */
 async function pageRoutes() {
-	const appDir = new URL("../app/", import.meta.url);
-	const files = await readdir(appDir, { recursive: true });
-	return files
-		.map((file) => file.replaceAll("\\", "/"))
-		.filter((file) => PAGE_FILE.test(file))
-		.map((file) => `/${file.replace(PAGE_FILE, "")}`.replace(TRAILING_SLASH, "") || "/");
+	const files = await readdir(new URL("../src/routes/", import.meta.url));
+	const routes = files
+		.filter((file) => PAGE_FILE.test(file) && !file.startsWith("__"))
+		.map((file) => {
+			const segments = file
+				.replace(TSX_EXTENSION, "")
+				.split(".")
+				.filter((segment) => segment !== "index")
+				.map((segment) => (segment.startsWith("$") ? `[${segment.slice(1)}]` : segment));
+			return `/${segments.join("/")}`;
+		});
+	return ["/", ...routes];
 }
 
 /** A concrete URL for a route: a real indexed entry when one exists, else a sample id. */

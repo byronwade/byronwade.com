@@ -1,23 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
-import { beforeEach, test } from "node:test";
+import { beforeEach, test, vi } from "vitest";
 import { delivery } from "./fixtures/resend.mjs";
 
-// Resolve the same aliases as Next.js while replacing the email transport.
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier === "resend") {
-			return nextResolve(new URL("./fixtures/resend.mjs", import.meta.url).href, context);
-		}
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
+// The real module graph, with the email transport replaced.
+vi.mock("resend", () => import("./fixtures/resend.mjs"));
 
-const { sendEmail } = await import("@/lib/actions/send-email");
+const { sendEmail } = await import("@/lib/send-email");
 const { CONTACT_ENCODED, decodeContact } = await import("@/lib/contact");
 const { CONTACT_TOPICS, validateContactSubmission } = await import("@/lib/contact-form");
 const ownerEmail = decodeContact(CONTACT_ENCODED.email);
@@ -235,13 +224,10 @@ test("unchanged retries keep their provider identity and another send can have i
 	);
 });
 
-test("both contact forms take their field words from one place", async () => {
+test("the contact form takes its field words from one place", async () => {
 	const { CONTACT_FIELD_COPY } = await import("@/lib/contact-form");
 	assert.match(CONTACT_FIELD_COPY.email.placeholder, EXAMPLE_DOMAIN, "a reserved example domain");
-	for (const file of [
-		"../components/home/inline-contact.tsx",
-		"../app/contact/contact-client.tsx",
-	]) {
+	for (const file of ["../src/components/contact/contact-client.tsx"]) {
 		const source = readFileSync(new URL(file, import.meta.url), "utf8");
 		assert.doesNotMatch(source, LITERAL_PLACEHOLDER, `${file} hard-codes a placeholder`);
 		for (const field of ["name", "email", "topic", "message"]) {

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { after, test } from "node:test";
-import { parseContentDate, safeFormatDate, safeISODate } from "../lib/markdown-utils.ts";
+import { afterAll, test } from "vitest";
+import { parseContentDate, safeFormatDate, safeISODate } from "../src/lib/markdown-utils.ts";
 
 const originalTimezone = process.env.TZ;
-after(() => {
+afterAll(() => {
 	if (originalTimezone === undefined) {
 		delete process.env.TZ;
 	} else {

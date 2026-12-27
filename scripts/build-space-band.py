@@ -1,6 +1,6 @@
 """Builds the space theme's photographs from one source:
 public/images/space/hubble-xdf-band.webp, the dark theme's sky at every width, and
-assets/space/hubble-xdf-card.jpg, the share card's background.
+public/og/hubble-xdf-card.jpg, the share card's background.
 
 Source: assets/space/hubble-xdf.jpg, the Hubble eXtreme Deep Field (NASA, ESA,
 G. Illingworth, D. Magee, P. Oesch, R. Bouwens and the HUDF09 Team; public
@@ -22,7 +22,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "assets" / "space" / "hubble-xdf.jpg"
 OUTPUT = ROOT / "public" / "images" / "space" / "hubble-xdf-band.webp"
-CARD = ROOT / "assets" / "space" / "hubble-xdf-card.jpg"
+CARD = ROOT / "public" / "og" / "hubble-xdf-card.jpg"
 WIDTH = 1600
 CARD_SIZE = (1200, 630)
 

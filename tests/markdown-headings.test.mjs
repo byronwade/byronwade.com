@@ -1,50 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { readdirSync, readFileSync } from "node:fs";
 import matter from "gray-matter";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import ts from "typescript";
-import { createSlugger, stripLeadingH1 } from "../lib/markdown-utils.ts";
+import { test } from "vitest";
+import { createSlugger, stripLeadingH1 } from "../src/lib/markdown-utils.ts";
 
-const markdownUrl = new URL("../components/common/markdown.tsx", import.meta.url).href;
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		const base = specifier.startsWith("@/")
-			? new URL(`../${specifier.slice(2)}`, import.meta.url)
-			: specifier.startsWith(".") && context.parentURL?.startsWith("file:")
-				? new URL(specifier, context.parentURL)
-				: null;
-		if (base) {
-			const source = [".ts", ".tsx"]
-				.map((extension) => new URL(`${base.href}${extension}`))
-				.find((candidate) => existsSync(candidate));
-			if (source) {
-				return nextResolve(source.href, context);
-			}
-		}
-		return nextResolve(specifier, context);
-	},
-	load(url, context, nextLoad) {
-		if (url.endsWith(".tsx")) {
-			return {
-				format: "module",
-				shortCircuit: true,
-				source: ts.transpileModule(readFileSync(new URL(url), "utf8"), {
-					compilerOptions: {
-						jsx: ts.JsxEmit.ReactJSX,
-						module: ts.ModuleKind.ESNext,
-						target: ts.ScriptTarget.ES2022,
-					},
-				}).outputText,
-			};
-		}
-		return nextLoad(url, context);
-	},
-});
-const { Markdown } = await import(markdownUrl);
-const { extractToc } = await import("../lib/markdown.ts");
+import { renderMarkdownHtml } from "../src/server/markdown.tsx";
+
+const { extractToc } = await import("../src/lib/markdown.ts");
 const HEADING_ID = /<h[1-4]\b[^>]*\bid="([^"]+)"/g;
 const CODE_CHIP = /thorbis-code-bg/;
 const NODE_ATTRIBUTE = /\snode="/;
@@ -101,7 +63,7 @@ for (const { name, headings, expected } of cases) {
 		const content = headings
 			.map((heading, index) => `${index % 2 ? "###" : "##"} ${heading}`)
 			.join("\n\n");
-		const html = renderToStaticMarkup(createElement(Markdown, { content }));
+		const html = renderMarkdownHtml(content);
 		const ids = [...html.matchAll(HEADING_ID)].map((match) => match[1]);
 		assert.deepEqual(ids, expected);
 		assert.deepEqual(
@@ -136,7 +98,7 @@ test("contents entries use unique anchors across h2 and h3 collisions", () => {
 
 test("contents anchors account for other rendered heading levels", () => {
 	const content = "# Overview\n\n#### Overview\n\n## Overview\n\n### Overview-1";
-	const html = renderToStaticMarkup(createElement(Markdown, { content }));
+	const html = renderMarkdownHtml(content);
 	const ids = [...html.matchAll(HEADING_ID)].map((match) => match[1]);
 	assert.deepEqual(ids, ["overview", "overview-1", "overview-2", "overview-1-1"]);
 	assert.deepEqual(extractToc(content), [
@@ -230,7 +192,7 @@ const grammarCases = [
 
 for (const { name, content, labels } of grammarCases) {
 	test(`contents agree with rendered grammar: ${name}`, () => {
-		const html = renderToStaticMarkup(createElement(Markdown, { content }));
+		const html = renderMarkdownHtml(content);
 		const headings = [...html.matchAll(/<h([23])\b[^>]*\bid="([^"]+)"/g)];
 		const toc = extractToc(content);
 		assert.deepEqual(
@@ -250,7 +212,7 @@ for (const { name, content, labels } of grammarCases) {
 
 test("empty and image-only headings reserve IDs without blank contents entries", () => {
 	const content = "#\n\n##\n\n## ![diagram](https://example.com/image.png)\n\n####\n\n## Section";
-	const html = renderToStaticMarkup(createElement(Markdown, { content }));
+	const html = renderMarkdownHtml(content);
 	assert.deepEqual(
 		[...html.matchAll(HEADING_ID)].map((match) => match[1]),
 		["section", "section-1", "section-2", "section-3", "section-4"]
@@ -266,7 +228,7 @@ test("empty and heading-free documents do not invent contents entries", () => {
 
 test("fenced code without a language is a block, not an inline chip inside the well", () => {
 	const content = '```\n"Analyze src/api/route.ts"\n```\n\nRun `npm test` first.';
-	const html = renderToStaticMarkup(createElement(Markdown, { content }));
+	const html = renderMarkdownHtml(content);
 	const [block, inline] = [...html.matchAll(/<code\b([^>]*)>/g)].map((match) => match[1]);
 	assert.ok(html.includes("<pre"), "the fence renders a code well");
 	assert.doesNotMatch(block ?? "", CODE_CHIP, "the fenced code carries no chip");
@@ -274,9 +236,7 @@ test("fenced code without a language is a block, not an inline chip inside the w
 });
 
 test("a code span never breaks a short flag at its hyphen", () => {
-	const html = renderToStaticMarkup(
-		createElement(Markdown, { content: "Run `fakebase migrate export --supabase` first." })
-	);
+	const html = renderMarkdownHtml("Run `fakebase migrate export --supabase` first.");
 	const chip = html.match(CODE_INNER)?.[1] ?? "";
 	assert.match(chip, KEPT_FLAG);
 	// Plain words stay breakable at their spaces, and the text is unchanged.
@@ -299,7 +259,7 @@ test("rendered elements never carry react-markdown's node prop as an attribute",
 		"```\nplain\n```",
 		"```js\nconst a = 1;\n```",
 	].join("\n\n");
-	const html = renderToStaticMarkup(createElement(Markdown, { content }));
+	const html = renderMarkdownHtml(content);
 	const tags = ["h1", "h2", "h3", "h4", "p", "strong", "em", "a", "code", "pre", "ul", "ol", "li"];
 	for (const tag of [...tags, "blockquote", "hr"]) {
 		assert.match(html, new RegExp(`<${tag}[\\s>/]`), `the sample renders <${tag}>`);
@@ -318,7 +278,7 @@ for (const directory of ["blog"]) {
 				"utf8"
 			);
 			const content = stripLeadingH1(matter(raw).content);
-			const html = renderToStaticMarkup(createElement(Markdown, { content }));
+			const html = renderMarkdownHtml(content);
 			const ids = [...html.matchAll(/<h[23]\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
 			assert.deepEqual(
 				extractToc(content).map((item) => item.id),
@@ -333,7 +293,7 @@ const BOUND_MINUTES = /30\u00a0minutes\./;
 const PLAIN_CODE_MINUTES = /<code[^>]*>sleep 30 minutes<\/code>/;
 
 test("a number and its unit never split across lines", async () => {
-	const { bindQuantities } = await import("../lib/markdown-utils.ts");
+	const { bindQuantities } = await import("../src/lib/markdown-utils.ts");
 	assert.equal(
 		bindQuantities("grew to $2.4 million in 2.5 seconds"),
 		"grew to $2.4\u00a0million in 2.5\u00a0seconds"
@@ -344,9 +304,7 @@ test("a number and its unit never split across lines", async () => {
 	);
 	// Other words after a number stay breakable, and so does a year before a word.
 	assert.equal(bindQuantities("13 employees in 2024 alone"), "13 employees in 2024 alone");
-	const html = renderToStaticMarkup(
-		createElement(Markdown, { content: "It took 30 minutes.\n\n`sleep 30 minutes`" })
-	);
+	const html = renderMarkdownHtml("It took 30 minutes.\n\n`sleep 30 minutes`");
 	assert.match(html, BOUND_MINUTES);
 	// Code keeps a plain space, so a copied command has no no-break space.
 	assert.match(html, PLAIN_CODE_MINUTES);

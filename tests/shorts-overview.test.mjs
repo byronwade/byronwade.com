@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { test } from "vitest";
 import {
 	attachFullEpisodes,
 	extractLinkedVideoId,
@@ -9,19 +8,12 @@ import {
 	shortOverviewFallback,
 } from "../scripts/sync-youtube.mjs";
 
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier.startsWith("@/lib/")) {
-			return nextResolve(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-		}
-		return nextResolve(specifier, context);
-	},
-});
-
-const { generateMetadata, generateVideoObjectStructuredData } = await import("../lib/seo.ts");
-const { renderLlmsFullTxt, renderLlmsTxt } = await import("../lib/llms-txt.ts");
-const { GET: feedGet } = await import("../app/feed.xml/route.ts");
-const { displayVideoTitle, getYoutubeVideo, getYoutubeVideos } = await import("../lib/youtube.ts");
+const { generateMetadata, generateVideoObjectStructuredData } = await import("../src/lib/seo.ts");
+const { renderLlmsFullTxt, renderLlmsTxt } = await import("../src/lib/llms-txt.ts");
+const { renderFeedXml } = await import("../src/lib/feed.ts");
+const { getBlogPosts } = await import("../src/lib/blog.ts");
+const { displayVideoTitle } = await import("../src/lib/youtube.ts");
+const { getYoutubeVideo, getYoutubeVideos } = await import("../src/lib/youtube-catalog.ts");
 
 const BARE_SHORTS = [
 	"7Mi6NSy-OCo",
@@ -113,15 +105,17 @@ test("catalog Shorts that started as Full video URLs never leak a URL into overv
 		assert.ok(getYoutubeVideo(video.fullVideoId), `${id} fullVideoId must exist`);
 		assert.equal(URL_IN_TEXT.test(video.overview), false, `${id} overview: ${video.overview}`);
 		assert.equal(YOUTUBE_WATCH.test(video.overview), false, id);
-		const meta = generateMetadata({
+		const { meta } = generateMetadata({
 			title: video.title,
 			description: video.overview,
 			type: "video.other",
 		});
-		assert.equal(meta.openGraph.type, "video.other");
-		assert.equal(URL_IN_TEXT.test(meta.description), false, id);
-		assert.equal(URL_IN_TEXT.test(meta.openGraph.description), false, id);
-		assert.equal(URL_IN_TEXT.test(meta.twitter.description), false, id);
+		const tag = (key) =>
+			meta.find((entry) => entry.name === key || entry.property === key)?.content ?? "";
+		assert.equal(tag("og:type"), "video.other");
+		assert.equal(URL_IN_TEXT.test(tag("description")), false, id);
+		assert.equal(URL_IN_TEXT.test(tag("og:description")), false, id);
+		assert.equal(URL_IN_TEXT.test(tag("twitter:description")), false, id);
 		const jsonLd = generateVideoObjectStructuredData(video);
 		assert.equal(URL_IN_TEXT.test(String(jsonLd.description)), false, id);
 	}
@@ -141,7 +135,7 @@ test("catalog Shorts that started as Full video URLs never leak a URL into overv
 		assert.equal(URL_IN_TEXT.test(overviewLine), false, `${id}: ${overviewLine}`);
 		assert.equal(block.includes("Full video:"), false, id);
 	}
-	const feed = await (await feedGet()).text();
+	const feed = renderFeedXml(getBlogPosts(), getYoutubeVideos());
 	assert.equal(feed.includes("Full video:"), false, "the feed must not copy Full video lines");
 	for (const id of BARE_SHORTS) {
 		const video = getYoutubeVideo(id);

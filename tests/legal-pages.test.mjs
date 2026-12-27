@@ -1,21 +1,19 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { test } from "node:test";
-import { CONTACT_TOPICS, validateContactSubmission } from "../lib/contact-form.ts";
+import { test } from "vitest";
+import { CONTACT_TOPICS, validateContactSubmission } from "../src/lib/contact-form.ts";
 
 /**
  * The privacy and terms pages make factual claims about what this site does.
- * These checks tie those claims to the code so a new form field, analytics
- * event or data-sending service cannot ship while the policy says otherwise.
+ * These checks tie those claims to the code so a new form field or data-sending
+ * service cannot ship while the policy says otherwise.
  */
 
 const WHITESPACE = /\s+/g;
-const EVENT_UNION = /type AnalyticsEvent =([\s\S]*?);\n/;
-const EVENT_NAME = /name: "(\w+)"/g;
 const RESUME_LICENSE_STATE = /License \((\w{2})\)/g;
 const LICENSING_SENTENCE = /[^.]*licensing[^.]*\./;
 const LAST_UPDATED = /const LAST_UPDATED = "([^"]+)";/;
-const LEGAL_PAGES = ["app/privacy/page.tsx", "app/terms/page.tsx"];
+const LEGAL_PAGES = ["src/routes/privacy.tsx", "src/routes/terms.tsx"];
 
 const readSource = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 /** JSX wraps prose across lines; compare it as one line of text. */
@@ -38,23 +36,15 @@ const UNCOLLECTED_WORDING = [/phone/i, /quote form/i];
  * without an entry here fails, so adding one forces a policy update.
  */
 const DATA_PROCESSORS = {
-	"@vercel/analytics": "Vercel Web Analytics",
-	"@vercel/speed-insights": "Vercel Speed Insights",
 	resend: "Resend",
 };
 const DATA_SENDING_DEPENDENCY =
 	/analytics|insights|resend|sendgrid|mailgun|postmark|nodemailer|sentry|posthog|plausible|mixpanel|segment|hotjar|gtag|datadog|logrocket/i;
 
-/** How the privacy page describes each custom analytics event. */
-const EVENT_WORDING = {
-	blog_post_view: "or post",
-	resume_download: "downloading the résumé",
-};
-
 const STATE_NAMES = { CA: "California", GA: "Georgia" };
 
 test("the privacy page lists exactly the fields the contact form collects", async () => {
-	const privacy = prose(await readSource("app/privacy/page.tsx"));
+	const privacy = prose(await readSource("src/routes/privacy.tsx"));
 	const submission = validateContactSubmission({
 		name: "Ada Lovelace",
 		email: "ada@example.com",
@@ -78,7 +68,7 @@ test("the privacy page lists exactly the fields the contact form collects", asyn
 });
 
 test("the privacy page names every service that receives visitor data", async () => {
-	const privacy = prose(await readSource("app/privacy/page.tsx"));
+	const privacy = prose(await readSource("src/routes/privacy.tsx"));
 	const { dependencies } = JSON.parse(await readSource("package.json"));
 
 	const dataSending = Object.keys(dependencies).filter((name) =>
@@ -93,24 +83,18 @@ test("the privacy page names every service that receives visitor data", async ()
 	}
 });
 
-test("the privacy page describes every custom analytics event", async () => {
-	const privacy = prose(await readSource("app/privacy/page.tsx"));
-	const analytics = await readSource("lib/analytics.ts");
-	const union = analytics.match(EVENT_UNION);
-	assert.ok(union, "lib/analytics.ts must declare the AnalyticsEvent union");
-
-	const events = [...union[1].matchAll(EVENT_NAME)].map((match) => match[1]);
-	assert.ok(events.length > 0, "detector must find the declared events");
-	for (const event of events) {
-		const wording = EVENT_WORDING[event];
-		assert.ok(wording, `analytics event "${event}" is not described on /privacy`);
-		assert.ok(privacy.includes(wording), `/privacy must mention "${wording}"`);
-	}
+test("the privacy page matches the hosting and the absence of analytics", async () => {
+	const privacy = prose(await readSource("src/routes/privacy.tsx"));
+	const wrangler = await readSource("wrangler.jsonc");
+	assert.ok(wrangler.includes('"name": "origin-byronwade-com"'), "the site runs on one Worker");
+	assert.ok(privacy.includes("Cloudflare"), "/privacy must name the host");
+	assert.ok(privacy.includes("no analytics"), "/privacy must say the site runs no analytics");
+	assert.equal(privacy.includes("Vercel"), false, "/privacy must not name a retired host");
 });
 
 test("the terms licensing line names all license states or none", async () => {
-	const terms = prose(await readSource("app/terms/page.tsx"));
-	const resume = await readSource("app/resume/page.tsx");
+	const terms = prose(await readSource("src/routes/terms.tsx"));
+	const resume = await readSource("src/routes/resume.tsx");
 	const licensed = new Set(
 		[...resume.matchAll(RESUME_LICENSE_STATE)].map((match) => STATE_NAMES[match[1]])
 	);

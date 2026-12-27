@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { test } from "node:test";
+import { test } from "vitest";
 
 const ROOT = new URL("../", import.meta.url);
 
 test("the videos catalog drops duplicate labels and uses a compact search rail", async () => {
-	const page = await readFile(new URL("app/videos/page.tsx", ROOT), "utf8");
-	const catalog = await readFile(new URL("components/videos/video-catalog.tsx", ROOT), "utf8");
-	const detail = await readFile(new URL("app/videos/[id]/page.tsx", ROOT), "utf8");
+	const page = await readFile(new URL("src/routes/videos.index.tsx", ROOT), "utf8");
+	const catalog = await readFile(new URL("src/components/videos/video-catalog.tsx", ROOT), "utf8");
+	const detail = await readFile(new URL("src/routes/videos.$id.tsx", ROOT), "utf8");
 	assert.equal(page.includes('kicker="Videos"'), false);
 	assert.equal(page.includes("catalog-page"), true);
 	assert.equal(page.includes("Subscribe on YouTube"), true);

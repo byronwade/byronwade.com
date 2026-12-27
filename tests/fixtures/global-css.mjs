@@ -3,8 +3,11 @@ import { readFileSync } from "node:fs";
 export const COMMENT = /\/\*[\s\S]*?\*\//g;
 const DECLARATION = /(--[\w-]+)\s*:\s*([^;]+);/g;
 
-/** `app/globals.css`, the one owner of every design token value. */
-export const globalCss = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+/** `src/styles/globals.css`, the one owner of every design token value. */
+export const globalCss = readFileSync(
+	new URL("../../src/styles/globals.css", import.meta.url),
+	"utf8"
+);
 
 /** Top-level `--name: value` declarations of every rule whose selector is exactly `selector`. */
 export function declarations(selector) {

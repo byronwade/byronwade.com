@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { after, before, test } from "node:test";
+import { afterAll, beforeAll, test } from "vitest";
 import {
 	fetchResumePdf,
 	isResumePdfResponse,
 	RESUME_PDF_FILENAME,
 	shouldHandleResumeDownload,
-} from "../lib/resume-pdf.ts";
+} from "../src/lib/resume-pdf.ts";
 
 const PRIMARY = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
 
 test("the resume PDF filename has no spaces or quotes", () => {
-	assert.equal(RESUME_PDF_FILENAME, "Byron_Wade_Resume.pdf");
+	assert.equal(RESUME_PDF_FILENAME, "byron-wade-resume.pdf");
 	assert.equal(RESUME_PDF_FILENAME.includes('"'), false);
 });
 
@@ -41,13 +41,13 @@ let routeHandler = (_request, response) => response.end();
 const server = createServer((request, response) => routeHandler(request, response));
 const realFetch = globalThis.fetch;
 
-before(async () => {
+beforeAll(async () => {
 	await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 	const base = `http://127.0.0.1:${server.address().port}`;
 	globalThis.fetch = (input, init) => realFetch(new URL(input, base), init);
 });
 
-after(() => {
+afterAll(() => {
 	globalThis.fetch = realFetch;
 	server.closeAllConnections();
 	server.close();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { motionDuration, motionToken } from "../lib/motion.ts";
+import { test } from "vitest";
+import { motionDuration, motionToken } from "../src/lib/motion.ts";
 import { declarations } from "./fixtures/global-css.mjs";
 
 const ALIAS = /^var\((--[\w-]+)\)$/;
@@ -9,7 +9,7 @@ const root = declarations(":root");
 /** A `:root` token's value after following its plain `var()` aliases. */
 function rootValue(name, seen = new Set()) {
 	const value = root.get(name);
-	assert.ok(value, `${name} is not declared on :root in app/globals.css`);
+	assert.ok(value, `${name} is not declared on :root in src/styles/globals.css`);
 	const alias = value.match(ALIAS)?.[1];
 	if (!alias) {
 		return value;
@@ -18,7 +18,7 @@ function rootValue(name, seen = new Set()) {
 	return rootValue(alias, new Set([...seen, name]));
 }
 
-test("SSR motion fallbacks match the tokens in app/globals.css", () => {
+test("SSR motion fallbacks match the tokens in src/styles/globals.css", () => {
 	for (const name of [
 		"--motion-ease-out",
 		"--motion-ease-drawer",

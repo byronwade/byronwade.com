@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { test } from "node:test";
+import { test } from "vitest";
 
-const resume = await readFile(new URL("../app/resume/page.tsx", import.meta.url), "utf8");
+const resume = await readFile(new URL("../src/routes/resume.tsx", import.meta.url), "utf8");
 const SERVICEWISE_PERIOD =
 	/company: "ServiceWise Electric & Plumbing"[\s\S]*?period: "Sep 2024 – Apr 2025"/;
 const SERVICEWISE_CURRENT = /company: "ServiceWise Electric & Plumbing"[\s\S]*?current:\s*true/;

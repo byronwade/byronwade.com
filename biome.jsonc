@@ -1,12 +1,11 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  // Ultracite's rule presets. `core` is the base; `react` and `next` add the
-  // framework rules that match this stack. Rules come from here, everything
-  // below is repository-specific and deliberately overrides the preset.
+  // Ultracite's rule presets. `core` is the base; `react` adds the framework
+  // rules that match this stack. Rules come from here, everything below is
+  // repository-specific and deliberately overrides the preset.
   "extends": [
     "ultracite/biome/core",
     "ultracite/biome/react",
-    "ultracite/biome/next",
     // Import-graph rules: no cycles, no undeclared dependencies, no reaching
     // into another package's private files. These enforce the architecture
     // invariants in AGENTS.md mechanically instead of by review.
@@ -21,13 +20,18 @@
     "ignoreUnknown": false,
     // public/ holds static assets, not source; Biome should not lint or format them.
     // videos.json is written by scripts/sync-youtube.mjs; formatting it fights the writer.
+    // routeTree.gen.ts and worker-configuration.d.ts are generated (TanStack Router,
+    // `wrangler types`); dist/ and .wrangler/ are build and local-runtime output.
     "includes": [
       "!node_modules",
-      "!.next",
-      "!.turbo",
+      "!dist",
+      "!.wrangler",
+      "!.tanstack",
       "!public",
       "!**/*.css",
-      "!content/youtube/videos.json"
+      "!content/youtube/videos.json",
+      "!src/routeTree.gen.ts",
+      "!worker-configuration.d.ts"
     ]
   },
   // House style. Ultracite's core preset defaults to 2-space indent at 80
@@ -58,7 +62,7 @@
       },
       "correctness": {
         // Wants `.js` suffixes on relative imports. That is native-ESM
-        // resolution; this project is bundled by Turbopack with `moduleResolution:
+        // resolution; this project is bundled by Vite with `moduleResolution:
         // bundler`, where extensionless imports are correct.
         "useImportExtensions": "off",
         // Biome's resolver cannot see React 19's type exports and reports
@@ -107,8 +111,8 @@
         // Both of these are off deliberately, not out of laziness.
         //
         // useSortedAttributes duplicated whole JSX attributes when it ran over
-        // this codebase (`render={...}` emitted twice in app/resume/page.tsx,
-        // `components={{...}}` in components/common/markdown.tsx), and sorting
+        // this codebase (`render={...}` emitted twice on the resume page,
+        // `components={{...}}` in the Markdown renderer), and sorting
         // attributes across a `{...spread}` silently changes which value wins.
         //
         // useSortedKeys reorders object literals alphabetically, which changes
@@ -126,7 +130,7 @@
       // YouTube pagination is sequential by token, and the sync merges API,
       // public pages, and feeds. Extracting that into Promise.all would change
       // quota use and prune order. Keep format on; leave those rules off here.
-      "includes": ["scripts/sync-youtube.mjs"],
+      "includes": ["scripts/sync-youtube.mjs", "src/lib/youtube-sync-core.mjs"],
       "linter": {
         "rules": {
           "complexity": {
@@ -145,7 +149,7 @@
     {
       // Base UI primitives are thin wrappers that forward props, so the
       // control an a11y rule looks for lives at the call site, not here.
-      "includes": ["components/ui/**"],
+      "includes": ["src/components/ui/**"],
       "linter": {
         "rules": {
           "a11y": {
@@ -153,6 +157,33 @@
             "useSemanticElements": "off",
             "useFocusableInteractive": "off",
             "useAriaPropsForRole": "off"
+          }
+        }
+      }
+    },
+    {
+      // TanStack Router derives URLs from file names: `$slug` is a path param,
+      // dots nest segments, and `[.]` escapes a literal dot (sitemap[.]xml).
+      "includes": ["src/routes/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": "off"
+          }
+        }
+      }
+    },
+    {
+      // Worker secrets have to merge into the ambient `Cloudflare.Env` namespace
+      // that `wrangler types` generates, and into its global `Env` twin.
+      "includes": ["src/env.d.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNamespace": "off"
+          },
+          "suspicious": {
+            "noShadow": "off"
           }
         }
       }

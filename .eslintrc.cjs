@@ -2,7 +2,7 @@
 /**
  * Local ESLint config for Codacy's ESLint 8 engine.
  * The project itself uses Biome; this file exists so Codacy does not apply
- * outdated React 16 JSX-scope / i18n rules to a Next.js App Router codebase.
+ * outdated React 16 JSX-scope / i18n rules to a React 19 codebase.
  */
 module.exports = {
 	env: {
