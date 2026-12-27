@@ -50,7 +50,7 @@ When the mode is unclear, prefer reading and proposing over writing.
 | Styling | Tailwind CSS v4 via `@tailwindcss/vite` (no PostCSS config); `cn()` from `src/lib/utils.ts`; tokens in `src/styles/globals.css`, imported through `src/styles/app.css` |
 | UI | `@base-ui/react` for popovers and menus, wrapped in `src/components/ui/`; `Button`, `Input` and `Textarea` draw native elements |
 | Theme | Light/dark with a header toggle: inline script in `src/routes/__root.tsx`, `src/components/common/theme-provider.tsx`, `src/hooks/use-theme-toggle.ts` (next-themes removed) |
-| Lint/format | Ultracite 7.10.1 over Biome 2.5.6 (`biome.jsonc`), tabs, width 100, double quotes, semicolons |
+| Lint/format | Ultracite 7.12.4 over Biome 2.5.6 (`biome.jsonc`), tabs, width 100, double quotes, semicolons |
 | Dead code | knip (`knip.json`), must stay clean; a new unused export fails release checks |
 | Content | Markdown in `content/blog/` read with `import.meta.glob` and `gray-matter` (no `node:fs` in the Worker); YouTube catalog in `content/youtube/videos.json` |
 | Email | Resend through the `createServerFn` in `src/server/contact.ts`, using `src/lib/send-email.ts` |
