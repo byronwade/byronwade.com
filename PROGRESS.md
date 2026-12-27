@@ -1,5 +1,26 @@
 # Thorbis Design adoption
 
+## 2026-12-26 — Migration from Next.js to TanStack Start on Cloudflare Workers
+
+- Commit `a041aed2` moved the site from Next.js 16 on Vercel to TanStack Start
+  with Vite 8 and React 19, running as one Cloudflare Worker
+  (`origin-byronwade-com`, custom domains `www.byronwade.com` and `byronwade.com`).
+- Routes now live in `src/routes/`; components, libraries, hooks and styles moved to
+  `src/components/`, `src/lib/`, `src/hooks/` and `src/styles/`. Data loads through
+  `src/server/*.ts` server functions.
+- Removed: Next.js, next-themes, Vercel packages and cron, the browser-based
+  performance, accessibility and design-polish scripts, and the Lighthouse budget
+  file. Browser audits are now manual against `npm run preview`.
+- The resume PDF is printed locally by `scripts/generate-resume-pdf.mjs` and served
+  as a static file; the request-time browser is gone.
+- Vercel Analytics and Speed Insights were removed. The site runs no analytics.
+- Behaviour changes: the `/blog/topic` redirect is now 308 (was 307); the resume
+  download filename is `byron-wade-resume.pdf`.
+- Verification: this entry records the migration only. The gate for the new stack
+  is `npm run type-check`, `npm run lint`, `npm run knip`, `npm test`,
+  `npm run build`, then a `npm run preview` smoke. Those results are not recorded
+  here; run them and record the output before publishing.
+
 ## PR #56 LCP and merge follow-up — October 16, 2026
 
 Final application: 969fe88a37616d45f082cf43c5b023ec4e27a951. Full npm run perf:budget PASS: LCP

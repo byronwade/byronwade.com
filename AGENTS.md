@@ -9,8 +9,8 @@ consistency. Do not optimize merely for fewer lines or files.
 
 Project-specific facts live in [`PROJECT_PROFILE.md`](PROJECT_PROFILE.md).
 Design judgment lives in [`DESIGN.md`](DESIGN.md). The reasoning behind the
-design system lives in [`docs/DESIGN_RESEARCH_BASIS.md`](docs/DESIGN_RESEARCH_BASIS.md)
-,  read that only when revising the system, not during ordinary tasks.
+design system lives in [`docs/DESIGN_RESEARCH_BASIS.md`](docs/DESIGN_RESEARCH_BASIS.md),
+read that only when revising the system, not during ordinary tasks.
 
 ## Operating mode and write permission
 
@@ -27,6 +27,9 @@ part of the acceptance criteria. Name it in your first substantive response.
 | **Implementation** | "build", "change", "fix", "add", "update" | Within the requested scope |
 | **Migration or cleanup** | "consolidate", "replace", "clean up", "migrate" | Within the accepted dependency cone |
 
+The current work is a migration or cleanup task: the site moved from Next.js to
+TanStack Start on Cloudflare Workers, and the cleanup stays inside that mode.
+
 A repository URL, a connected source, or an available write tool is **not**
 permission to edit. Reviews do not silently become implementations. Audits do
 not become unrequested refactors.
@@ -40,48 +43,50 @@ When the mode is unclear, prefer reading and proposing over writing.
 
 | Concern | Reality |
 | --- | --- |
-| Framework | Next.js 16 App Router, `reactCompiler: true`, Turbopack for dev, webpack for production (`next.config.js`, existing request budget) |
-| Runtime | React 19, TypeScript strict, `moduleResolution: bundler` |
-| Styling | Tailwind CSS v4 via `@tailwindcss/postcss`; `cn()` from `lib/utils.ts` |
-| UI | `@base-ui/react` primitives wrapped in `components/ui/`; `Button` is a hookless native element |
-| Theme | `next-themes`, light/dark with a header toggle (not forced dark) |
-| Lint/format | Ultracite over Biome (`biome.jsonc`), tabs, width 100, double quotes, semicolons |
-| Dead code | knip (`knip.json`), clean, a new unused export fails release checks |
-| Content | Markdown in `content/blog/` via `gray-matter`; YouTube catalog in `content/youtube/videos.json` |
-| Email | Resend through the `lib/actions/send-email.ts` server action |
-| Tests | Native Node contact-action, content-date, front-matter field, and YouTube catalog regressions via `npm test` (Node 22.18+); no added test dependencies |
+| Framework | TanStack Start (`@tanstack/react-start`) with TanStack Router file routes in `src/routes/`, built by Vite 8 (`vite.config.ts`) |
+| Compiler | React Compiler through `babel({ presets: [reactCompilerPreset()] })` in `vite.config.ts` |
+| Runtime | One Cloudflare Worker, `origin-byronwade-com` (`wrangler.jsonc`, entry `src/server.ts`); React 19, TypeScript strict, `@/*` → `./src/*` |
+| Hosting | Cloudflare custom domains `www.byronwade.com` and `byronwade.com`; the apex redirects to www by a Cloudflare Dynamic Redirect Rule, and the Worker keeps a 308 fallback (`src/lib/redirects.ts`) |
+| Styling | Tailwind CSS v4 via `@tailwindcss/vite` (no PostCSS config); `cn()` from `src/lib/utils.ts`; tokens in `src/styles/globals.css`, imported through `src/styles/app.css` |
+| UI | `@base-ui/react` for popovers and menus, wrapped in `src/components/ui/`; `Button`, `Input` and `Textarea` draw native elements |
+| Theme | Light/dark with a header toggle: inline script in `src/routes/__root.tsx`, `src/components/common/theme-provider.tsx`, `src/hooks/use-theme-toggle.ts` (next-themes removed) |
+| Lint/format | Ultracite 7.10.1 over Biome 2.5.6 (`biome.jsonc`), tabs, width 100, double quotes, semicolons |
+| Dead code | knip (`knip.json`), must stay clean; a new unused export fails release checks |
+| Content | Markdown in `content/blog/` read with `import.meta.glob` and `gray-matter` (no `node:fs` in the Worker); YouTube catalog in `content/youtube/videos.json` |
+| Email | Resend through the `createServerFn` in `src/server/contact.ts`, using `src/lib/send-email.ts` |
+| Tests | Vitest, `tests/**/*.test.mjs`, configured in `vitest.config.ts`; no live services |
 
-`.eslintrc.cjs` exists only to neutralize Codacy's ESLint 8 engine. It is not
-this project's linter. Ultracite is, and it drives Biome underneath.
-
-Ultracite detects this repository's `biome.jsonc` and runs Biome, so there is
-exactly one formatter and one linter. The configuration extends
-`ultracite/biome/{core,react,next}`. Everything written below those `extends` is a
-deliberate repository-level override with a comment
-explaining why; read those comments before re-enabling a rule.
+There is no `"use client"` directive and no React Server Components. Route
+loaders call server functions in `src/server/*.ts` (`createServerFn` with
+`.validator()`). Node built-ins must not reach the Worker bundle.
 
 ## Commands
 
 ```bash
-npm run dev          # dev server on :3000
-npm run lint         # ultracite check                  (local release gate)
-npm run type-check   # next typegen && tsc --noEmit     (local release gate)
-npm run knip         # unused files, exports, deps      (local release gate)
-npm run build        # production build                 (local release gate)
+npm run dev          # vite dev
+npm run build        # prebuild runs scripts/sync-youtube.mjs --from-catalog, then vite build (dist/client, dist/server)
+npm run preview      # vite preview, workerd through the Cloudflare plugin
+npm run deploy       # build, then wrangler deploy (do not run without deploy permission)
+npm run type-check   # tsc --noEmit                         (release gate)
+npm run lint         # ultracite check                      (release gate)
+npm run knip         # unused files, exports, deps          (release gate)
 npm run check        # lint, then type-check and knip
-npm test             # contact, YouTube catalog, content-date, and front-matter regressions (no live services)
-npm run test:rendered # contact semantics + writing dates + resume print + PDF route trace + layout edges/overflow + axe on key flows + Showcase visual baseline, after build
-npm run lint:fix     # ultracite fix
-npm run build:analyze    # ANALYZE=true bundle report
-npm run perf:budget      # build + lighthouse against lighthouse-budget.json
+npm test             # vitest run                           (release gate)
+npm run format       # ultracite fix
+npm run cf-typegen   # wrangler types, writes committed worker-configuration.d.ts
+npm run sync:youtube # scripts/sync-youtube.mjs, rewrites the catalog
+npm run generate:resume-pdf  # scripts/generate-resume-pdf.mjs, see the Resume PDF note in PROJECT_PROFILE.md
 ```
 
-Run all four release gates locally before publishing. GitHub Actions must not run
-automatically; `.github/workflows/ci.yml` retains a manual reference only. Use
-local verification or Depot, per the owner's policy. Also run `npm test` for
-contact, YouTube catalog, content-date, or front-matter changes. `type-check` runs `next typegen` first because `next-env.d.ts`
-and the generated route types are gitignored, without it tsc cannot resolve
-`next/*` on a clean checkout.
+Verification gate before publishing: `npm run type-check`, `npm run lint`,
+`npm run knip`, `npm test`, `npm run build`, then a `npm run preview` smoke
+check of the affected routes. Run `npm test` whenever a test or a doc that a
+test parses changes. There is no `test:rendered`, `perf:budget`, `audit:*`, or
+Lighthouse script in `package.json`. Browser audits (Lighthouse, axe) are manual,
+run against `npm run preview`.
+
+GitHub Actions must not run automatically; `.github/workflows/ci.yml` is manual
+only. Use local verification unless the owner's policy says otherwise.
 
 ## Authority
 
@@ -151,18 +156,19 @@ history when intent is unclear → a narrow baseline check before risky work.
 Before creating any component, hook, utility, formatter, validator, schema,
 type, API client, or abstraction, search these first:
 
-- `components/ui/`. badge, button, card, input, label, link,
-  pill, popover, sonner, status-dot, status-pill, tabs, textarea,
-  obfuscated-contact, design-case-study. The set is deliberately small:
-  add a primitive with `npx shadcn add` only when a page actually needs it, and
-  expect knip to delete it again if nothing imports it.
-- `components/common/`, `components/layout/`, `components/home/`,
-  `components/blog/`, `components/books/`, `components/videos/`, each
-  folder's `index.ts` is its public interface.
-- `lib/utils.ts` (`cn`), `lib/seo.ts` (metadata + JSON-LD), `lib/blog.ts`,
-  `lib/youtube.ts`, `lib/books.ts`, `lib/analytics.ts`, `lib/contact-form.ts`,
-  `lib/status-tone.ts`, `lib/search-index.ts`, `lib/actions/send-email.ts`.
-- `hooks/` (`use-theme-toggle.ts`, `use-contact-form.ts`).
+- `src/components/ui/`: badge, button, button-variants, input, label, link,
+  native-select, pill, popover, sonner, status-dot, status-pill, textarea,
+  obfuscated-contact. The set is deliberately small; expect knip to delete an
+  unused primitive.
+- `src/components/common/`, `src/components/layout/`, `src/components/blog/`,
+  `src/components/books/`, `src/components/videos/`, `src/components/contact/`,
+  `src/components/resume/`. Use the folder's `index.ts` where one exists.
+- `src/lib/utils.ts` (`cn`), `src/lib/seo.ts` (metadata + JSON-LD via
+  `routeHead()`), `src/lib/root-head.ts`, `src/lib/blog.ts`, `src/lib/youtube.ts`,
+  `src/lib/books.ts`, `src/lib/contact-form.ts`, `src/lib/status-tone.ts`,
+  `src/lib/search-index.ts`, `src/lib/send-email.ts`.
+- `src/hooks/` (`use-theme-toggle.ts`, `use-contact-form.ts`, `use-revealed-email.ts`,
+  `use-copy-to-clipboard.ts`).
 - Platform and existing-dependency capabilities: `Intl`, `date-fns`, native
   URL/search params, `sonner` for toasts, the Web Animations API for motion.
 
@@ -217,8 +223,8 @@ This is a single-owner, pre-production personal site. Internal backward
 compatibility is not a default requirement: use the better contract, migrate
 every caller, delete the obsolete path. Still protected unless explicitly
 authorized: published route URLs, content front-matter shape in `content/`,
-`/api/*` and `/feed.xml` response shapes, environment variable names, and
-user-visible behavior.
+`/api/*`, `/feed.xml` and `/sitemap.xml` response shapes, environment variable
+names, and user-visible behavior.
 
 **Record instead of fixing** when the issue is unrelated to the request;
 speculative or unsupported by evidence; a broad migration with no safe
@@ -235,26 +241,29 @@ not cleanup.
 
 ## Architecture invariants
 
-- Dependencies flow one way: `app/` → `components/` → `lib/` → `types/`.
-  `lib/` must not import from `app/` or `components/`. No cycles.
-- Server Components are the default. Add `"use client"` only for hooks, browser
-  APIs, event handlers, or animation, and push it to the smallest leaf. Keep
-  data fetching and secrets on the server.
-- One source of truth per invariant. Route metadata and JSON-LD go through
-  `lib/seo.ts`; the YouTube catalog lives in `content/youtube/videos.json` and is
-  regenerated by `scripts/sync-youtube.mjs`; navigation structure lives in
-  `components/layout/nav-config.ts`. Derive values instead of synchronizing
+- Dependencies flow one way: `src/routes/` → `src/components/` → `src/lib/` →
+  `src/types/`, with `src/server/` called from route loaders. `src/lib/` must
+  not import from `src/components/` or `src/routes/`. No cycles.
+- Data loads through server functions in `src/server/*.ts`, called from route
+  loaders. Secrets are read only in server code (`process.env` or the Worker env,
+  declared in `src/env.d.ts`). Loaders and components are isomorphic: keep
+  secrets and Node-only code out of anything a browser can import.
+- Route metadata and JSON-LD go through `src/lib/seo.ts` (`routeHead()`) and
+  `src/lib/root-head.ts`. The YouTube catalog lives in `content/youtube/videos.json`
+  and is regenerated by `scripts/sync-youtube.mjs` or the Worker sync in
+  `src/lib/youtube-sync.ts`. Navigation structure lives in
+  `src/components/layout/nav-config.ts`. Derive values instead of synchronizing
   duplicated state.
-- `components/ui/` holds generic primitives only, no domain rules, no data
+- `src/components/ui/` holds generic primitives only, no domain rules, no data
   fetching, no route knowledge. Domain behavior lives in its feature folder.
-- YouTube catalog updates go through `scripts/sync-youtube.mjs` (Data API v3 or
-  the public-feed fallback) and must never invent titles, descriptions, or
+- YouTube catalog updates go through `src/lib/youtube-sync-core.mjs` (Data API v3
+  or the public-feed fallback) and must never invent titles, descriptions, or
   chapter lists. A failed third-party fetch must never break a page render.
 - Import through path aliases (`@/components/*`, `@/lib/*`, `@/types/*`), not
   relative backdoors across folders.
 - Existing `index.ts` barrels stay curated. Do not add indiscriminate barrels or
-  widen public exports for convenience, knip fails release checks on the unused surface.
-  An export that is genuinely public but unused in-repo needs a `@public`
+  widen public exports for convenience; knip fails release checks on the unused
+  surface. An export that is genuinely public but unused in-repo needs a `@public`
   JSDoc tag and a doc entry justifying it.
 - Do not add packages, layers, services, or configuration for hypothetical
   future use.
@@ -271,7 +280,7 @@ not cleanup.
 - Never use `any`, unsafe casts, `@ts-expect-error`, `biome-ignore`, ignored
   promises, or swallowed errors as shortcuts. An exception needs a comment
   stating why it is correct.
-- Comments explain intent, tradeoffs, and invariants. not obvious syntax.
+- Comments explain intent, tradeoffs, and invariants, not obvious syntax.
 - Delete replaced implementations, dead exports, abandoned files, commented-out
   code, and temporary shims in the same change.
 - Before adding a dependency, check the approved-dependency table in
@@ -280,17 +289,18 @@ not cleanup.
 ## TypeScript and React
 
 - Preserve strict inference; validate untrusted data (API responses, form input,
-  Markdown front-matter, search params) at the boundary.
+  Markdown front-matter, search params, server function inputs) with `.validator()`
+  or an equivalent boundary check.
 - Derive render values instead of storing synchronized state. Use effects only
   to synchronize with external systems.
-- `reactCompiler` is on. Do not add `useMemo`/`useCallback`/`memo` without a
+- React Compiler is on. Do not add `useMemo`/`useCallback`/`memo` without a
   demonstrated identity or performance need. A hook's returned callbacks are an
-  exception, consumers put them in dependency arrays.
-- Keep URL-addressable state in the URL; add a query-state library only for a real consumer.
+  exception; consumers put them in dependency arrays.
+- Keep URL-addressable state in the URL (TanStack Router search params).
 - Preserve accessibility, keyboard behavior, stable identity, hydration safety,
   and deterministic rendering.
-- Use the canonical primitives: `cn()`, `components/ui/`, `lib/seo.ts`,
-  `components/common/error-boundary.tsx`.
+- Use the canonical primitives: `cn()`, `src/components/ui/`, `src/lib/seo.ts`,
+  `src/components/common/error-boundary.tsx`.
 
 ## UI and design governance
 
@@ -307,11 +317,12 @@ composition, interaction, or motion:
 6. Compare materially different compositions for a substantial new page.
 7. Define state, responsive, keyboard, pointer, touch, reduced-motion, and
    accessibility behavior before implementing.
-8. Render and inspect the relevant states and viewports.
+8. Render and inspect the relevant states and viewports (`npm run preview` or `npm run dev`).
 9. Run the checks appropriate to the changed surface.
 
-Design ownership: `DESIGN.md` owns judgment. `app/globals.css` owns values.
-`components/ui/` owns reusable interaction. Feature folders own repeated
+Design ownership: `DESIGN.md` owns judgment. `src/styles/globals.css` owns values
+for the site shell and routes; `src/styles/channel.css` owns the static `/` channel page.
+`src/components/ui/` owns reusable interaction. Feature folders own repeated
 arrangements. Pages own one-off content arrangement, never copied component
 code. Existing implementation is evidence, not authority.
 
@@ -343,9 +354,8 @@ transitions for rapidly retriggered UI; never lock input while an animation
 runs; gate hover motion to fine pointers; ship the reduced-motion path with the
 implementation.
 
-Motion ingredients are the `--motion-*` tokens in `app/globals.css`. Do not
-invent a parallel scale, before this standard was adopted, the same easing
-curve was copy-pasted into four files.
+Motion ingredients are the `--motion-*` tokens in `src/styles/globals.css`, with
+the matching SSR fallbacks in `src/lib/motion.ts`. Do not invent a parallel scale.
 
 ## Prototype protocol
 
@@ -381,43 +391,45 @@ Contact details are deliberately obfuscated to resist harvesting. See
 [`docs/SPAM_PROTECTION.md`](docs/SPAM_PROTECTION.md).
 
 - Render email and phone only through `ObfuscatedEmail` / `ObfuscatedPhone` in
-  `components/ui/obfuscated-contact.tsx`.
+  `src/components/ui/obfuscated-contact.tsx`.
 - Never hardcode a raw email or phone number in JSX, metadata, JSON-LD, or
   fixtures. Do not add `mailto:`/`tel:` hrefs that bypass the click-to-reveal.
-- After touching contact surfaces (`app/contact/`, `components/layout/footer.tsx`,
-  `components/home/inline-contact.tsx`), verify reveal still works.
-- Keep secrets out of source, logs, client bundles, and error messages. API
-  tokens (`GITHUB_API_TOKEN`, `DRIBBBLE_ACCESS_TOKEN`, `FIGMA_ACCESS_TOKEN`,
-  `RESEND_API_KEY`, `SCREENSHOTONE_ACCESS_KEY`) are server-only, never reference them in a `"use client"`
-  file or a `NEXT_PUBLIC_*` variable.
-- Server actions and route handlers are public endpoints. Validate and normalize
-  every input there; never trust client-side checks alone.
+- After touching contact surfaces (`src/routes/contact.tsx`,
+  `src/components/contact/`, `src/components/layout/footer.tsx`), verify reveal still works.
+- Keep secrets out of source, logs, client bundles, and error messages. Worker
+  secrets are `RESEND_API_KEY`, `CRON_SECRET`, `GITHUB_SYNC_TOKEN`,
+  `GITHUB_SYNC_OWNER`, `GITHUB_SYNC_REPO`, `GITHUB_SYNC_BRANCH`, and
+  `YOUTUBE_API_KEY` (declared in `src/env.d.ts`). Set them with `wrangler secret put`.
+  Never reference them from browser code.
+- Server functions, route handlers, and the scheduled handler are public
+  endpoints. Validate and normalize every input there; never trust client-side
+  checks alone.
 
 ## Accessibility
 
 Target WCAG 2.2 AA. [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md) is binding.
 
 Semantic landmarks; one descriptive `h1`; ordered headings; native controls
-first; visible focus never obscured by the dock; accessible names; keyboard
-operation; no color-only meaning; sufficient contrast; text resize and reflow;
-reduced-motion support; a non-drag alternative wherever dragging exists; dialog
-focus containment and return; hover-revealed content also available on focus.
+first; visible focus never obscured; accessible names; keyboard operation; no
+color-only meaning; sufficient contrast; text resize and reflow; reduced-motion
+support; a non-drag alternative wherever dragging exists; dialog focus
+containment and return; hover-revealed content also available on focus.
 
 Do not suppress an accessibility finding to make a check pass. Biome's a11y
-rules are relaxed only inside `components/ui/`, that is for Base UI's
-prop-forwarding primitives, not a licence for inaccessible application UI.
+rules are relaxed only inside `src/components/ui/` (`biome.jsonc`), for Base UI
+prop-forwarding primitives. That is not a licence for inaccessible application UI.
 
 ## Performance protocol
 
 Performance claims require evidence:
 
-1. Establish a representative baseline (`npm run build`, `build:analyze`, or
-   `perf:budget` against `lighthouse-budget.json`).
+1. Establish a representative baseline: `npm run build`, then Lighthouse against
+   `npm run preview` (manual; no script enforces budgets in this repository now).
 2. Measure or profile one level below the visible symptom.
 3. Identify the dominant bottleneck.
 4. Change the smallest responsible design or implementation.
-5. Repeat the same measurement and report before/after.
-6. Preserve a budget when regression risk matters.
+5. Repeat the same measurement and report before/after, with an A/A control.
+6. Compare against the targets in `docs/PERFORMANCE.md`. Do not raise a target to obtain a pass.
 
 Priority order: server/client boundary and shipped JavaScript → image weight and
 CLS → third-party fetch waterfalls and caching → algorithms and data shape →
@@ -428,21 +440,22 @@ a representative measurement.
 
 ## Correctness and verification
 
-Contact-action, YouTube catalog, content-date, and front-matter regressions use the native Node runner
-(`npm test`, Node 22.18+); run it when changing those behaviors. Other surfaces rely
-on static checks and manual verification. Do not claim a change is tested when it is not.
+Contact, YouTube catalog, content-date, front-matter, search, redirect, SEO,
+feed, design-system and design-contract behavior is covered by Vitest
+(`npm test`). Run it when changing those behaviors. Other surfaces rely on static
+checks and manual verification. Do not claim a change is tested when it is not.
 
 ```bash
-npm run lint         # always
 npm run type-check   # always
+npm run lint         # always
 npm run knip         # after deleting, moving, or renaming anything
+npm test             # contact, catalog, content, front-matter, design and doc-contract changes
 npm run build        # for routing, data-fetching, or boundary changes
+npm run preview      # then smoke the affected routes
 ```
 
-Run all four locally before publishing; run `npm test` for contact, YouTube catalog, content-date, or front-matter changes. For UI
-work, also exercise the affected route in
-`npm run dev`, including its loading, empty, and error states, and check
-keyboard, light, and dark.
+For UI work, also exercise the affected route in `npm run dev` or `npm run preview`,
+including its loading, empty, and error states, and check keyboard, light, and dark.
 
 If a change introduces logic worth protecting with a test, say so and propose
 the smallest setup rather than silently skipping it. Never weaken a check to
@@ -451,94 +464,27 @@ make a change pass.
 ## Mechanical prevention
 
 When an objective failure can recur, add the smallest reliable sensor, in
-increasing order of cost: a type invariant → a Biome rule → a knip entry →
-`lighthouse-budget.json` → a local release check or Depot step. Do not add
-automatic GitHub Actions runs.
+increasing order of cost: a type invariant → a Biome rule → a knip entry → a
+Vitest regression → a local release check.
 
-Sensors already in place: Ultracite/Biome (lint + format) at zero findings,
-`tsc --noEmit` under `strict` **and** `noUncheckedIndexedAccess`, knip at zero
-unused files/exports/types/dependencies, and a production build, all four
-required locally before publishing. Contact changes also run `npm test`; after a
-production build made with a placeholder `SCREENSHOTONE_ACCESS_KEY` (project pages
-leave the preview out of a keyless build, and the preview checks fail with that
-hint). Set the key on the build command only: the preview checks refuse to run with
-a key in their environment, but other rendered files would call the provider with it),
-`npm run test:rendered` checks native contact submit semantics
-and the portfolio client bundle boundary, visible writing dates against their
-machine-readable values, and that `/resume` is prerendered without contact details
-and keeps its controls and the footer out of print. `tests/rendered/layout.test.mjs`
-loads every prerendered route plus search results, the 404 and a Figma file, and
-fails if the `main h1`, header and footer left edges differ by more than 1px at
-1280 and 1440, if any route scrolls sideways at 320, 360 or 390, or at 320 with
-200% root text, or if a visible button rendered on load is not exactly 44px tall
-at default text (Button sizes are a 44px minimum so labels can wrap when enlarged).
-`tests/code-palette.test.mjs` resolves `app/globals.css` in both themes and fails
-when any syntax colour drops below 4.5:1 on the code well. Content dates use the existing `safeFormatDate` /
-`safeISODate` helpers in `lib/markdown-utils.ts`; avoid local formatting of raw
-UTC-midnight strings, which can shift the calendar day and year group.
-`readContentMatter` returns front matter as `unknown` values, so a loader that
-passes a field through without `frontMatterFields` fails `type-check`.
-`.gitattributes` keeps text checkouts in LF to match Biome on Windows as well.
-`tests/rendered/route-chunks.test.mjs` fails when a page's initial scripts or RSC
-payload name another route's page chunk. Next can resolve a client module rendered
-by the root layout's or root not-found's server tree to a page entry that also
-imports it, so such modules must resolve to a chunk every page loads; a layout-only
-client component is the safe home (`NavDock` owns the brand link for this reason).
-Run this check before moving them; see `docs/PERFORMANCE.md` "Route chunk ownership".
-Request preloads from server components with `preload()` from `react-dom`, not a
-`<link rel="preload">` element: React emits the element as a hint and renders it too.
-`tests/rendered/head-hints.test.mjs` fails on a repeated or cross-origin resource hint.
-`tests/rendered/analytics-privacy.test.mjs` fails when Vercel Web Analytics or Speed
-Insights would send the words in `/search?q=`; both get `withoutSearchWords` from
-`lib/analytics-redact.ts` through `components/common/site-analytics.tsx`.
-`components/ui/button.tsx` stays hookless and draws native elements, so a server
-component's Button ships no client code; `tests/rendered/button-markup.test.mjs`
-fails if a route's client manifest includes Base UI's `Button` again, or if a
-prerendered link-button gains a `type` or `role`.
+Sensors in place: Ultracite/Biome (lint + format), `tsc --noEmit` under strict,
+knip, and the Vitest suite. Notable contract tests:
 
-`tests/design-system.test.mjs` blocks raw colour literals, gradients, decorative
-blur, `transition: all`, routes without a declared profile, the Tailwind default
-type ramp, pixel font sizes, and weights above 500. It also blocks radius keys
-`app/globals.css` does not redeclare (bare `rounded`, `rounded-xs`, arbitrary values), Tailwind's
-default shadows, numeric durations, keyword or arbitrary curves, literal CSS motion
-timing, a second `cubic-bezier`, and tw-animate enter/exit classes without both
-`duration-(--motion-*)` and `ease-(--…)`; `tests/motion-duration.test.mjs` holds
-the `lib/motion.ts` SSR fallbacks to the same tokens.
-`tests/rendered/accessibility.test.mjs` runs axe (WCAG 2.2 A/AA, the copy
-Lighthouse ships) in both themes on the home page, its keyboard-opened menu and
-search results, a published post, and `/contact` after an empty send and after a
-confirmed send. It also requires one `h1` with no skipped heading levels in a post,
-a label on every contact field (axe accepts a placeholder as a name), and focus on
-the first invalid field. With the menu or search open, Tab and Shift+Tab past the
-wrap must keep focus inside the panel; that answers axe's `aria-hidden-focus`
-manual review. Base UI traps focus only while a `Popover.Close` is mounted: the
-menu's is sr-only (its X is the trigger, outside the panel), search's is the
-visible X. Making either a plain button fails the walk. Search results are a
-combobox listbox, so Tab in search must alternate exactly between the input and
-the X; arrows move through results and a press never takes focus from the input. axe's
-other `incomplete` results were checked by hand on every prerendered route
-(Oct 2026) and are not defects: the open trigger's `aria-controls`
-(axe always asks when `aria-haspopup` is set), the active nav pill's `::before` fill
-(14.1:1 light, 13.6:1 dark), search rows scrolled under the result count, and `→`
-between bold labels (9.1:1, 16.7:1). Review any new kind before calling it noise.
-`scripts/axe-audit.mjs` is the only place axe comes from:
-it injects Lighthouse's bundled copy and holds the one WCAG rule set, shared by
-this sensor, the full-route audit, and the design-polish scripts. Do not fetch
-axe from a CDN or add a second rule set; each of those reports records the
-in-page axe version. Dialog naming (`aria-dialog-name`) is tagged best
-practice, so rendered checks read Chrome's accessibility tree for the menu and
-search panel names instead of widening the axe rule set.
-`tests/rendered/showcase-visual.test.mjs` is visual regression for the four
-Showcase routes at 390 and 1280 in both themes: it compares each visible element's
-resolved type, colour, border, radius, shadow, spacing, column count and
-layout-decided left edge and width against `tests/fixtures/showcase-visual.json`.
-Text, heights, vertical positions and item counts are excluded, so new posts
-pass. A changed
-content width (a scrollbar or another machine) fails with one message instead of a
-line diff. After an intended design change, regenerate it with
-`UPDATE_VISUAL_BASELINE=1 node --test tests/rendered/showcase-visual.test.mjs` and
-review the baseline diff. Pixel screenshots were rejected: they change with content
-and with each Chrome release's text rasterizing.
+- `tests/design-contract.test.mjs` parses the font regeneration command in
+  `docs/PERFORMANCE.md` and checks the subset `unicode-range` values. Do not
+  edit that command line without updating the test.
+- `tests/design-system.test.mjs` checks Thorbis token and profile rules
+  (`DESIGN.md` §5, §13).
+- `tests/share-card.test.mjs` checks the static OG font files and their coverage.
+- `tests/worker.test.mjs`, `tests/site-origin.test.mjs`, `tests/robots.test.mjs`,
+  `tests/seo.test.mjs`, `tests/legal-pages.test.mjs`, `tests/link.test.mjs`
+  cover the Worker plan, origin, robots, metadata, legal pages and links.
+- `tests/contact-*.test.mjs`, `tests/youtube-*.test.mjs`, `tests/content-dates.test.mjs`,
+  and `tests/front-matter-fields.test.mjs` cover contact, catalog, dates and front matter.
+
+Earlier rendered (browser) suites, the Lighthouse budget runner, the axe audit
+script, and the design-polish scripts no longer exist in this repository.
+Browser checks are manual until a new sensor is added.
 
 For existing debt: record a baseline, block new violations, reduce the baseline
 when the code is touched, and tighten only after false positives are controlled.
@@ -546,105 +492,52 @@ Do not introduce a noisy repository-wide gate that will be ignored.
 
 ## Audit tooling
 
-Keeping this repository clean is a standing goal, not a one-off. Beyond the four
-local release gates, run these periodically, after a feature lands, before a
-release, or whenever the codebase feels like it has accumulated drift.
+Beyond the release gates, run these when the codebase has accumulated drift:
 
 | Tool | Command | What it catches |
 | --- | --- | --- |
-| Ultracite / Biome | `npm run lint` | Lint + formatting, Ultracite's rule preset. `npm run lint:fix` applies safe fixes. **local release gate.** |
-| knip | `npm run knip` | Unused files, exports, types, dependencies. **local release gate.** |
-| react-doctor | `npm run audit:react` | React codebase health, anti-patterns, dead code, dependency supply chain. Scores the repo. |
-| React Scan | automatic in `npm run dev` | Unnecessary re-renders, highlighted live in the browser. |
-| shadcn | `npm run audit:ui` | Whether `components.json` and the installed primitives still line up with the registry. |
-| Vercel | `npm run audit:deploy` | Builds exactly the way Vercel will, catching deploy-only breakage `next build` misses. |
+| Ultracite / Biome | `npm run lint` | Lint + formatting. `npm run format` applies safe fixes. **release gate.** |
+| knip | `npm run knip` | Unused files, exports, types, dependencies. **release gate.** |
+| Lighthouse and axe | manual, against `npm run preview` | Performance, accessibility. Not scripted. |
 
-Two naming notes, so nobody hunts for tools that do not exist: there is **no
-`vercel doctor` command** in the Vercel CLI (verified against v58), `vercel
-build` is the closest real equivalent and is what `audit:deploy` runs. There is
-**no `shadscan` package** on npm; `shadcn info` plus `shadcn add <component>
---diff` covers the same ground.
+`src/components/common/react-scan.tsx` dynamically imports React Scan only in
+development. Do not replace it with a CDN `<script>`; that adds an unpinned
+third-party origin.
 
-react-doctor and React Scan are diagnostics, not gates. React Scan is wired in
-through `components/common/react-scan.tsx`, which dynamically imports the
-package only when `NODE_ENV === "development"`, the branch is statically
-removed from production builds, so it never reaches the client bundle. Do not
-replace it with the CDN `<script>` that `react-scan init` writes: that adds an
-unpinned third-party origin at runtime.
+Treat tool reports as a queue of candidate findings and apply the same fix-now /
+migrate / record triage as any other cleanup. Do not act on them mechanically.
 
-Render highlighting stays enabled, with `showToolbar: false`: React Scan 0.5.7's
-toolbar contains an unnamed button. Use its supported option rather than patching
-the shadow DOM or excluding it from axe. This deliberately removes the diagnostic
-toolbar's inspector and pause controls; it does not disable render highlighting.
-After changing this integration, start your own dev server on an available port,
-set `DEVELOPMENT_ORIGIN` to its URL, and run `npm run test:development`. This
-separate browser check requires active scanning and observed React renders,
-exercises keyboard search at phone/desktop widths in both themes, and audits the
-whole page with the canonical axe helper. Production bundle checks also reject
-React Scan's runtime symbols. Keep these checks separate from React Scan's
-performance diagnostics, which remain advisory.
+Known, accepted findings in this repository:
 
-`audit:deploy` needs a linked Vercel project (`vercel link`, then `vercel pull`)
-and will refuse to run without one.
-
-Treat these reports as a queue of candidate findings and apply the same fix-now
-/ migrate / record triage as any other cleanup, do not act on them mechanically.
-Known false positives in this repository, confirmed by reading the code:
-
-- `nextjs-no-side-effect-in-get-handler` on `api/screenshot`, `api/og`, and
-  `api/github/stats`, the flagged "side effects" are building local
-  `URLSearchParams`/`Map` objects, a read-only capture request to ScreenshotOne,
-  and a POST to GitHub's GraphQL *query* endpoint. None mutate server state.
-- `deslop/unused-export` on `components/ui/obfuscated-contact.tsx`, those
+- `deslop/unused-export` on `src/components/ui/obfuscated-contact.tsx`. Those
   exports are intentional public API, marked `@public` and documented in
   `docs/SPAM_PROTECTION.md`.
-- `unused-dependency: sharp`. Next.js loads it for image optimization without
-  an import.
-- `iframe-missing-sandbox` on `components/portfolio/figma-viewer.tsx`, the
-  sandbox is present. The rule objects to `allow-scripts` with
-  `allow-same-origin`, which is only dangerous when the framed document shares
-  our origin; this frames figma.com, and the embed needs both to run.
-- `rendering-hydration-no-flicker` / `no-initialize-state` on the `mounted`
-  flags and `useRevealedEmail`, those effects are the point. They keep
-  portal-dependent markup and the contact address out of prerendered HTML.
-
-Accepted, and not worth changing:
-
-- `prefer-html-dialog` on the header search and menu. They are anchored Base UI
-  modal popovers, which own focus containment, dismissal and focus return. The
-  fullscreen preview uses a native `<dialog>` for modal focus containment,
-  background inertness and Escape.
-- `react-compiler-no-manual-memoization` inside `hooks/`. A hook's returned
-  callbacks are part of its public contract, consumers put them in dependency
-  arrays, so stable identity is deliberate there even though the compiler
-  would otherwise handle it.
-- `ObfuscatedPhone` is exported but unused. It is tagged `@public` and
-  documented; the phone channel is kept ready deliberately.
-- `react-hooks-js/todo`. the React Compiler declines to optimize seven
-  functions that wrap `await` in `try`/`catch`. Restructuring working error
-  handling to suit the compiler is not a trade worth making.
+- `prefer-html-dialog` on the header search and menu (`src/components/layout/header-search-panel.tsx`,
+  `header-popover.tsx`). They are anchored Base UI popovers, which own focus
+  containment, dismissal and focus return.
+- `react-compiler-no-manual-memoization` inside `src/hooks/`. A hook's returned
+  callbacks are part of its public contract.
+- `rendering-hydration-no-flicker` / `no-initialize-state` on `mounted` flags and
+  `src/hooks/use-revealed-email.ts`. Those effects keep contact details out of
+  prerendered HTML.
+- `ObfuscatedPhone` is exported but unused. It is tagged `@public` and documented.
+- `react-hooks-js/todo`. The React Compiler declines to optimize functions that
+  wrap `await` in `try`/`catch`. Restructuring working error handling is not worth it.
 
 Two Ultracite **assists** are disabled after they damaged this codebase, and
 they should stay that way unless upstream fixes them: `useSortedAttributes`
-emitted duplicate JSX attributes (`render`, `components`) and can reorder
-attributes across a `{...spread}`, which changes precedence; `useSortedKeys`
-sorts object literals alphabetically, which silently reorders any UI that
-iterates an object's keys. Class sorting stays on.
+can reorder attributes across a `{...spread}`, which changes precedence;
+`useSortedKeys` sorts object literals alphabetically, which silently reorders
+any UI that iterates an object's keys. Class sorting stays on.
 
 Never run `ultracite fix --unsafe` without reading the resulting diff and
-running `type-check` plus a cold `build`, its unsafe pass left this repository
-uncompilable twice.
+running `type-check` plus a cold `build`.
 
-`noExcessiveCognitiveComplexity` is enforced, and the repository is at zero.
-Keep it that way by extracting a hook or a child component rather than raising
-the threshold. `hooks/use-contact-form.ts` is the pattern: one hook, one concern.
+`noExcessiveCognitiveComplexity` is enforced. Keep it that way by extracting a
+hook or a child component rather than raising the threshold.
 
 `ultracite/biome/type-aware` is enabled for its import-graph rules, so import
 cycles and undeclared dependencies fail release checks.
-
-React Scan overlaps with `reactCompiler: true`, which already memoizes
-automatically. A re-render it flags is worth chasing only when it is measurable;
-see the Performance protocol above before changing anything on its say-so.
 
 ## Verification gate
 
@@ -659,11 +552,10 @@ Before reporting completion:
 - migrate every affected caller, import, export, and contract;
 - remove dead and obsolete code;
 - verify server/client boundaries and one-way dependencies;
-- confirm no secret or raw contact detail entered the client bundle or any
-  prerendered page (`docs/SPAM_PROTECTION.md` has the two grep commands);
+- confirm no secret or raw contact detail entered the client bundle or the built
+  output (`docs/SPAM_PROTECTION.md` has the grep commands);
 - run the checks appropriate to the risk and report their actual output;
 - for UI work, inspect the relevant states, viewports, themes, and keyboard paths;
-- feel-check material motion in slow motion or on real hardware;
 - compare before/after measurements for any performance claim;
 - confirm no unrelated cleanup entered the diff;
 - run `git diff --check`;
@@ -690,12 +582,11 @@ evidence.
 - mutate a reference source when asked only to inspect or learn from it;
 - turn a review, audit, or opportunity search into unrequested implementation;
 - create before searching;
-- reimplement an existing canonical helper or `components/ui/` primitive locally;
+- reimplement an existing canonical helper or `src/components/ui/` primitive locally;
 - create a page-local copy of a shared component for a minor visual difference;
 - force unrelated concepts together merely to satisfy DRY;
 - add a wrapper with no invariant or meaningful simplification;
 - ship a raw email, phone number, or API token to the client;
-- add `"use client"` to a component that does not need it;
 - preserve an obsolete internal path solely for pre-production compatibility;
 - perform an unbounded cleanup rewrite during a focused task;
 - optimize without measurement;

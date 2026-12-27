@@ -1,41 +1,199 @@
 # byronwade.com
 
-Personal site for Byron Wade: day-to-day plumbing, [*Leaks & Logic*](https://www.youtube.com/@LeaksAndLogic) on YouTube, two upcoming books (*Plumbing Code Playbook* and *The Trust Sale*), field notes, a résumé, and contact.
+Personal site for Byron Wade: day-to-day plumbing, [*Leaks & Logic*](https://www.youtube.com/@LeaksAndLogic)
+on YouTube, two upcoming books (*Plumbing Code Playbook* and *The Trust Sale*), Field Notes, a
+résumé, and contact.
+
+One Cloudflare Worker serves all of it. TanStack Start renders the pages, Vite builds them, and
+the same Worker runs the twice-daily YouTube sync. There is no Node server, no database, and no
+browser in the runtime.
 
 ## Quick start
 
-Use Node.js 24.x, as declared in `package.json`. The same declaration selects the
-Vercel build and function runtime.
+Use Node.js 24.x, as declared in `package.json`.
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173, running in workerd through the Cloudflare Vite plugin
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+`npm run dev` and `npm run preview` both run the Worker in the real Workers runtime, so what you
+see locally is what ships. Secrets for local work go in `.dev.vars`; that file is gitignored.
+
+## How a request is served
+
+```
+request ─▶ src/server.ts (Worker fetch)
+            ├─ redirect?            308 from src/lib/redirects.ts (retired paths, trailing slash, apex)
+            ├─ GET /                static channel page, public/channel/index.html (bundled ?raw)
+            ├─ /assets, /fonts, …   static assets, headers from public/_headers
+            └─ everything else      TanStack Start handler
+                                     ├─ page routes      src/routes/*.tsx, loaders call server fns
+                                     └─ server routes    sitemap, feed, robots, llms, /api/*
+            ▼
+          withSiteHeaders()         nosniff, frame DENY, X-Powered-By stripped, HTML cache default
+
+cron 0 6,18 * * * ─▶ scheduled() ─▶ src/lib/youtube-sync.ts ─▶ commit catalog changes to GitHub
+```
+
+Content is Markdown and JSON in `content/`, loaded with `import.meta.glob` and bundled at build
+time. The Worker never reads the filesystem. Publishing a post or a catalog change means
+committing it and deploying.
 
 ## Routes
 
 | Route | Purpose |
-| ------- | --------- |
+| --- | --- |
 | `/` | Static *Leaks & Logic* channel homepage (`public/channel/index.html`) |
-| `/videos`, `/videos/[id]` | Public catalog from `content/youtube/videos.json` |
-| `/books`, `/books/[slug]` | Upcoming books |
-| `/blog`, `/blog/[slug]` | Field notes from Markdown (`content/blog/`) |
-| `/resume` | Résumé (with PDF export) |
-| `/contact` | Contact form (Resend) |
+| `/videos`, `/videos/$id` | Public catalog from `content/youtube/videos.json` |
+| `/blog`, `/blog/$slug`, `/blog/topic/$topic` | Field Notes from `content/blog/`, with reading time, table of contents and topic pages |
+| `/books`, `/books/$slug` | Upcoming books |
+| `/resume` | Résumé, with a PDF download |
+| `/contact` | Contact form, delivered through Resend |
+| `/search` | Site search over posts, videos, books and pages |
 | `/privacy`, `/terms` | Legal |
+| `/sitemap.xml`, `/feed.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt` | Machine-readable endpoints |
+| `/api/og` | Share card PNG (satori + resvg-wasm), cached with the Workers Cache API |
+| `/api/resume-pdf` | `public/byron-wade-resume.pdf` as an attachment |
+| `/api/cron/sync-youtube` | Manual YouTube sync, `Authorization: Bearer $CRON_SECRET` |
 
-Retired software routes (`/projects`, `/portfolio`, `/work`) permanently redirect home. `/projects/plumbing-code-playbook` permanently redirects to `/books/plumbing-code-playbook`.
+Every redirect is a permanent 308. Retired software routes (`/projects`, `/portfolio`, `/work`)
+go home, `/projects/plumbing-code-playbook` goes to `/books/plumbing-code-playbook`, `/rss.xml`
+goes to `/feed.xml`, and an auto-generated episode slug goes to the Field Note written from it.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the full map.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full folder map.
+## What it does
+
+- **SEO on every route.** Title, description, canonical, Open Graph, Twitter and JSON-LD come from
+  each route's `head()` through `routeHead()` in `src/lib/seo.ts`. Repeated tags such as
+  `article:tag` render through `RepeatedMeta`, which React 19 hoists into `<head>`.
+- **Field Notes from episodes.** The sync writes an episode post for each long-form video. When
+  Byron writes his own Field Note for that episode, the authored post wins, the episode slug
+  redirects to it, and the episode card sits above the prose.
+- **YouTube sync.** The Data API v3 when `YOUTUBE_API_KEY` is set; otherwise public channel pages,
+  Atom feeds and oEmbed. Every fetch degrades to a usable fallback, and an empty result never
+  replaces a populated catalog.
+- **Contact without exposed addresses.** The form posts to a server function that calls Resend
+  with a UUID idempotency key and a request deadline. Email addresses render only through
+  `ObfuscatedEmail` and decode after hydration
+  ([docs/SPAM_PROTECTION.md](docs/SPAM_PROTECTION.md)).
+- **Themes without a flash.** An inline script in the root head sets the theme class before first
+  paint; a small React context handles the toggle.
+- **No tracking.** No analytics, no tracking cookies.
+
+## Tech stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Framework | [TanStack Start](https://tanstack.com/start) + TanStack Router | File routes, typed loaders and server functions, SSR on Workers |
+| UI | React 19.2 with the React Compiler | No hand-written memoization |
+| Build | Vite 8 + `@cloudflare/vite-plugin` | Dev, preview and production all run in workerd |
+| Runtime | Cloudflare Workers + static assets | One deploy unit; smart placement; cron triggers |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`), Thorbis Design tokens | One source of truth: `src/styles/globals.css` |
+| Primitives | Base UI, Phosphor icons | Accessible behaviour without a component kit |
+| Content | Markdown + gray-matter, `import.meta.glob` | Bundled at build time; zero runtime I/O |
+| Share cards | satori + `@resvg/resvg-wasm` | PNGs rendered inside the Worker |
+| Email | Resend | Contact form delivery |
+| Quality | TypeScript strict (`noUncheckedIndexedAccess`), Ultracite over Biome, knip, Vitest | All four gate every change |
+
+`PROJECT_PROFILE.md` holds the approved-dependency table: why each package is there and what it
+replaces.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server in workerd |
+| `npm run build` | `prebuild` syncs from the committed catalog, then Vite builds `dist/client` and `dist/server` |
+| `npm run preview` | Serves the production build in workerd at `http://localhost:4173` |
+| `npm run deploy` | Build, then `wrangler deploy` |
+| `npm run type-check` | `tsc --noEmit`. **Release gate** |
+| `npm run lint` | Ultracite over Biome. **Release gate** (`npm run format` applies fixes) |
+| `npm run knip` | Unused files, exports, types and dependencies, held at zero. **Release gate** |
+| `npm test` | Vitest: routing, SEO, content, contact, catalog, cron and design contracts. **Release gate** |
+| `npm run check` | Lint, type-check and knip in one pass |
+| `npm run sync:youtube` | Refresh `content/youtube/videos.json`, the homepage and episode posts from YouTube |
+| `npm run generate:resume-pdf` | Print `/resume` from a running preview to `public/byron-wade-resume.pdf` |
+| `npm run cf-typegen` | Regenerate `worker-configuration.d.ts` after editing `wrangler.jsonc` |
+
+Run all four gates and `npm run build` before publishing. The GitHub Actions workflow is
+manual-only; local runs are the release gate.
+
+## Environment and secrets
+
+Nothing is required to build or run locally. Each feature that needs a secret answers sensibly
+without it. In production these are Worker secrets (`wrangler secret put NAME`); locally they go
+in `.dev.vars`. They are declared for TypeScript in `src/env.d.ts`.
+
+| Secret | Used for | When unset |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Contact form delivery, read through `process.env` (`nodejs_compat`) | The form shows its delivery error; nothing is sent |
+| `CRON_SECRET` | Bearer token for `/api/cron/sync-youtube` | The endpoint answers 503 |
+| `YOUTUBE_API_KEY` | YouTube Data API v3 | The sync reads public pages, feeds and oEmbed |
+| `GITHUB_SYNC_TOKEN` | Lets the sync commit the catalog, homepage and episode posts to `main` | The sync runs but persists nothing |
+| `GITHUB_SYNC_OWNER`, `GITHUB_SYNC_REPO`, `GITHUB_SYNC_BRANCH` | Override the commit target | `byronwade` / `byronwade.com` / `main` |
+
+The site origin is fixed at `https://www.byronwade.com` in `src/lib/site.ts`.
+
+## Deployment
+
+Production is the Worker `origin-byronwade-com`, configured in `wrangler.jsonc`:
+
+- **Custom domains.** `www.byronwade.com` and `byronwade.com` are both attached as custom domains.
+  The apex answers with a Cloudflare Dynamic Redirect Rule to `www`. The Worker keeps a 308
+  fallback for the apex in case the rule is ever removed.
+- **Cron.** `0 6,18 * * *` runs `scheduled()` in `src/server.ts`, which runs the same sync as
+  `npm run sync:youtube` and commits any change through the GitHub API. The catalog is bundled,
+  so a change reaches visitors on the next deploy, when `prebuild` bakes it in. Connect Workers
+  Builds to the repository if a push to `main` should deploy on its own.
+- **Caching.** Hashed `/assets/*` are immutable for a year. Fonts and share-card assets cache for a
+  week with a month of stale-while-revalidate. HTML revalidates on every request. The feed,
+  sitemap and llms files cache for an hour. Static asset rules live in `public/_headers`; Worker
+  responses get their headers in `src/server.ts` and the route handlers.
+
+```bash
+npm run check && npm test   # gates
+npm run deploy              # build + wrangler deploy
+```
+
+The résumé PDF is a static file. After changing the résumé, run `npm run build`, start
+`npm run preview`, run `npm run generate:resume-pdf`, and commit the new PDF.
+
+## Project layout
+
+```
+content/
+  blog/                  Field Notes (Markdown + front matter)
+  youtube/videos.json    Public video catalog, written by the sync
+public/
+  _headers               Cache and security headers for static assets
+  channel/               Static channel homepage served at /
+  fonts/, og/            Self-hosted fonts; share-card fonts and background
+  byron-wade-resume.pdf  Printed by scripts/generate-resume-pdf.mjs
+scripts/
+  sync-youtube.mjs       Filesystem adapter for the YouTube sync
+  generate-resume-pdf.mjs
+  build-og-fonts.py, build-space-band.py
+src/
+  server.ts              Worker entry: redirects, homepage, headers, scheduled()
+  router.tsx             Router, not-found and error boundaries
+  routes/                File routes: pages and server routes (TanStack naming)
+  server/                Server functions: blog, videos, search, contact
+  components/            UI by area: layout, blog, books, common, ui, …
+  lib/                   Content, SEO, sitemap, feed, robots, redirects, YouTube sync core
+  hooks/, styles/        Client hooks; globals.css owns every design value
+  env.d.ts               Worker secret types
+tests/                   Vitest suites and fixtures
+wrangler.jsonc           Worker name, domains, cron, assets binding
+vite.config.ts           Cloudflare, TanStack Start, Tailwind, React Compiler
+```
 
 ## Governance
 
 This repository uses [Thorbis Design](https://design.thorbis.com), ported from
-[byronwade/thorbis-design](https://github.com/byronwade/thorbis-design).
-See [the source map and sync guide](docs/THORBIS-DESIGN-PORT.md) for the pinned
-revision and CSS/Tailwind adapters. Site-specific governance stays here.
+[byronwade/thorbis-design](https://github.com/byronwade/thorbis-design). See
+[the source map and sync guide](docs/THORBIS-DESIGN-PORT.md) for the pinned revision and
+CSS/Tailwind adapters. Site-specific governance stays here.
 
 | File | Owns | Read it when |
 | --- | --- | --- |
@@ -46,67 +204,18 @@ revision and CSS/Tailwind adapters. Site-specific governance stays here.
 
 Two rules do most of the work:
 
-- **A reference is not a write.** Asking to look at, review, or audit something
-  is read-only. A URL or an available write tool does not grant permission to
-  edit. `AGENTS.md` opens with the mode table.
-- **One source of truth per value.** `app/globals.css` owns every design value,
-  including the `--motion-*` curves and durations. Page-local constants and
-  second scales are drift, not style.
+- **A reference is not a write.** Asking to look at, review, or audit something is read-only. A
+  URL or an available write tool does not grant permission to edit. `AGENTS.md` opens with the
+  mode table.
+- **One source of truth per value.** `src/styles/globals.css` owns every design value, including
+  the `--motion-*` curves and durations. Page-local constants and second scales are drift, not
+  style.
 
-Design values are never duplicated into Markdown. These files describe decisions
-and point at the code that holds the values.
-
-## Scripts
-
-| Command | Description |
-| --------- | ------------- |
-| `npm run dev` | Dev server |
-| `npm run dev:turbo` | Dev with Turbopack |
-| `npm run sync:youtube` | Refresh `content/youtube/videos.json` from YouTube (Data API v3 or public feeds) |
-| `npm run build` | Production build (runs `prebuild` catalog → homepage patch) |
-| `npm run lint` / `lint:fix` | Ultracite over Biome ,  **local release gate** |
-| `npm run type-check` | `next typegen` + strict TypeScript ,  **local release gate** |
-| `npm run knip` | Unused files, exports, types, deps ,  **local release gate**, at zero |
-| `npm run check` | Lint, then type-check and knip |
-| `npm test` | Contact, YouTube catalog, content-date, and front-matter regressions; no live services (Node 22.18+) |
-| `npm run test:rendered` | Browser contracts after `npm run build` |
-| `npm run audit:react` | react-doctor. React codebase health |
-| `npm run audit:ui` | shadcn registry/config check |
-| `npm run audit:deploy` | `vercel build` (needs a linked project) |
-| `npm run perf:budget` | Build + Lighthouse against `lighthouse-budget.json` |
-| `npm run clear` | Remove `.next` and `node_modules` |
-
-Run all four release gates locally before publishing, plus `npm test` for contact
-or catalog changes and `npm run test:rendered` after the build. The checked-in
-Actions workflow is manual-only; local checks or Depot are the release gate.
+Design values are never duplicated into Markdown. These files describe decisions and point at the
+code that holds the values.
 
 Publication dates are calendar days. Use `safeFormatDate` / `safeISODate` from
-`lib/markdown-utils.ts` for content dates and year groups, including serialized
-UTC-midnight YAML dates. Direct local formatting of those ISO strings can display
-the previous day or year. Non-midnight timestamps retain local-time formatting.
-An impossible calendar day is rejected whether or not it is quoted; it is not
-moved to the next real day.
-
-## Tech
-
-Next.js 16 (App Router, React Compiler) · React 19 · TypeScript strict with
-`noUncheckedIndexedAccess` · Tailwind CSS v4 · Base UI primitives · Ultracite
-over Biome · knip · Vercel.
-
-`PROJECT_PROFILE.md` holds the approved-dependency table, including why each one
-is there and what it replaces.
-
-## Environment
-
-Create `.env.local`. All are server-only except `NEXT_PUBLIC_BASE_URL`:
-
-| Variable | Used for |
-| --- | --- |
-| `RESEND_API_KEY` | Contact form delivery |
-| `YOUTUBE_API_KEY` | Optional. YouTube Data API v3 for `scripts/sync-youtube.mjs` and `/api/cron/sync-youtube`. Without it, the sync uses public channel pages, Atom feeds, and oEmbed |
-| `CRON_SECRET` | Required for `/api/cron/sync-youtube`. Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`. Unset returns 503 |
-| `GITHUB_SYNC_TOKEN` | Required for the cron to persist. GitHub REST token so it can commit catalog, homepage, and episode field-note updates to `main`. A deploy hook cannot publish the catalog: `prebuild` reads the committed `videos.json`. |
-| `NEXT_PUBLIC_BASE_URL` | Overrides the site origin in canonical URLs, the sitemap, the feed and metadata. Defaults to `https://www.byronwade.com`, the host production serves; leave it unset in production |
-
-Every YouTube fetch degrades to a usable fallback, so the site builds and runs
-with these unset. The twice-daily cron is a no-op until `CRON_SECRET` is set.
+`src/lib/markdown-utils.ts` for content dates and year groups, including serialized UTC-midnight
+YAML dates. Direct local formatting of those ISO strings can display the previous day or year. An
+impossible calendar day is rejected whether or not it is quoted; it is not moved to the next real
+day.

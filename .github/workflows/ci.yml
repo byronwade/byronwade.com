@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   check:
-    name: Lint, type-check, dead code, build
+    name: Lint, type-check, dead code, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,8 +35,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # `type-check` runs `next typegen` first: next-env.d.ts and the generated
-      # route types are gitignored, so tsc cannot resolve `next/*` without them.
+      # src/routeTree.gen.ts and worker-configuration.d.ts are committed, so tsc
+      # needs no generation step. Rerun `npm run cf-typegen` after editing
+      # wrangler.jsonc.
       - name: Type-check
         run: npm run type-check
 
@@ -45,5 +46,10 @@ jobs:
       - name: Dead code
         run: npm run knip
 
+      - name: Test
+        run: npm test
+
+      # Vite builds the client and the Worker into dist/. Nothing deploys here;
+      # `npm run deploy` (wrangler deploy) is a deliberate local step.
       - name: Build
         run: npm run build
