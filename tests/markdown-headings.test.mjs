@@ -12,7 +12,6 @@ const CODE_CHIP = /thorbis-code-bg/;
 const NODE_ATTRIBUTE = /\snode="/;
 const CODE_INNER = /<code\b[^>]*>(.*?)<\/code>/;
 const KEPT_FLAG = /<span class="whitespace-nowrap">--supabase<\/span>/;
-const ANY_TAG = /<[^>]+>/g;
 const KEPT_PLAIN_WORD = /<span[^>]*>fakebase<\/span>/;
 
 const cases = [
@@ -240,7 +239,7 @@ test("a code span never breaks a short flag at its hyphen", () => {
 	const chip = html.match(CODE_INNER)?.[1] ?? "";
 	assert.match(chip, KEPT_FLAG);
 	// Plain words stay breakable at their spaces, and the text is unchanged.
-	assert.equal(chip.replace(ANY_TAG, ""), "fakebase migrate export --supabase");
+	assert.equal(chip, 'fakebase migrate export <span class="whitespace-nowrap">--supabase</span>');
 	assert.doesNotMatch(chip, KEPT_PLAIN_WORD);
 });
 

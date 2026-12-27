@@ -12,6 +12,12 @@ exclude_paths:
   - "docs/**"
 
 engines:
+  # Preserve the moved stylesheets' baseline without changing the CSS cascade.
+  # Tailwind v4 directives and design contracts are checked by the local gates.
+  stylelint:
+    exclude_paths:
+      - "src/styles/globals.css"
+      - "src/styles/channel.css"
   eslint-8:
     exclude_paths:
       - "content/**"

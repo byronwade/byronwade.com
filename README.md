@@ -22,7 +22,7 @@ see locally is what ships. Secrets for local work go in `.dev.vars`; that file i
 
 ## How a request is served
 
-```
+```text
 request ─▶ src/server.ts (Worker fetch)
             ├─ redirect?            308 from src/lib/redirects.ts (retired paths, trailing slash, apex)
             ├─ GET /                static channel page, public/channel/index.html (bundled ?raw)
@@ -161,7 +161,7 @@ The résumé PDF is a static file. After changing the résumé, run `npm run bui
 
 ## Project layout
 
-```
+```text
 content/
   blog/                  Field Notes (Markdown + front matter)
   youtube/videos.json    Public video catalog, written by the sync

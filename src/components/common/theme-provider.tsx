@@ -13,7 +13,7 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
  * as the `dark` class and `color-scheme` on `<html>`, so there is no flash of the
  * wrong theme and the server markup never depends on a visitor's preference.
  */
-export const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(STORAGE_KEY)});if(t!=="light"&&t!=="dark"&&t!=="system"){t=${JSON.stringify(DEFAULT_THEME)}}var r=t==="system"?(matchMedia(${JSON.stringify(DARK_QUERY)}).matches?"dark":"light"):t;var d=document.documentElement;d.classList.toggle("dark",r==="dark");d.style.colorScheme=r}catch(e){}})()`;
+export const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"&&t!=="system"){t="dark"}var r=t==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;var d=document.documentElement;d.classList.toggle("dark",r==="dark");d.style.colorScheme=r}catch(e){}})()`;
 
 interface ThemeContextValue {
 	resolvedTheme: ResolvedTheme | undefined;
