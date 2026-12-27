@@ -77,6 +77,7 @@ function VideoPage() {
 					className={video.format === "short" ? "mx-auto max-w-56" : undefined}
 					durationLabel={video.durationLabel}
 					format={video.format}
+					key={video.id}
 					playIcon={<Play aria-hidden="true" className="size-5" weight="fill" />}
 					priority
 					title={video.title}

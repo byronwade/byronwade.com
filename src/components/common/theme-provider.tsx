@@ -13,7 +13,7 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
  * as the `dark` class and `color-scheme` on `<html>`, so there is no flash of the
  * wrong theme and the server markup never depends on a visitor's preference.
  */
-export const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"&&t!=="system"){t="dark"}var r=t==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;var d=document.documentElement;d.classList.toggle("dark",r==="dark");d.style.colorScheme=r}catch(e){}})()`;
+export const themeScript = `(function(){try{var t="dark";try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"&&t!=="system"){t="dark"}var r=t==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;var d=document.documentElement;d.classList.toggle("dark",r==="dark");d.style.colorScheme=r}catch(e){}})()`;
 
 interface ThemeContextValue {
 	resolvedTheme: ResolvedTheme | undefined;
@@ -28,8 +28,13 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 function readTheme(): Theme {
-	const saved = localStorage.getItem(STORAGE_KEY);
-	return saved === "light" || saved === "dark" || saved === "system" ? saved : DEFAULT_THEME;
+	try {
+		const saved = localStorage.getItem(STORAGE_KEY);
+		return saved === "light" || saved === "dark" || saved === "system" ? saved : DEFAULT_THEME;
+	} catch {
+		// Blocked storage must not prevent the provider from mounting.
+		return DEFAULT_THEME;
+	}
 }
 
 function resolve(theme: Theme): ResolvedTheme {
@@ -56,8 +61,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		const current = readTheme();
+		const resolved = resolve(current);
+		apply(resolved);
 		setThemeState(current);
-		setResolvedTheme(resolve(current));
+		setResolvedTheme(resolved);
 	}, []);
 
 	useEffect(() => {

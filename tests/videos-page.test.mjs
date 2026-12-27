@@ -3,6 +3,15 @@ import { readFile } from "node:fs/promises";
 import { test } from "vitest";
 
 const ROOT = new URL("../", import.meta.url);
+const DETAIL_PLAYER = /<YoutubePlayer\b[\s\S]*?\n\s*\/>/;
+
+test("video navigation remounts the click-to-play facade for each video", async () => {
+	const detail = await readFile(new URL("src/routes/videos.$id.tsx", ROOT), "utf8");
+	const player = detail.match(DETAIL_PLAYER)?.[0];
+	assert.ok(player, "The video detail route should render the canonical player");
+	assert.ok(player.includes("key={video.id}"), "Playback state belongs to one video ID");
+	assert.ok(player.includes("videoId={video.id}"));
+});
 
 test("the videos catalog drops duplicate labels and uses a compact search rail", async () => {
 	const page = await readFile(new URL("src/routes/videos.index.tsx", ROOT), "utf8");

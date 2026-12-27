@@ -90,6 +90,15 @@ function loadAssets(origin: string) {
 // About two lines of the description at 30px. lineClamp stays as the backstop,
 // but it would cut mid-word.
 const descriptionLimit = 120;
+const titleLimit = 200;
+// Metadata descriptions can exceed the two visible lines. Bound the requested
+// values separately so the site's existing URLs remain cacheable unchanged.
+const cacheParamLimits = new Map([
+	["title", titleLimit],
+	["description", 1024],
+	["type", 7],
+	["date", 32],
+]);
 const TRAILING_PUNCTUATION = /[\s,;:.–—-]+$/;
 
 function clip(text: string, limit: number): string {
@@ -105,10 +114,26 @@ function readType(value: string | null): OGImageType {
 	return ogImageTypes.find((type) => type === value) ?? "website";
 }
 
-async function renderCard(request: Request): Promise<Response> {
+function canCache({ search, searchParams }: URL): boolean {
+	// The Cache API keys the raw URL. Match the site's URLSearchParams encoding
+	// so redundant separators or alternate escapes cannot create extra entries.
+	if (search.slice(1) !== searchParams.toString()) {
+		return false;
+	}
+	for (const [name, value] of searchParams) {
+		const limit = cacheParamLimits.get(name);
+		if (limit === undefined || value.length > limit || searchParams.getAll(name).length !== 1) {
+			return false;
+		}
+	}
+	const type = searchParams.get("type");
+	return type === null || ogImageTypes.some((known) => known === type);
+}
+
+async function renderCard(request: Request, cacheable: boolean): Promise<Response> {
 	try {
 		const { origin, searchParams } = new URL(request.url);
-		const title = searchParams.get("title") || siteName;
+		const title = clip(searchParams.get("title") || siteName, titleLimit);
 		const description = clip(searchParams.get("description") || "", descriptionLimit);
 		const type = readType(searchParams.get("type"));
 		const date = safeFormatDate(searchParams.get("date"));
@@ -215,10 +240,22 @@ async function renderCard(request: Request): Promise<Response> {
 				],
 			}
 		);
-		const png = new Resvg(svg, { fitTo: { mode: "width", value: WIDTH } }).render().asPng();
-		return new Response(png, {
-			headers: { "Cache-Control": CARD_CACHE_CONTROL, "Content-Type": "image/png" },
-		});
+		const resvg = new Resvg(svg, { fitTo: { mode: "width", value: WIDTH } });
+		try {
+			const image = resvg.render();
+			try {
+				return new Response(image.asPng(), {
+					headers: {
+						"Cache-Control": cacheable ? CARD_CACHE_CONTROL : "no-store",
+						"Content-Type": "image/png",
+					},
+				});
+			} finally {
+				image.free();
+			}
+		} finally {
+			resvg.free();
+		}
 	} catch (error) {
 		console.error("OG image generation error:", error);
 		return new Response("Failed to generate OG image", {
@@ -232,6 +269,10 @@ export const Route = createFileRoute("/api/og")({
 	server: {
 		handlers: {
 			GET: async ({ request }) => {
+				const cacheable = canCache(new URL(request.url));
+				if (!cacheable) {
+					return renderCard(request, false);
+				}
 				// Cards are pure functions of their address: serve repeats from this
 				// data centre's cache instead of rendering again.
 				// Keyed by a GET for the same address, so HEAD requests share the entry.
@@ -241,7 +282,7 @@ export const Route = createFileRoute("/api/og")({
 				if (cached) {
 					return cached;
 				}
-				const response = await renderCard(request);
+				const response = await renderCard(request, true);
 				if (response.ok) {
 					await cache.put(key, response.clone());
 				}
