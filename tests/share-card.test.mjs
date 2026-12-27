@@ -14,7 +14,7 @@ import { sfntCodePoints, sfntTables } from "./fixtures/sfnt.mjs";
 const ROUTE = "src/routes/api/og.tsx";
 const source = readFileSync(ROUTE, "utf8");
 // The Worker reads each font from static assets, so `/og/x.ttf` is `public/og/x.ttf`.
-const ASSET_PATH = /assetBytes\("(\/[^"]+)"\)/g;
+const ASSET_PATH = /assetBytes\("(\/[^"]+)"(?:, origin)?\)/g;
 const FONT = /\.(?:ttf|otf|woff2?)$/;
 const JSX_TEXT = />([^<>{}]+)</g;
 const PICTOGRAPH = /\p{Extended_Pictographic}/u;

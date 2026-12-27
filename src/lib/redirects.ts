@@ -60,6 +60,8 @@ function matches(redirect: Redirect, pathname: string): boolean {
 }
 
 const TRAILING_SLASHES = /\/+$/;
+// `//host` in a Location header is another origin, so a redirect never starts with two slashes.
+const LEADING_SLASHES = /^\/{2,}/;
 
 /**
  * Where a request should be permanently redirected, or null to serve it. Covers
@@ -69,7 +71,7 @@ export function resolveRedirect(url: URL): string | null {
 	if (url.hostname === APEX_HOST) {
 		return `https://${CANONICAL_HOST}${url.pathname}${url.search}`;
 	}
-	let pathname = url.pathname;
+	let pathname = url.pathname.replace(LEADING_SLASHES, "/");
 	if (pathname.length > 1 && pathname.endsWith("/")) {
 		pathname = pathname.replace(TRAILING_SLASHES, "") || "/";
 	}

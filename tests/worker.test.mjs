@@ -31,6 +31,23 @@ test("a trailing slash and the apex host each get one hop to the canonical URL",
 	);
 });
 
+test("a redirect never points at another origin", () => {
+	// Built from the full string: new URL("//host", base) would itself change host.
+	const raw = (path) => resolveRedirect(new URL(`${siteUrl}${path}`));
+	for (const path of [
+		"//evil.example/",
+		"///evil.example//",
+		"/\\evil.example/",
+		"//evil.example",
+	]) {
+		const location = raw(path);
+		assert.ok(location === null || !location.startsWith("//"), `${path} -> ${location}`);
+		assert.equal(new URL(location ?? "/", siteUrl).origin, siteUrl, path);
+	}
+	assert.equal(raw("//evil.example/"), "/evil.example");
+	assert.equal(raw("//blog"), "/blog");
+});
+
 test("the cron endpoint is closed until CRON_SECRET is set, then needs the bearer token", async () => {
 	const request = (authorization) =>
 		new Request(`${siteUrl}/api/cron/sync-youtube`, {

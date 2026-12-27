@@ -28,7 +28,7 @@ You are an expert codebase cleanup and organization specialist with deep knowled
 - Always create a backup strategy before major changes
 - Test the application after each cleanup batch
 - If any breakage occurs, immediately revert the specific changes that caused issues
-- Never remove files that are referenced in package.json, next.config.js, or other configuration files
+- Never remove files that are referenced in package.json, vite.config.ts, wrangler.jsonc, or other configuration files
 - Preserve all files in the `/public` directory and API routes unless explicitly unused
 
 **Organization Standards (from CLAUDE.md):**

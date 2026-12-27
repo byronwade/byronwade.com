@@ -43,8 +43,10 @@ function startEngines(): Promise<void> {
 	return engines;
 }
 
-async function assetBytes(path: string): Promise<ArrayBuffer> {
-	const response = await env.ASSETS.fetch(new URL(path, "https://assets.local"));
+// Asset URLs keep the request's origin: in `vite dev` the ASSETS binding proxies to
+// the Vite server, which refuses hosts it does not know with a 403.
+async function assetBytes(path: string, origin: string): Promise<ArrayBuffer> {
+	const response = await env.ASSETS.fetch(new URL(path, origin));
 	if (!response.ok) {
 		throw new Error(`Share card asset ${path} answered ${response.status}`);
 	}
@@ -65,13 +67,13 @@ function dataUrl(bytes: ArrayBuffer, type: string): string {
 let assets:
 	| Promise<{ regular: ArrayBuffer; medium: ArrayBuffer; mark: string; sky: string }>
 	| undefined;
-function loadAssets() {
+function loadAssets(origin: string) {
 	assets ??= Promise.all([
-		assetBytes("/og/inter-og-regular.ttf"),
-		assetBytes("/og/inter-og-medium.ttf"),
-		assetBytes("/icon-192x192.png"),
+		assetBytes("/og/inter-og-regular.ttf", origin),
+		assetBytes("/og/inter-og-medium.ttf", origin),
+		assetBytes("/icon-192x192.png", origin),
 		// The Hubble eXtreme Deep Field, dimmed under the type (scripts/build-space-band.py).
-		assetBytes("/og/hubble-xdf-card.jpg"),
+		assetBytes("/og/hubble-xdf-card.jpg", origin),
 	]).then(([regular, medium, mark, sky]) => ({
 		regular,
 		medium,
@@ -105,7 +107,7 @@ function readType(value: string | null): OGImageType {
 
 async function renderCard(request: Request): Promise<Response> {
 	try {
-		const { searchParams } = new URL(request.url);
+		const { origin, searchParams } = new URL(request.url);
 		const title = searchParams.get("title") || siteName;
 		const description = clip(searchParams.get("description") || "", descriptionLimit);
 		const type = readType(searchParams.get("type"));
@@ -113,7 +115,10 @@ async function renderCard(request: Request): Promise<Response> {
 		const kicker = [kickers[type], date].filter(Boolean).join(" · ");
 		const titleIsName = title === siteName;
 
-		const [{ regular, medium, mark, sky }] = await Promise.all([loadAssets(), startEngines()]);
+		const [{ regular, medium, mark, sky }] = await Promise.all([
+			loadAssets(origin),
+			startEngines(),
+		]);
 
 		const svg = await satori(
 			<div

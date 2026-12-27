@@ -77,7 +77,7 @@ function jsonLdGraph(html) {
 	return document["@graph"];
 }
 
-test("the channel homepage files are present for the Vercel rewrite", () => {
+test("the channel homepage files the Worker serves at / are present", () => {
 	for (const name of CHANNEL_ASSETS) {
 		assert.equal(existsSync(new URL(name, CHANNEL)), true, name);
 	}
