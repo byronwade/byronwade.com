@@ -114,13 +114,13 @@ test("description links to the apex are rewritten to the served www origin", () 
 		{
 			id: "abc12345678",
 			title: "Weak shower",
-			description: "Intro.\n\nMore at https://byronwade.com and https://byronwade.com/contact",
+			description: "Intro.\n\nMore at https://byronwade.com. See https://byronwade.com/contact",
 		},
 		[]
 	);
 	assert.equal(
 		next.description,
-		"Intro.\n\nMore at https://www.byronwade.com and https://www.byronwade.com/contact"
+		"Intro.\n\nMore at https://www.byronwade.com. See https://www.byronwade.com/contact"
 	);
 });
 

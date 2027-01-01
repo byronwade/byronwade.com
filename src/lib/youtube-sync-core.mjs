@@ -822,8 +822,9 @@ function yamlQuote(value) {
 
 const HARVESTABLE_EMAIL = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 // Production answers the apex with a 308 to www, so a description link to the apex
-// is rewritten to the origin the site serves (tests/site-origin.test.mjs).
-const APEX_ORIGIN = /https?:\/\/byronwade\.com(?![\w.-])/g;
+// is rewritten to the origin the site serves (tests/site-origin.test.mjs). A trailing
+// "." is a sentence stop unless another host label follows (byronwade.com.example).
+const APEX_ORIGIN = /https?:\/\/byronwade\.com(?![\w-]|[.][\w-])/g;
 
 function publicEpisodeText(text) {
 	return text

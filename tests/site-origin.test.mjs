@@ -21,7 +21,7 @@ const PLAIN_NODE_COPY = "src/lib/youtube-sync-core.mjs";
 // generated episode posts) can name the site; the sync rewrites the apex to www,
 // so there only an apex link is wrong.
 const SYNCED_TEXT = /^content\/(?:youtube\/videos\.json|blog\/episode-[^/]+\.md)$/;
-const APEX_URL = /https?:\/\/byronwade\.com(?![\w.-])/g;
+const APEX_URL = /https?:\/\/byronwade\.com(?![\w-]|[.][\w-])/g;
 
 test("the site origin is the host production serves", async () => {
 	const { siteUrl } = await import("../src/lib/site.ts");
