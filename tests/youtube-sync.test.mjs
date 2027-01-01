@@ -108,6 +108,22 @@ test("a feed refresh keeps duration and overview when the feed omits them", () =
 	assert.equal(next.title, "Updated title");
 });
 
+test("description links to the apex are rewritten to the served www origin", () => {
+	const next = mergeVideo(
+		undefined,
+		{
+			id: "abc12345678",
+			title: "Weak shower",
+			description: "Intro.\n\nMore at https://byronwade.com and https://byronwade.com/contact",
+		},
+		[]
+	);
+	assert.equal(
+		next.description,
+		"Intro.\n\nMore at https://www.byronwade.com and https://www.byronwade.com/contact"
+	);
+});
+
 test("request errors never include the YouTube API key", () => {
 	const url = new URL("https://www.googleapis.com/youtube/v3/videos?key=secret-key&id=abc");
 	assert.equal(requestLabel(url), "https://www.googleapis.com/youtube/v3/videos");

@@ -17,6 +17,11 @@ const OWNER = "src/lib/site.ts";
 // The YouTube sync core also runs as plain Node (scripts/sync-youtube.mjs), which
 // cannot resolve the `@/` alias, so it keeps its own copy for the homepage JSON-LD.
 const PLAIN_NODE_COPY = "src/lib/youtube-sync-core.mjs";
+// Text the YouTube sync copies from video descriptions (the catalog and the
+// generated episode posts) can name the site; the sync rewrites the apex to www,
+// so there only an apex link is wrong.
+const SYNCED_TEXT = /^content\/(?:youtube\/videos\.json|blog\/episode-[^/]+\.md)$/;
+const APEX_URL = /https?:\/\/byronwade\.com(?![\w.-])/g;
 
 test("the site origin is the host production serves", async () => {
 	const { siteUrl } = await import("../src/lib/site.ts");
@@ -39,9 +44,11 @@ test("only lib/site.ts spells out the site's own origin", async () => {
 	const found = (
 		await Promise.all(
 			paths.map(async (path) =>
-				[...(await readFile(join(root, path), "utf8")).matchAll(SITE_URL)].map(
-					([url]) => `${path}: ${url}`
-				)
+				[
+					...(
+						await readFile(join(root, path), "utf8")
+					).matchAll(SYNCED_TEXT.test(path) ? APEX_URL : SITE_URL),
+				].map(([url]) => `${path}: ${url}`)
 			)
 		)
 	).flat();

@@ -821,9 +821,15 @@ function yamlQuote(value) {
 }
 
 const HARVESTABLE_EMAIL = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+// Production answers the apex with a 308 to www, so a description link to the apex
+// is rewritten to the origin the site serves (tests/site-origin.test.mjs).
+const APEX_ORIGIN = /https?:\/\/byronwade\.com(?![\w.-])/g;
 
 function publicEpisodeText(text) {
-	return text.replace(HARVESTABLE_EMAIL, "").replace(/Contact:\s*$/gm, "Contact: /contact");
+	return text
+		.replace(HARVESTABLE_EMAIL, "")
+		.replace(/Contact:\s*$/gm, "Contact: /contact")
+		.replace(APEX_ORIGIN, SITE_ORIGIN);
 }
 
 function episodeMarkdown(video) {
