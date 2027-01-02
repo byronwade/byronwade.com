@@ -45,8 +45,8 @@ https://www.byronwade.com
 
 #WeakShowerPressure #ShowerHead #Plumbing
 
-Watch on the site: /videos/1-ONcemkrqk
-Watch on YouTube: https://www.youtube.com/watch?v=1-ONcemkrqk
+- [Watch on this site](/videos/1-ONcemkrqk)
+- [Watch on YouTube](https://www.youtube.com/watch?v=1-ONcemkrqk)
 
 ## Chapters
 

@@ -80,8 +80,8 @@ CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
 Tony Webster https://commons.wikimedia.org/wiki/File:Under_Sink_-_PVC_Piping.jpg
 Paul van de Velde https://commons.wikimedia.org/wiki/File:Frozen_water_tap_(26257237648).jpg
 
-Watch on the site: /videos/6vpSebms0B0
-Watch on YouTube: https://www.youtube.com/watch?v=6vpSebms0B0
+- [Watch on this site](/videos/6vpSebms0B0)
+- [Watch on YouTube](https://www.youtube.com/watch?v=6vpSebms0B0)
 
 ## Chapters
 
