@@ -840,8 +840,9 @@ function episodeMarkdown(video) {
 	const body = [
 		description,
 		"",
-		`Watch on the site: ${page}`,
-		`Watch on YouTube: ${watch}`,
+		// A list, so each link sits on its own line (Markdown joins adjacent lines).
+		`- [Watch on this site](${page})`,
+		`- [Watch on YouTube](${watch})`,
 		chapters.length > 0
 			? `\n## Chapters\n\n${chapters.map((chapter) => `- ${chapter.start} ${chapter.label}`).join("\n")}`
 			: null,

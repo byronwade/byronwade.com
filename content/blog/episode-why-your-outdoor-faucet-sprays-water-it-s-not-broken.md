@@ -36,8 +36,8 @@ ICC CodeNotes https://www.iccsafe.org/building-safety-journal/bsj-technical/code
 
 Product photo courtesy of Watts, Series 8. Lab footage by Jini Ryan, US EPA via DVIDS. The appearance of U.S. Department of Defense visual information does not imply or constitute DoD endorsement. Additional footage via Pexels.
 
-Watch on the site: /videos/RYx1hHk6wVM
-Watch on YouTube: https://www.youtube.com/watch?v=RYx1hHk6wVM
+- [Watch on this site](/videos/RYx1hHk6wVM)
+- [Watch on YouTube](https://www.youtube.com/watch?v=RYx1hHk6wVM)
 
 ## Chapters
 

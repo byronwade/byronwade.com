@@ -83,8 +83,8 @@ The appearance of U.S. Department of War (DoW) visual information does not imply
 
 Additional material from Pexels, Mixkit, NBS, the U.S. Patent Office, Punch, Clean Waters, City Water Supply and Water. Original score with Versilian samples.
 
-Watch on the site: /videos/X7WK43rkMis
-Watch on YouTube: https://www.youtube.com/watch?v=X7WK43rkMis
+- [Watch on this site](/videos/X7WK43rkMis)
+- [Watch on YouTube](https://www.youtube.com/watch?v=X7WK43rkMis)
 
 ## Chapters
 

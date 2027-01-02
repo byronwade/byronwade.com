@@ -37,8 +37,8 @@ General info only. Not legal or engineering advice for your home; have a license
 #PEX #plumbing #LeaksAndLogic
 Playlist: How Plumbing Works → https://www.youtube.com/playlist?list=PLKemtKJnHNoQ
 
-Watch on the site: /videos/UlqhvQU4y0o
-Watch on YouTube: https://www.youtube.com/watch?v=UlqhvQU4y0o
+- [Watch on this site](/videos/UlqhvQU4y0o)
+- [Watch on YouTube](https://www.youtube.com/watch?v=UlqhvQU4y0o)
 
 ## Chapters
 

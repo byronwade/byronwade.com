@@ -58,8 +58,8 @@ Contact: /contact
 
 Disclaimer: This video is general information only, not advice for your specific situation. Plumbing codes and permit rules vary by location. Check your local code, shut off water and power when working, and call a licensed plumber when in doubt.
 
-Watch on the site: /videos/4yWOBAXPCeM
-Watch on YouTube: https://www.youtube.com/watch?v=4yWOBAXPCeM
+- [Watch on this site](/videos/4yWOBAXPCeM)
+- [Watch on YouTube](https://www.youtube.com/watch?v=4yWOBAXPCeM)
 
 ## Chapters
 
